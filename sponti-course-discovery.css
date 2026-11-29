@@ -246,3 +246,19 @@
     border-radius:22px;
   }
 }
+
+/* Native Auswahlliste nie anzeigen – eigenes Dropdown übernimmt */
+.sponti-course-quick .sponti-dropdown-host>select{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+.sponti-course-quick .sponti-dropdown-host{cursor:pointer}
+
+/* FAQ: ruhiger, einheitlicher Karten-Look ohne Kasten im Kasten */
+.course-guide .course-faq-item summary,
+.course-guide .course-faq-item summary:hover{background:transparent!important;padding-left:4px!important;padding-right:4px!important;transform:none!important}
+.course-guide .course-faq-item summary:hover{color:#b56636}
+.course-guide .course-faq-item{border-radius:16px;padding:0 18px!important;transition:background-color .25s ease,box-shadow .25s ease,border-color .25s ease}
+.course-guide .course-faq-item:hover{background:rgba(234,241,232,.55)!important;box-shadow:none!important}
+.course-guide .course-faq-item[open]{background:#f0f5ed!important;box-shadow:0 6px 20px rgba(25,52,45,.06)!important;border-color:transparent}
+.course-guide .course-faq-item[open] summary{color:#b56636;padding-bottom:10px!important}
+.course-guide .course-faq-item>p{padding:0 56px 22px 4px!important;color:#46594f;line-height:1.6}
+.course-guide .course-faq-item summary span{background:#fff}
+@media(max-width:640px){.course-guide .course-faq-item{padding:0 12px!important}.course-guide .course-faq-item>p{padding-right:8px!important}}
