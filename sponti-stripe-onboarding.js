@@ -3,8 +3,8 @@ const member=document.querySelector('[data-provider-member]');
 const banner=document.getElementById('sponti-stripe-banner');
 const view=document.querySelector('[data-stripe-view]');
 if(!member||!banner)return;
-// Beim Livegang auf 'sponti-connect-onboarding-live' umstellen.
-const FUNCTION_NAME='sponti-connect-onboarding-test';
+// Livebetrieb (Stripe Connect live).
+const FUNCTION_NAME='sponti-connect-onboarding-live';
 const BASE='https://ehifskiigrfpxeiruyxr.supabase.co/functions/v1/';
 const KEY='sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy';
 const title=banner.querySelector('[data-stripe-title]');
