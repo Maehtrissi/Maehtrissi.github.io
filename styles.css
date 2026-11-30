@@ -2707,3 +2707,8 @@ body:not(.sponti-detail-page) {
 
 /* Footer: vierte Spalte "Kurse in deiner Nähe" — 2026-11-24 */
 @media(min-width:900px){.site-footer .footer-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* FAQ ohne Hover-Effekt */
+.sponti-faq-items summary:hover{padding-left:0!important;padding-right:0!important;background:transparent!important}
+.sponti-faq-items details:not([open]) summary:hover{color:#1d5047!important}
+.sponti-faq-items details:not([open]) summary:hover span{background:#f5f5ec!important;border-color:rgba(21,85,76,.19)!important;transform:none!important}
+.sponti-faq-items details[open] summary:hover span{transform:rotate(45deg)!important;background:#e5e9e0!important;border-color:#afc1b2!important}

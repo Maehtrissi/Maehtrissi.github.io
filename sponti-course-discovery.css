@@ -262,3 +262,8 @@
 .course-guide .course-faq-item>p{padding:0 56px 22px 4px!important;color:#46594f;line-height:1.6}
 .course-guide .course-faq-item summary span{background:#fff}
 @media(max-width:640px){.course-guide .course-faq-item{padding:0 12px!important}.course-guide .course-faq-item>p{padding-right:8px!important}}
+/* FAQ ohne Hover-Effekt */
+.course-guide .course-faq-item:hover{background:transparent!important;box-shadow:none!important}
+.course-guide .course-faq-item:not([open]) summary:hover{color:var(--ink)!important}
+.course-guide .course-faq-item summary:hover span{background:#fff!important;transform:none!important}
+.course-guide .course-faq-item[open] summary:hover span{transform:rotate(45deg)!important}
