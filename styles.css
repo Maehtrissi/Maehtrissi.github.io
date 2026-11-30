@@ -2718,3 +2718,6 @@ body:not(.sponti-detail-page) {
 .site-footer .footer-brand .logo span{font-family:"Playfair Display",Georgia,serif;font-size:32px!important;font-weight:700;letter-spacing:-.01em;color:#fff9ed;line-height:1;transform:translateY(-1px)}
 .site-footer .footer-brand p{font-size:15.5px;line-height:1.7;color:rgba(255,249,237,.78)}
 @media(max-width:760px){.site-footer .footer-brand .logo img{height:50px!important;width:50px!important}.site-footer .footer-brand .logo span{font-size:29px!important}}
+/* FAQ-Link: gleicher Hover wie die übrigen Textlinks (Hero) */
+.sponti-faq-help a{background-image:none!important;transition:color .2s ease,border-color .2s ease}
+.sponti-faq-help a:hover{color:#ab633f!important;border-color:#ab633f!important;background:transparent!important}
