@@ -19,10 +19,10 @@ style.textContent='#sponti-consents-card .consent-row{display:flex;flex-wrap:wra
 +'#sponti-consents-card .consent-msg{flex-basis:100%;margin:0;font-size:13px;color:#56665e}';
 document.head.appendChild(style);
 
-card.innerHTML='<div class="account-card-heading"><div><h2>Zustimmungen.</h2><p>Hier siehst du, welchen Bedingungen du zugestimmt hast, und kannst die Medien-Zustimmung jederzeit ändern.</p></div></div>'
+card.innerHTML='<div class="account-card-heading"><div><h2>Zustimmungen.</h2><p>Hier siehst du, welchen Bedingungen du zugestimmt hast, und kannst der Werbenutzung deiner Inhalte widersprechen.</p></div></div>'
 +'<div class="consent-row"><div class="consent-text"><strong>AGB von Sponti</strong><p data-agb-text>Wird geladen …</p></div><span class="consent-state off" data-agb-state>–</span></div>'
-+'<div class="consent-row"><div class="consent-text"><strong>Medien-Zustimmung</strong><p>Sponti darf von dir ausdrücklich freigegebene Unternehmensnamen, Logos, Bilder und Kursbeschreibungen zur Darstellung und Bewerbung deiner Angebote verwenden, zum Beispiel auf Instagram, im Newsletter oder in der WhatsApp-Community. Inhalte von deiner Website oder aus Social Media nur mit entsprechender Freigabe. Details in den <a href="/agb#ziffer-8" target="_blank" rel="noopener noreferrer">AGB, Ziffer 8</a>.</p><p data-media-text style="margin-top:6px"></p></div>'
-+'<div class="consent-actions"><span class="consent-state off" data-media-state>–</span><button type="button" class="button button-primary" data-media-yes hidden>Zustimmen</button><button type="button" class="button account-secondary" data-media-no hidden>Zustimmung widerrufen</button></div><p class="consent-msg" data-media-msg role="status"></p></div>';
++'<div class="consent-row"><div class="consent-text"><strong>Bilder &amp; Texte für Werbung</strong><p>Gemäss <a href="/agb#ziffer-8" target="_blank" rel="noopener noreferrer">AGB, Ziffer 8</a> darf Sponti die Namen, Logos, Bilder und Kursbeschreibungen, die du hochlädst, auch zur Bewerbung deiner Angebote verwenden, zum Beispiel auf Instagram, im Newsletter oder in der WhatsApp-Community. Inhalte von deiner Website oder deinen Social-Media-Kanälen verwenden wir nur nach Rückfrage. Du kannst der Werbenutzung jederzeit widersprechen; deine Angebote bleiben auf Sponti sichtbar.</p><p data-media-text style="margin-top:6px"></p></div>'
++'<div class="consent-actions"><span class="consent-state off" data-media-state>–</span><button type="button" class="button account-secondary" data-media-no hidden>Widersprechen</button><button type="button" class="button button-primary" data-media-yes hidden>Widerspruch zurücknehmen</button></div><p class="consent-msg" data-media-msg role="status"></p></div>';
 
 const $=s=>card.querySelector(s);
 function render(){
@@ -31,10 +31,10 @@ function render(){
   $('[data-agb-text]').textContent=agbOk?'Du hast die aktuelle Fassung vom '+AGB_LABEL+' am '+fmt(r.agb_accepted_at)+' akzeptiert.':r.agb_version?'Du hast eine ältere Fassung akzeptiert. Bitte bestätige oben im Board die aktuelle Fassung vom '+AGB_LABEL+'.':'Noch keine Zustimmung gespeichert. Bitte bestätige oben im Board die aktuelle Fassung vom '+AGB_LABEL+'.';
   const agbState=$('[data-agb-state]');agbState.className='consent-state '+(agbOk?'ok':'warn');agbState.textContent=agbOk?'Akzeptiert':'Offen';
   const m=r.media_consent;
-  const ms=$('[data-media-state]');ms.className='consent-state '+(m===true?'ok':m===false?'off':'warn');ms.textContent=m===true?'Erteilt':m===false?'Nicht erteilt':'Noch offen';
-  $('[data-media-text]').textContent=m===true?'Erteilt am '+fmt(r.media_consent_at)+'.':m===false?'Widerrufen bzw. nicht erteilt am '+fmt(r.media_consent_at)+'. Sponti verwendet deine Inhalte nur auf der Plattform selbst, nicht für Werbung.':'Bisher hast du keine Angabe gemacht.';
-  $('[data-media-yes]').hidden=m===true;
-  $('[data-media-no]').hidden=m!==true;
+  const ms=$('[data-media-state]');ms.className='consent-state '+(m===false?'off':'ok');ms.textContent=m===false?'Widersprochen':'Erlaubt';
+  $('[data-media-text]').textContent=m===false?'Du hast am '+fmt(r.media_consent_at)+' widersprochen. Sponti zeigt deine Inhalte nur auf der Plattform selbst, nicht in Werbung.':'';
+  $('[data-media-yes]').hidden=m!==false;
+  $('[data-media-no]').hidden=m===false;
 }
 async function load(){
   if(!client)return;
@@ -47,14 +47,14 @@ async function load(){
 }
 async function set(value){
   if(busy||!client)return;
-  if(!value&&!window.confirm('Medien-Zustimmung widerrufen? Sponti verwendet deine Inhalte dann nicht mehr für Werbung. Bereits veröffentlichte Beiträge werden nicht gelöscht.'))return;
+  if(!value&&!window.confirm('Der Werbenutzung widersprechen? Sponti verwendet deine Inhalte dann nicht mehr für Werbung ausserhalb der Plattform. Deine Angebote bleiben auf Sponti sichtbar, bereits veröffentlichte Beiträge werden nicht gelöscht.'))return;
   busy=true;const msg=$('[data-media-msg]');msg.textContent='Wird gespeichert …';
   card.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{
     const {data,error}=await client.rpc('sponti_provider_set_media_consent',{p_consent:value});
     if(error)throw error;
     current={...current,media_consent:value,media_consent_at:data};render();
-    msg.textContent=value?'Danke! Deine Zustimmung ist gespeichert.':'Deine Zustimmung wurde widerrufen.';
+    msg.textContent=value?'Dein Widerspruch ist zurückgenommen. Danke!':'Dein Widerspruch ist gespeichert.';
   }catch(e){msg.textContent='Speichern hat nicht geklappt. Bitte versuche es nochmals oder schreib uns an info@sponti-switzerland.ch.';}
   finally{busy=false;card.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
