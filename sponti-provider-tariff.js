@@ -19,9 +19,9 @@ style.textContent='#sponti-tariff-banner .sponti-tariff-actions{display:flex;fle
 +'@media(max-width:700px){#sponti-tariff-banner .sponti-tariff-actions{width:100%}#sponti-tariff-banner .sponti-tariff-actions .button{flex:1}}';
 document.head.appendChild(style);
 
-const PRICE='Danach kostet Sponti <b>CHF 15 pro Monat</b>, zusätzlich zur Provision pro Buchung. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.6</a>).';
+const PRICE='Danach kostet Sponti <b>CHF 15 pro Monat</b>, zusätzlich zur Provision pro Buchung. Du bekommst monatlich eine Rechnung per E-Mail oder hinterlegst freiwillig eine Karte. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.6</a>).';
 if(banner)banner.innerHTML='<div><strong data-tariff-title>Deine Gratisphase endet bald</strong><p><span data-tariff-text></span> '+PRICE+'</p><p class="sponti-stripe-note" data-tariff-msg role="status" hidden></p></div><div class="sponti-tariff-actions"><button type="button" class="button button-primary" data-tariff-yes>Ja, ich möchte weitermachen</button></div>';
-if(card)card.innerHTML='<div class="account-card-heading"><div><h2>Standard-Tarif.</h2></div></div><div class="tariff-row"><p data-tariff-card-text>Wird geladen …</p><div class="tariff-actions"><span class="consent-state off" data-tariff-state>–</span><button type="button" class="button button-primary" data-tariff-yes hidden>Zustimmen</button></div></div><p class="consent-msg" data-tariff-card-msg role="status" style="margin:10px 0 0;font-size:13px;color:#56665e"></p>';
+if(card)card.innerHTML='<div class="account-card-heading"><div><h2>Standard-Tarif.</h2></div></div><div class="tariff-row"><p data-tariff-card-text>Wird geladen …</p><div class="tariff-actions"><span class="consent-state off" data-tariff-state>–</span><button type="button" class="button button-primary" data-tariff-yes hidden>Zustimmen</button></div></div><div class="tariff-row" data-billing-row hidden style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p data-billing-text></p><div class="tariff-actions"><button type="button" class="button account-secondary" data-card-add hidden>Karte hinterlegen</button><button type="button" class="button account-secondary" data-card-remove hidden>Karte entfernen</button></div></div><p class="consent-msg" data-tariff-card-msg role="status" style="margin:10px 0 0;font-size:13px;color:#56665e"></p>';
 
 function render(){
   const r=current;
@@ -42,7 +42,40 @@ function render(){
       ?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: CHF 15 pro Monat ab '+fmt(r.free_until)+', zusätzlich zur Provision. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
       :(left>0?'Deine Gratisphase läuft bis '+fmt(r.free_until)+'. ':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen. ')+PRICE;
     card.querySelector('[data-tariff-yes]').hidden=accepted;
+    const br=card.querySelector('[data-billing-row]');br.hidden=!accepted;
+    if(accepted){
+      const cardOn=!!r.billing_card_on_file;
+      card.querySelector('[data-billing-text]').innerHTML=!r.billing_active?'Die Abrechnung wird eingerichtet …':
+        r.billing_status==='payment_failed'?'<b>Die letzte Kartenzahlung hat nicht geklappt.</b> Du hast die Rechnung mit Zahlungslink per E-Mail erhalten. Die nächsten Monate kommen wieder per Rechnung, ausser du hinterlegst erneut eine Karte.':
+        cardOn?'<b>Zahlung per Karte:</b> Die CHF 15 werden jeden Monat automatisch abgebucht, den Beleg bekommst du per E-Mail. Klappt eine Zahlung nicht, schicken wir dir eine Rechnung.':
+        '<b>Zahlung per Rechnung:</b> Du bekommst jeden Monat eine Rechnung per E-Mail mit Zahlungslink, zahlbar innert 10 Tagen. Wenn du möchtest, kannst du eine Karte hinterlegen; dann wird automatisch abgebucht.';
+      card.querySelector('[data-card-add]').hidden=!r.billing_active||cardOn;
+      card.querySelector('[data-card-remove]').hidden=!r.billing_active||!cardOn;
+    }
   }
+}
+async function billing(action){
+  const {data,error}=await client.functions.invoke('sponti-billing',{body:{action}});
+  if(error)throw error;return data;
+}
+let starting=false;
+async function startBilling(){
+  if(starting||!current||!current.tariff_accepted_at||current.billing_active)return;
+  starting=true;
+  try{await billing('start');current={...current,billing_active:true,billing_status:current.billing_status||'scheduled'};}catch(e){}
+  finally{starting=false;render();}
+}
+async function cardAction(action){
+  if(busy)return;
+  if(action==='card_remove'&&!window.confirm('Karte entfernen? Du bekommst die CHF 15 dann wieder jeden Monat als Rechnung per E-Mail.'))return;
+  busy=true;const msg=card.querySelector('[data-tariff-card-msg]');msg.textContent=action==='card'?'Du wirst zu Stripe weitergeleitet …':'Wird gespeichert …';
+  card.querySelectorAll('[data-card-add],[data-card-remove]').forEach(b=>b.disabled=true);
+  try{
+    const res=await billing(action);
+    if(action==='card'&&res&&res.url&&/^https:\/\/checkout\.stripe\.com\//.test(res.url)){location.href=res.url;return;}
+    current={...current,billing_card_on_file:false};render();msg.textContent='Die Karte ist entfernt. Du bekommst künftig eine Rechnung per E-Mail.';
+  }catch(e){msg.textContent='Das hat nicht geklappt. Bitte versuche es nochmals oder schreib uns an info@sponti-switzerland.ch.';}
+  finally{busy=false;card.querySelectorAll('[data-card-add],[data-card-remove]').forEach(b=>b.disabled=false);}
 }
 async function load(){
   if(!client)return;
@@ -50,6 +83,7 @@ async function load(){
   if(!user){current=null;render();return}
   const {data,error}=await client.rpc('sponti_provider_tariff_status');
   current=error?null:(Array.isArray(data)?data[0]:data)||null;render();
+  if(current&&current.tariff_accepted_at&&!current.billing_active)startBilling();
 }
 async function accept(source){
   if(busy||!client||!current)return;
@@ -62,12 +96,19 @@ async function accept(source){
     const {data,error}=await client.rpc('sponti_provider_accept_tariff',{p_confirm:true});
     if(error)throw error;
     current={...current,tariff_accepted_at:data};render();
+    await startBilling();
     const cm=card&&card.querySelector('[data-tariff-card-msg]');if(cm)cm.textContent='Danke! Schön, dass du dabei bleibst.';
   }catch(e){if(msg)msg.textContent='Speichern hat nicht geklappt. Bitte versuche es nochmals oder schreib uns an info@sponti-switzerland.ch.';}
   finally{busy=false;document.querySelectorAll('[data-tariff-yes]').forEach(b=>b.disabled=false);}
 }
 if(banner)banner.querySelector('[data-tariff-yes]').addEventListener('click',()=>accept('banner'));
-if(card)card.querySelector('[data-tariff-yes]').addEventListener('click',()=>accept('card'));
+if(card){card.querySelector('[data-tariff-yes]').addEventListener('click',()=>accept('card'));
+ card.querySelector('[data-card-add]').addEventListener('click',()=>cardAction('card'));
+ card.querySelector('[data-card-remove]').addEventListener('click',()=>cardAction('card_remove'));}
+// Rückkehr von Stripe nach dem Hinterlegen der Karte
+(function(){const k=new URLSearchParams(location.search).get('karte');if(!k)return;
+ const show=()=>{const tab=document.querySelector('[data-board-tab="security"]');if(tab)tab.click();const m=card&&card.querySelector('[data-tariff-card-msg]');if(m)m.textContent=k==='gespeichert'?'Danke! Deine Karte ist hinterlegt. Ab jetzt wird automatisch abgebucht (Anzeige aktualisiert sich in wenigen Sekunden).':'Du hast das Hinterlegen der Karte abgebrochen. Es bleibt bei der Rechnung.';setTimeout(load,4000);};
+ setTimeout(show,900);history.replaceState(null,'',location.pathname);})();
 function init(){client=window.SpontiProviderSupabase;if(!client)return;client.auth.onAuthStateChange(()=>{setTimeout(load,0)});load()}
 if(window.SpontiProviderSupabase)init();else window.addEventListener('sponti-provider-client-ready',init,{once:true});
 })();
