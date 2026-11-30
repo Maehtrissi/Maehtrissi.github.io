@@ -2712,3 +2712,9 @@ body:not(.sponti-detail-page) {
 .sponti-faq-items details:not([open]) summary:hover{color:#1d5047!important}
 .sponti-faq-items details:not([open]) summary:hover span{background:#f5f5ec!important;border-color:rgba(21,85,76,.19)!important;transform:none!important}
 .sponti-faq-items details[open] summary:hover span{transform:rotate(45deg)!important;background:#e5e9e0!important;border-color:#afc1b2!important}
+/* Footer-Logo sauber ausgerichtet */
+.site-footer .footer-brand .logo{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px -10px;line-height:1}
+.site-footer .footer-brand .logo img{height:56px!important;width:56px!important;object-fit:contain}
+.site-footer .footer-brand .logo span{font-family:"Playfair Display",Georgia,serif;font-size:32px!important;font-weight:700;letter-spacing:-.01em;color:#fff9ed;line-height:1;transform:translateY(-1px)}
+.site-footer .footer-brand p{font-size:15.5px;line-height:1.7;color:rgba(255,249,237,.78)}
+@media(max-width:760px){.site-footer .footer-brand .logo img{height:50px!important;width:50px!important}.site-footer .footer-brand .logo span{font-size:29px!important}}
