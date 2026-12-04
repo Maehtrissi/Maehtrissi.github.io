@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
+import {layout,p,hello,button,buttons,details,callout,list,small,link,heading,esc,toText,MAIL} from "./sponti-mail.ts";
+// Version 6: alle Kundenmails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
 // Version 5: account_deleted mit Anbieter-Variante (event_key provider:...).
 // Version 4: zusätzlich course_changed, waitlist_expired, account_deleted, newsletter_subscribed;
 // booking_cancelled mit eigenem HTML in drei Varianten (rückerstattet, ohne Rückerstattung, Gratiskurs).
@@ -14,81 +16,150 @@ const SITE="https://www.sponti-switzerland.ch";
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function sha256(str:string){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)))).map(n=>n.toString(16).padStart(2,"0")).join("");}
 const dateTime=(date:string|Date)=>new Intl.DateTimeFormat("de-CH",{dateStyle:"full",timeStyle:"short",timeZone:"Europe/Zurich"}).format(new Date(date))+" Uhr";
-const escape=(value:unknown)=>String(value??"").slice(0,1800).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const money=(value:unknown)=>new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF"}).format(Number(value||0));
 const places=(n:number)=>n===1?"1 Platz":n+" Plätze";
 
+const first=(v:unknown)=>String(v||"").trim().split(/\s+/)[0]||"";
+const courseUrl=(id:string)=>SITE+"/kurs.html?id="+encodeURIComponent(id);
+const AGB=(anchor="")=>`<a href="${SITE}/agb${anchor}" style="color:#155047;font-weight:bold">AGB von Sponti</a>`;
+
 function waitlistMail(kind:string,w:any,c:any){
- const name=escape(String(w.guest_name||"").trim().split(/\s+/)[0]||"liebes Sponti-Mitglied");
- const title=escape(c.title||"Kurs");
- const when=escape(dateTime(c.starts_at));
- const venue=escape(c.venue||"Wird bekanntgegeben");
+ const title=String(c.title||"Kurs");
+ const when=dateTime(c.starts_at);
+ const venue=String(c.venue||"Wird bekanntgegeben");
  const leave=SITE+"/kurs.html?id="+encodeURIComponent(c.id)+"&warteliste_abmelden="+encodeURIComponent(w.leave_token);
- const btn=(href:string,label:string)=>`<p style="margin:26px 0"><a href="${escape(href)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:#173e30;color:#ffffff;text-decoration:none;font-weight:700">${label}</a></p>`;
- let subject="",body="";
  if(kind==="waitlist_joined"){
-  subject="Deine Platzanfrage für «"+String(c.title||"Kurs").slice(0,80)+"»";
-  body=`<p>Hallo ${name}</p>
-<p>Danke für deine Anfrage. Der Kurs <strong>${title}</strong> am ${when} ist zurzeit ausgebucht. Du stehst jetzt auf der Warteliste für ${escape(places(w.quantity))}.</p>
-<p>Wird ein Platz frei, reservieren wir ihn automatisch für dich und schicken dir eine E-Mail mit einem persönlichen Buchungslink. Erst mit der Buchung über diesen Link ist dein Platz verbindlich; bis dahin bezahlst du nichts.</p>
-<p style="color:#5f7067;font-size:14px">Du brauchst den Platz nicht mehr? <a href="${escape(leave)}" style="color:#173e30">Platzanfrage löschen</a></p>`;
- }else{
-  const link=SITE+"/kurs.html?id="+encodeURIComponent(c.id)+"&platz="+encodeURIComponent(w.offer_token);
-  subject="Ein Platz ist frei: «"+String(c.title||"Kurs").slice(0,80)+"»";
-  body=`<p>Hallo ${name}</p>
-<p>Gute Nachrichten: Für <strong>${title}</strong> am ${when} (${venue}) ist ${w.held_quantity===1?"ein Platz":escape(w.held_quantity+" Plätze")} frei geworden. Wir haben ${w.held_quantity===1?"ihn":"sie"} für dich reserviert.</p>
-<p><strong>Reserviert bis ${escape(dateTime(w.offer_expires_at))}.</strong> Danach geben wir den Platz an die nächste Person auf der Warteliste weiter.</p>
-${btn(link,"Jetzt Platz buchen")}
-<p style="color:#5f7067;font-size:14px">Es gelten die <a href="${SITE}/agb" style="color:#173e30">AGB von Sponti</a>, insbesondere die kostenlose Stornierung bis 24 Stunden vor Kursbeginn. Du möchtest den Platz nicht? <a href="${escape(leave)}" style="color:#173e30">Platz freigeben</a></p>`;
+  return {subject:"Deine Platzanfrage für «"+title.slice(0,80)+"»",html:layout(
+   hello(first(w.guest_name))+
+   p(`Danke für deine Anfrage. Der Kurs ist zurzeit ausgebucht – du stehst jetzt auf der Warteliste.`)+
+   details([["Kurs",title],["Datum",when],["Ort",venue],["Angefragt",places(Number(w.quantity||1))]])+
+   heading("So geht es weiter")+
+   list([`Wird ein Platz frei, <strong>reservieren wir ihn automatisch</strong> für dich.`,`Du bekommst sofort eine E-Mail mit deinem persönlichen Buchungslink.`,`Erst mit der Buchung über diesen Link ist dein Platz verbindlich – bis dahin bezahlst du nichts.`])+
+   small(`Du brauchst den Platz nicht mehr? ${link(leave,"Platzanfrage löschen")}`),
+   {eyebrow:"Warteliste",title:"Du stehst auf der Warteliste",preheader:"Wir melden uns, sobald für «"+title+"» ein Platz frei wird."})};
  }
- return {subject,html:layout(body)};
+ const q=Number(w.held_quantity||1);
+ const bookLink=SITE+"/kurs.html?id="+encodeURIComponent(c.id)+"&platz="+encodeURIComponent(w.offer_token);
+ return {subject:"Ein Platz ist frei: «"+title.slice(0,80)+"»",html:layout(
+  hello(first(w.guest_name))+
+  p(`Gute Nachrichten: Für deinen Wunschkurs ist ${q===1?"ein Platz":esc(q+" Plätze")} frei geworden. Wir haben ${q===1?"ihn":"sie"} exklusiv für dich reserviert.`)+
+  details([["Kurs",title],["Datum",when],["Ort",venue],["Reserviert",places(q)]])+
+  callout(`Danach geben wir den Platz an die nächste Person auf der Warteliste weiter.`,{tone:"warn",title:"Reserviert bis "+dateTime(w.offer_expires_at)})+
+  buttons(button(bookLink,"Jetzt Platz buchen"))+
+  small(`Es gelten die ${AGB()}, insbesondere die kostenlose Stornierung bis 24 Stunden vor Kursbeginn. Du möchtest den Platz nicht? ${link(leave,"Platz freigeben")}`),
+  {eyebrow:"Platz frei",title:"Dein Platz ist reserviert",intro:esc(title)+" · "+esc(when),preheader:"Reserviert bis "+dateTime(w.offer_expires_at)+" – jetzt buchen."})};
 }
 
 const UNSUB="https://ehifskiigrfpxeiruyxr.supabase.co/functions/v1/sponti-email-unsubscribe";
-function layout(body:string,footerExtra=""){
- return `<!doctype html><html lang="de-CH"><body style="margin:0;background:#f5f1e9;font-family:Arial,Helvetica,sans-serif;color:#19342d"><div style="max-width:560px;margin:0 auto;padding:32px 20px"><p style="font-size:26px;font-weight:700;color:#173e30;margin:0 0 20px">sponti<span style="color:#fa7a34">.</span></p><div style="background:#ffffff;border-radius:18px;padding:28px 24px;line-height:1.6;font-size:15px">${body}<p style="margin-top:26px">Liebe Grüsse<br>Dein Sponti-Team</p></div><p style="font-size:12px;color:#6b776f;margin-top:18px;line-height:1.6">Fragen? Antworte einfach auf diese E-Mail oder schau in unsere <a href="${SITE}/hilfe" style="color:#173e30">Hilfe &amp; FAQ</a>.<br>Sponti Switzerland · Pfisternweg 3 · 6340 Baar · info@sponti-switzerland.ch${footerExtra}</p></div></body></html>`;
+function bookingRows(b:any,c:any,dateLabel="Datum"):Array<[string,string]>{
+ return [["Kurs",String(c.title||"Kurs")],[dateLabel,dateTime(c.starts_at)],["Ort",String(c.venue||"Wird bekanntgegeben")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]];
 }
-const button=(href:string,label:string)=>`<p style="margin:26px 0"><a href="${escape(href)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:#173e30;color:#ffffff;text-decoration:none;font-weight:700">${escape(label)}</a></p>`;
-const infoBox=(rows:Array<[string,string]>)=>`<table role="presentation" style="width:100%;border-collapse:collapse;background:#f7f9f3;border-radius:14px;margin:18px 0"><tbody>${rows.map(([k,v])=>`<tr><td style="padding:10px 16px;color:#5f7067;font-size:13px;width:38%;vertical-align:top">${escape(k)}</td><td style="padding:10px 16px;font-weight:700;font-size:14px">${escape(v)}</td></tr>`).join("")}</tbody></table>`;
-const note=(text:string)=>`<p style="background:#fff4e8;border:1px solid #f0c9a8;border-radius:12px;padding:12px 14px;font-size:14px;color:#3d2a17">${text}</p>`;
-const firstName=(v:unknown)=>escape(String(v||"").trim().split(/\s+/)[0]||"liebes Sponti-Mitglied");
 
 function cancellationMail(b:any,c:any){
- const name=firstName(b.guest_name);const title=String(c.title||"Kurs");
- const rows:Array<[string,string]>=[["Kurs",title],["Datum",dateTime(c.starts_at)],["Ort",String(c.venue||"Wird bekanntgegeben")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]];
+ const title=String(c.title||"Kurs");
+ const rows=bookingRows(b,c);
  const free=Number(b.total_chf||0)<=0;
  const refunded=b.payment_status==="refunded"||b.booking_status==="refunded";
+ const more=p("Vielleicht passt ja ein anderer Termin?")+buttons(button(SITE+"/kurse","Weitere Kurse entdecken"));
  if(free){
-  return {subject:"Deine Buchung wurde storniert: «"+title.slice(0,80)+"»",html:layout(`<p>Hallo ${name}</p><p>Deine Buchung wurde storniert. Der Kurs war kostenlos, es fallen also keine Kosten an.</p>${infoBox(rows)}<p>Vielleicht passt ja ein anderer Termin?</p>${button(SITE+"/kurse","Weitere Kurse entdecken")}`)};
+  return {subject:"Deine Buchung wurde storniert: «"+title.slice(0,80)+"»",html:layout(
+   hello(first(b.guest_name))+p("Deine Buchung wurde storniert. Der Kurs war kostenlos, es fallen also keine Kosten an.")+details(rows)+more,
+   {eyebrow:"Storniert",title:"Deine Buchung ist storniert",preheader:"Keine Kosten – der Kurs war gratis."})};
  }
  if(refunded){
-  return {subject:"Storniert und rückerstattet: «"+title.slice(0,80)+"»",html:layout(`<p>Hallo ${name}</p><p>Deine Buchung wurde storniert. Wir haben dir den vollen Betrag von <strong>${escape(money(b.total_chf))}</strong> zurückerstattet.</p>${infoBox(rows)}${note("Die Rückerstattung geht auf das Zahlungsmittel, mit dem du bezahlt hast. Je nach Bank oder Kartenherausgeber dauert es ein paar Tage, bis du den Betrag siehst.")}<p>Vielleicht passt ja ein anderer Termin?</p>${button(SITE+"/kurse","Weitere Kurse entdecken")}`)};
+  return {subject:"Storniert und rückerstattet: «"+title.slice(0,80)+"»",html:layout(
+   hello(first(b.guest_name))+p(`Deine Buchung wurde storniert. Wir haben dir den vollen Betrag von <strong>${esc(money(b.total_chf))}</strong> zurückerstattet.`)+details(rows)+
+   callout("Die Rückerstattung geht auf das Zahlungsmittel, mit dem du bezahlt hast. Je nach Bank oder Kartenherausgeber dauert es ein paar Tage, bis du den Betrag siehst.",{tone:"info",title:"Rückerstattung unterwegs"})+more,
+   {eyebrow:"Storniert & rückerstattet",title:"Dein Geld ist unterwegs",intro:esc(money(b.total_chf))+" gehen zurück auf dein Zahlungsmittel.",preheader:"Wir haben dir "+money(b.total_chf)+" zurückerstattet."})};
  }
- return {subject:"Deine Buchung wurde storniert: «"+title.slice(0,80)+"»",html:layout(`<p>Hallo ${name}</p><p>Deine Buchung wurde storniert.</p>${infoBox(rows)}${note("Da die Stornierung weniger als 24 Stunden vor Kursbeginn erfolgt ist, gibt es gemäss unseren <a href=\""+SITE+"/agb#ziffer-4\" style=\"color:#173e30\">AGB</a> leider keine Rückerstattung. Dein Platz wird wieder freigegeben und kann von jemand anderem gebucht werden.")}<p>Hast du Fragen dazu? Antworte einfach auf diese E-Mail.</p>`)};
+ return {subject:"Deine Buchung wurde storniert: «"+title.slice(0,80)+"»",html:layout(
+  hello(first(b.guest_name))+p("Deine Buchung wurde storniert.")+details(rows)+
+  callout(`Da die Stornierung weniger als 24 Stunden vor Kursbeginn erfolgt ist, gibt es gemäss den ${AGB("#ziffer-4")} leider keine Rückerstattung. Dein Platz wird wieder freigegeben und kann von jemand anderem gebucht werden.`,{tone:"warn",title:"Keine Rückerstattung"})+
+  p("Hast du Fragen dazu? Antworte einfach auf diese E-Mail."),
+  {eyebrow:"Storniert",title:"Deine Buchung ist storniert",preheader:"Stornierung weniger als 24 Stunden vor Kursbeginn."})};
 }
 function courseChangedMail(b:any,c:any){
- const name=firstName(b.guest_name);const title=String(c.title||"Kurs");
- return {subject:"Änderung bei deinem Kurs «"+title.slice(0,80)+"»",html:layout(`<p>Hallo ${name}</p><p>Bei deinem gebuchten Kurs <strong>${escape(title)}</strong> hat sich etwas geändert. Bitte prüfe die neuen Angaben:</p>${infoBox([["Neues Datum",dateTime(c.starts_at)],["Ort",String(c.venue||"Wird bekanntgegeben")],["Treffpunkt",String(c.meeting_point||c.venue||"Siehe Kursbeschreibung")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]])}<p><strong>Passt dir der neue Termin oder Ort nicht?</strong> Dann antworte einfach auf diese E-Mail. Du bekommst den vollen Betrag zurück.</p>${button(SITE+"/kurs.html?id="+encodeURIComponent(c.id),"Kurs ansehen")}`)};
+ const title=String(c.title||"Kurs");
+ return {subject:"Änderung bei deinem Kurs «"+title.slice(0,80)+"»",html:layout(
+  hello(first(b.guest_name))+p(`Bei deinem gebuchten Kurs <strong>${esc(title)}</strong> hat sich etwas geändert. Bitte prüfe die neuen Angaben:`)+
+  details([["Neues Datum",dateTime(c.starts_at)],["Ort",String(c.venue||"Wird bekanntgegeben")],["Treffpunkt",String(c.meeting_point||c.venue||"Siehe Kursbeschreibung")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]])+
+  callout("Antworte einfach auf diese E-Mail. Du bekommst den vollen Betrag zurück.",{tone:"info",title:"Passt dir der neue Termin oder Ort nicht?"})+
+  buttons(button(courseUrl(c.id),"Kurs ansehen")),
+  {eyebrow:"Kurs geändert",title:"Neue Angaben zu deinem Kurs",intro:esc(title),preheader:"Neu: "+dateTime(c.starts_at)})};
 }
 function waitlistExpiredMail(w:any,c:any){
- const name=firstName(w.guest_name);const title=String(c.title||"Kurs");
- return {subject:"Deine Reservierung ist abgelaufen: «"+title.slice(0,80)+"»",html:layout(`<p>Hallo ${name}</p><p>Der für dich reservierte Platz bei <strong>${escape(title)}</strong> am ${escape(dateTime(c.starts_at))} wurde nicht rechtzeitig gebucht. Deshalb haben wir ihn an die nächste Person auf der Warteliste weitergegeben.</p><p>Wenn du doch noch mitmachen möchtest, schau auf der Kursseite nach. Vielleicht ist wieder etwas frei, oder du stellst eine neue Platzanfrage.</p>${button(SITE+"/kurs.html?id="+encodeURIComponent(c.id),"Zum Kurs")}`)};
+ const title=String(c.title||"Kurs");
+ return {subject:"Deine Reservierung ist abgelaufen: «"+title.slice(0,80)+"»",html:layout(
+  hello(first(w.guest_name))+p(`Der für dich reservierte Platz bei <strong>${esc(title)}</strong> am ${esc(dateTime(c.starts_at))} wurde nicht rechtzeitig gebucht. Deshalb haben wir ihn an die nächste Person auf der Warteliste weitergegeben.`)+
+  p("Wenn du doch noch mitmachen möchtest, schau auf der Kursseite nach. Vielleicht ist wieder etwas frei, oder du stellst eine neue Platzanfrage.")+
+  buttons(button(courseUrl(c.id),"Zum Kurs")),
+  {eyebrow:"Warteliste",title:"Deine Reservierung ist abgelaufen",preheader:"Der Platz ging an die nächste Person auf der Warteliste."})};
 }
 function accountDeletedMail(provider=false){
- return {subject:provider?"Dein Sponti-Anbieterkonto wurde gelöscht":"Dein Sponti-Konto wurde gelöscht",html:layout(`<p>Hallo</p><p>${provider?"Wie gewünscht haben wir dein Anbieterkonto bei Sponti gelöscht. Dein Profil und deine Kurse sind nicht mehr öffentlich sichtbar. Bereits bezahlte Buchungen und offene Auszahlungen werden ordnungsgemäss abgewickelt.":"Wie gewünscht haben wir dein Sponti-Konto gelöscht. Deine Profilangaben, Favoriten und Benachrichtigungen sind entfernt."}</p>${note("Buchungs- und Zahlungsbelege müssen wir aus gesetzlichen Gründen noch eine Zeit lang aufbewahren. Mehr dazu in unserer <a href=\""+SITE+"/datenschutz\" style=\"color:#173e30\">Datenschutzerklärung</a>.")}<p>Schade, dass du gehst. Du kannst jederzeit wieder ein neues Konto erstellen oder als Gast buchen.</p><p style="color:#5f7067;font-size:14px">Du hast die Löschung nicht selbst veranlasst? Dann melde dich bitte sofort unter info@sponti-switzerland.ch.</p>`)};
+ return {subject:provider?"Dein Sponti-Anbieterkonto wurde gelöscht":"Dein Sponti-Konto wurde gelöscht",html:layout(
+  hello("")+p(provider?"Wie gewünscht haben wir dein Anbieterkonto bei Sponti gelöscht. Dein Profil und deine Kurse sind nicht mehr öffentlich sichtbar. Bereits bezahlte Buchungen und offene Auszahlungen werden ordnungsgemäss abgewickelt.":"Wie gewünscht haben wir dein Sponti-Konto gelöscht. Deine Profilangaben, Favoriten und Benachrichtigungen sind entfernt.")+
+  callout(`Buchungs- und Zahlungsbelege müssen wir aus gesetzlichen Gründen noch eine Zeit lang aufbewahren. Mehr dazu in unserer <a href="${SITE}/datenschutz" style="color:#155047;font-weight:bold">Datenschutzerklärung</a>.`,{tone:"neutral"})+
+  p("Schade, dass du gehst. Du kannst jederzeit wieder ein neues Konto erstellen"+(provider?".":" oder als Gast buchen."))+
+  small(`Du hast die Löschung nicht selbst veranlasst? Dann melde dich bitte sofort unter <a href="mailto:${MAIL}" style="color:#155047">${MAIL}</a>.`),
+  {eyebrow:"Konto gelöscht",title:"Dein Konto wurde gelöscht",audience:provider?"anbieter":"kunde",preheader:"Bestätigung der Kontolöschung."})};
 }
 function newsletterMail(m:any){
  const both=m.newsletter&&m.weekly_courses;
  const what=both?"den Sponti Newsletter und die wöchentlichen Kurstipps":m.newsletter?"den Sponti Newsletter":"die wöchentlichen Kurstipps";
  const links:Array<string>=[];
- if(m.newsletter)links.push(`<a href="${escape(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=newsletter")}" style="color:#6b776f">Newsletter abbestellen</a>`);
- if(m.weekly_courses)links.push(`<a href="${escape(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=weekly_courses")}" style="color:#6b776f">Kurstipps abbestellen</a>`);
- return {subject:"Schön, dass du dabei bist: Sponti-News",html:layout(`<p>Hallo</p><p>Danke! Du hast ${what} abonniert.</p><ul style="padding-left:20px;margin:14px 0">${m.weekly_courses?"<li>Einmal pro Woche passende Kurse aus deinen Lieblingskategorien</li>":""}${m.newsletter?"<li>Neuigkeiten, besondere Aktionen und Kursideen von Sponti</li>":""}</ul><p>Welche Kursarten dich interessieren, kannst du jederzeit in deinem Konto unter «Benachrichtigungen» anpassen.</p>${button(SITE+"/profil","Einstellungen ansehen")}`,"<br>"+links.join(" · "))};
+ if(m.newsletter)links.push(`<a href="${esc(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=newsletter")}" style="color:#5d6f68">Newsletter abbestellen</a>`);
+ if(m.weekly_courses)links.push(`<a href="${esc(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=weekly_courses")}" style="color:#5d6f68">Kurstipps abbestellen</a>`);
+ const items:string[]=[];
+ if(m.weekly_courses)items.push("Einmal pro Woche passende Kurse aus deinen Lieblingskategorien");
+ if(m.newsletter)items.push("Neuigkeiten, besondere Aktionen und Kursideen von Sponti");
+ return {subject:"Schön, dass du dabei bist: Sponti-News",html:layout(
+  hello("")+p(`Danke! Du hast ${what} abonniert. Das erwartet dich:`)+list(items)+
+  p("Welche Kursarten dich interessieren, kannst du jederzeit in deinem Konto unter «Benachrichtigungen» anpassen.")+
+  buttons(button(SITE+"/profil","Einstellungen ansehen")),
+  {eyebrow:"Angemeldet",title:"Schön, dass du dabei bist",preheader:"Du hast "+what+" abonniert.",footerExtra:links.join(" · ")})};
 }
+
+// Früher Resend-Vorlagen – jetzt im einheitlichen Sponti-Design.
+function bookingEventMail(kind:string,b:any,c:any,v:Record<string,string>){
+ const title=String(c.title||"Kurs");
+ const rows:Array<[string,string]>=[["Kurs",title],["Datum und Uhrzeit",v.COURSE_DATETIME],["Ort",v.COURSE_VENUE]];
+ if(v.MEETING_POINT&&v.MEETING_POINT!==v.COURSE_VENUE)rows.push(["Treffpunkt",v.MEETING_POINT]);
+ rows.push(["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",v.BOOKING_NUMBER]);
+ if(kind==="reminder_24h"||kind==="reminder_12h"){
+  const h24=kind==="reminder_24h";
+  const info=c.additional_info?callout(esc(String(c.additional_info)).replace(/\n/g,"<br>"),{tone:"neutral",title:"Hinweise der Kursleitung"}):"";
+  return {subject:(h24?"Morgen ist es so weit: ":"Bald geht’s los: ")+"«"+title.slice(0,80)+"»",html:layout(
+   hello(v.CUSTOMER_NAME)+p(h24?"Kleine Erinnerung: Dein Kurs findet <strong>morgen</strong> statt. Hier nochmals alles Wichtige auf einen Blick:":"Nur noch wenige Stunden bis zu deinem Kurs! Hier nochmals alles Wichtige auf einen Blick:")+
+   details(rows)+info+
+   heading("Gut vorbereitet")+
+   list(["Plane etwas Zeit ein, damit du entspannt und pünktlich vor Ort bist.","Ob eine verspätete Teilnahme noch möglich ist, entscheidet die Kursleitung.",h24?"Kostenlos stornieren ist jetzt nicht mehr möglich. Kannst du trotzdem nicht? Gib uns kurz Bescheid, damit jemand anderes deinen Platz bekommt.":"Kannst du nicht teilnehmen? Gib uns kurz Bescheid, damit jemand anderes deinen Platz bekommt."])+
+   buttons(button(courseUrl(c.id),"Kursdetails ansehen"),button("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(c.venue||"")),"Route planen","secondary"))+
+   p("Wir wünschen dir viel Spass!"),
+   {eyebrow:h24?"Morgen":"Heute",title:h24?"Morgen ist es so weit":"Gleich geht’s los",intro:esc(title)+" · "+esc(v.COURSE_DATETIME),preheader:title+" – "+v.COURSE_DATETIME+", "+v.COURSE_VENUE})};
+ }
+ if(kind==="review_request"){
+  return {subject:"Wie war «"+title.slice(0,80)+"»?",html:layout(
+   hello(v.CUSTOMER_NAME)+p(`Wir hoffen, du hattest eine tolle Zeit bei <strong>${esc(title)}</strong>! Magst du kurz erzählen, wie es war?`)+
+   p("Deine Bewertung dauert nur eine Minute und hilft anderen, den passenden Kurs zu finden. Und der Kursleitung zeigt sie, was gut ankommt.")+
+   buttons(button(v.REVIEW_URL,"Jetzt bewerten"))+
+   small("Bewerten können nur Personen, die den Kurs tatsächlich gebucht haben. Dein persönlicher Link gilt nur für diese Buchung."),
+   {eyebrow:"Deine Meinung zählt",title:"Wie war dein Kurs?",intro:esc(title)+" · "+esc(v.COURSE_DATETIME),preheader:"Eine Minute für deine Bewertung."})};
+ }
+ // course_cancelled
+ const refunded=b.payment_status==="refunded";
+ const free=Number(b.total_chf||0)<=0;
+ return {subject:"Kurs abgesagt: «"+title.slice(0,80)+"»",html:layout(
+  hello(v.CUSTOMER_NAME)+p(`Leider müssen wir dir mitteilen, dass der Kurs <strong>${esc(title)}</strong> abgesagt wurde. Das tut uns sehr leid.`)+
+  details(rows)+
+  callout(esc(v.REFUND_MESSAGE),{tone:refunded||free?"info":"warn",title:free?"Keine Kosten":refunded?"Volle Rückerstattung":"Rückerstattung"})+
+  p("Vielleicht findest du einen anderen Termin, der dir passt:")+buttons(button(SITE+"/kurse","Weitere Kurse entdecken")),
+  {eyebrow:"Kurs abgesagt",title:"Dein Kurs wurde abgesagt",intro:esc(title)+" · "+esc(v.COURSE_DATETIME),preheader:free?"Der Kurs wurde abgesagt.":"Der Kurs wurde abgesagt – Infos zur Rückerstattung."})};
+}
+
 async function sendHtml(key:string,jobId:string,to:string,mail:{subject:string,html:string},extraHeaders?:Record<string,string>){
  const r=await fetch("https://api.resend.com/emails",{method:"POST",
   headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"sponti-customer-event-v1/"+jobId},
-  body:JSON.stringify({from:"Sponti <info@sponti-switzerland.ch>",reply_to:"info@sponti-switzerland.ch",to:[to],subject:mail.subject,html:mail.html,...(extraHeaders?{headers:extraHeaders}:{})}),
+  body:JSON.stringify({from:"Sponti <info@sponti-switzerland.ch>",reply_to:"info@sponti-switzerland.ch",to:[to],subject:mail.subject,html:mail.html,text:toText(mail.html),...(extraHeaders?{headers:extraHeaders}:{})}),
   signal:AbortSignal.timeout(15000)});
  if(r.ok){const result=await r.json();if(typeof result.id!=="string")throw Error("Missing delivery id");return {state:"sent",id:result.id as string,reason:""};}
  return {state:([409,429].includes(r.status)||r.status>=500)?"pending":"failed",id:null,reason:"Resend HTTP "+r.status};
@@ -160,12 +231,7 @@ Deno.serve(async(req:Request)=>{
      if(!ok){state="cancelled";reason="Waitlist entry no longer eligible";skipped++;}
      else{
       const mail=waitlistMail(job.kind,w,c);
-      const r=await fetch("https://api.resend.com/emails",{method:"POST",
-       headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"sponti-customer-event-v1/"+job.id},
-       body:JSON.stringify({from:"Sponti <info@sponti-switzerland.ch>",reply_to:"info@sponti-switzerland.ch",to:[job.recipient_email],subject:mail.subject,html:mail.html}),
-       signal:AbortSignal.timeout(15000)});
-      if(r.ok){const result=await r.json();if(typeof result.id!=="string")throw Error("Missing delivery id");state="sent";mailId=result.id;sent++;}
-      else{state=([409,429].includes(r.status)||r.status>=500)?"pending":"failed";reason="Resend HTTP "+r.status;failed++;}
+      const res=await sendHtml(key,job.id,job.recipient_email,mail);state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;
      }
     }else{
     const template=alias[job.kind];
@@ -223,19 +289,8 @@ Deno.serve(async(req:Request)=>{
        CANCEL_DEADLINE:dateTime(deadline),REFUND_MESSAGE:refund,CANCELLED_AT:dateTime(job.created_at),
        REVIEW_URL:reviewUrl
      };
-     const safeVars:Record<string,string>={};
-     for(const [k,v] of Object.entries(vars))safeVars[k]=escape(v);
-     const r=await fetch("https://api.resend.com/emails",{
-      method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json",
-        "Idempotency-Key":"sponti-customer-event-v1/"+job.id},
-      body:JSON.stringify({from:"Sponti <info@sponti-switzerland.ch>",
-       reply_to:"info@sponti-switzerland.ch",to:[job.recipient_email],
-       template:{id:template,variables:safeVars}}),
-      signal:AbortSignal.timeout(15000)
-     });
-     if(r.ok){const result=await r.json();if(typeof result.id!=="string")throw Error("Missing delivery id");
-      state="sent";mailId=result.id;sent++;
-     }else{state=([409,429].includes(r.status)||r.status>=500)?"pending":"failed";reason="Resend HTTP "+r.status;failed++;}
+     const mail=bookingEventMail(job.kind,b,c,vars);
+     const res=await sendHtml(key,job.id,job.recipient_email,mail);state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;
     }
     }
    }catch(e){reason=e instanceof Error?e.message.slice(0,150):"Temporary email failure";failed++;}
