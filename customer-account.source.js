@@ -63,20 +63,21 @@ async function loadSections(sequence,userId){
   }catch(error){if(sequence===loadingSequence)sectionMessage('[data-bookings-status]','Deine Buchungen konnten nicht geladen werden. Bitte lade die Seite erneut.',true);}})()
  ]);
 }
-function confirmCancel(row,actions){
- const previous=[...actions.childNodes],amount=Number(row.price)*row.quantity;
+// signoff=true: innerhalb 24 h abmelden, Platz frei, keine Rückerstattung (AGB Ziffer 4).
+function confirmCancel(row,actions,signoff=false){
+ const previous=[...actions.childNodes],amount=Number(row.price)*row.quantity,formatted=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(amount);
  const question=document.createElement('p');question.className='booking-confirm';
- question.textContent=amount>0?'Buchung wirklich stornieren? Du bekommst '+new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(amount)+' vollständig zurück.':'Buchung wirklich stornieren?';
- const yes=document.createElement('button');yes.type='button';yes.className='booking-cancel is-danger';yes.textContent='Ja, stornieren';
+ question.textContent=signoff?(amount>0?'Wirklich abmelden? Weil der Kurs in weniger als 24 Stunden beginnt, gibt es gemäss AGB keine Rückerstattung ('+formatted+'). Dein Platz wird für andere frei.':'Wirklich abmelden? Dein Platz wird für andere frei.'):amount>0?'Buchung wirklich stornieren? Du bekommst '+formatted+' vollständig zurück.':'Buchung wirklich stornieren?';
+ const yes=document.createElement('button');yes.type='button';yes.className='booking-cancel is-danger';yes.textContent=signoff?'Ja, abmelden':'Ja, stornieren';
  const no=document.createElement('button');no.type='button';no.className='booking-cancel is-ghost';no.textContent='Abbrechen';
  no.addEventListener('click',()=>actions.replaceChildren(...previous));
  yes.addEventListener('click',async()=>{
-  yes.disabled=no.disabled=true;yes.textContent='Wird storniert …';
+  yes.disabled=no.disabled=true;yes.textContent=signoff?'Wird abgemeldet …':'Wird storniert …';
   let text='',failed=false;
   try{
-   const r=await client.functions.invoke('sponti-customer-cancel',{body:{booking_id:row.id}});
+   const r=await client.functions.invoke('sponti-customer-cancel',{body:signoff?{booking_id:row.id,mode:'signoff'}:{booking_id:row.id}});
    if(r.error){let body=null;try{body=await r.error.context.json();}catch{}throw new Error(body?.error||'Die Stornierung hat nicht geklappt. Bitte versuche es nochmals.');}
-   text=r.data?.refunded?'Deine Buchung wurde storniert. Der Betrag wird auf dein Zahlungsmittel zurückerstattet (meist innerhalb von 5–10 Tagen). Du bekommst zusätzlich eine Bestätigung per E-Mail.':'Deine Buchung wurde storniert. Du bekommst eine Bestätigung per E-Mail.';
+   text=r.data?.signedOff?'Du bist abgemeldet und dein Platz ist wieder frei. Gemäss AGB gibt es keine Rückerstattung. Du bekommst eine Bestätigung per E-Mail.':r.data?.refunded?'Deine Buchung wurde storniert. Der Betrag wird auf dein Zahlungsmittel zurückerstattet (meist innerhalb von 5–10 Tagen). Du bekommst zusätzlich eine Bestätigung per E-Mail.':'Deine Buchung wurde storniert. Du bekommst eine Bestätigung per E-Mail.';
   }catch(error){text=error?.message||'Die Stornierung hat nicht geklappt.';failed=true;}
   try{const r=await client.rpc('customer_bookings');if(!r.error)renderBookings(r.data||[]);}catch{}
   if(failed&&actions.isConnected)actions.replaceChildren(...previous);
@@ -88,7 +89,7 @@ function renderBookings(rows){
  const container=root.querySelector('[data-bookings-list]');container.replaceChildren();
  root.querySelector('[data-bookings-empty]').hidden=rows.length>0;
  // Kommend = in der Zukunft und nicht storniert; alles andere (vergangen oder storniert) kommt nach unten.
- const now=Date.now(),isUpcoming=row=>new Date(row.starts_at).getTime()>=now&&row.status!=='cancelled'&&row.status!=='refunded',upcoming=rows.filter(isUpcoming).reverse(),past=rows.filter(row=>!isUpcoming(row));
+ const now=Date.now(),isUpcoming=row=>new Date(row.starts_at).getTime()>=now&&!['cancelled','refunded','signed_off'].includes(row.status),upcoming=rows.filter(isUpcoming).reverse(),past=rows.filter(row=>!isUpcoming(row));
  const date=new Intl.DateTimeFormat('de-CH',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
  const money=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
  for(const [key,title,items,empty] of [['upcoming','Kommende Buchungen',upcoming,'Du hast aktuell keine kommenden Buchungen.'],['past','Vergangene und stornierte Buchungen',past,'Du hast noch keine vergangenen oder stornierten Buchungen.']]){
@@ -100,8 +101,8 @@ function renderBookings(rows){
    const item=document.createElement('li'),name=document.createElement('h4'),info=document.createElement('p'),state=document.createElement('span');
    name.textContent=row.course_title;
    info.textContent=date.format(new Date(row.starts_at))+' Uhr (Schweizer Zeit)'+(row.venue?' · '+row.venue:'')+' · '+row.quantity+(row.quantity===1?' Platz':' Plätze')+' · '+money.format(Number(row.price)*row.quantity)+' gesamt';
-   state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet'}[row.status]||row.status;
-   if(row.status==='cancelled'||row.status==='refunded')item.classList.add('is-inactive');
+   state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet',signed_off:'Abgemeldet, keine Rückerstattung'}[row.status]||row.status;
+   if(['cancelled','refunded','signed_off'].includes(row.status))item.classList.add('is-inactive');
    const meta=document.createElement('p');meta.className='booking-meta';meta.textContent=(row.booked_at?'Gebucht am '+date.format(new Date(row.booked_at))+' Uhr · ':'')+'Buchungsnummer '+row.id;
    item.append(name,state,info,meta);
    // Stornieren: nur gültige kommende Buchungen; kostenlos bis 24 Stunden vor Kursbeginn (AGB Ziffer 4).
@@ -113,11 +114,11 @@ function renderBookings(rows){
      button.addEventListener('click',()=>confirmCancel(row,actions));
      const hint=document.createElement('small');hint.textContent='Kostenlos bis '+date.format(new Date(deadline))+' Uhr';
      actions.append(button,hint);
-    }else{
-     const hint=document.createElement('small');hint.textContent='Kostenlose Stornierung nicht mehr möglich (weniger als 24 Stunden vor Kursbeginn). Kannst du nicht teilnehmen? ';
-     const link=document.createElement('a');
-     link.href='mailto:info@sponti-switzerland.ch?subject='+encodeURIComponent('Abmeldung Buchung '+row.id)+'&body='+encodeURIComponent('Hallo Sponti-Team\n\nIch kann leider nicht teilnehmen. Bitte gebt meinen Platz frei.\n\nBuchungsnummer: '+row.id+'\nKurs: '+row.course_title+'\n\nDanke!');
-     link.textContent='Per E-Mail abmelden';hint.append(link);actions.append(hint);
+    }else if(new Date(row.starts_at).getTime()>Date.now()){
+     const button=document.createElement('button');button.type='button';button.className='booking-cancel';button.textContent='Abmelden';
+     button.addEventListener('click',()=>confirmCancel(row,actions,true));
+     const hint=document.createElement('small');hint.textContent='Weniger als 24 Stunden vor Kursbeginn: Abmelden ist möglich, aber ohne Rückerstattung (AGB Ziffer 4).';
+     actions.append(button,hint);
     }
     item.append(actions);
    }
