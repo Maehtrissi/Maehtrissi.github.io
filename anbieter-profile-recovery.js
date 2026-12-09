@@ -22,6 +22,19 @@ if (legacyStatus) new MutationObserver(hideOldMissingProfileError)
   .observe(legacyStatus, { attributes:true, childList:true, subtree:true, characterData:true });
 
 let currentUser = null;
+let autoSubmitted = false;
+const PENDING_KEY = "sponti-pending-provider-application";
+// Anbieter-Anfrage, die bei der Registrierung lokal gemerkt wurde (z. B. wenn die
+// E-Mail schon ein Kundenkonto hatte und Supabase die Angaben deshalb verworfen hat).
+function readPending(email) {
+  try {
+    const item = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+    if (!item || !item.details || String(item.email || "") !== String(email || "").toLowerCase()) return null;
+    if (Date.now() - Number(item.at || 0) > 30 * 24 * 3600 * 1000) { localStorage.removeItem(PENDING_KEY); return null; }
+    return item.details;
+  } catch { return null; }
+}
+function clearPending() { try { localStorage.removeItem(PENDING_KEY); } catch {} }
 let checking = false;
 
 function setMessage(message, error = false) {
@@ -47,7 +60,7 @@ async function refresh() {
     const { data: existing, error: profileError } = await supabase.from("provider_profiles")
       .select("user_id").eq("user_id", user.id).maybeSingle();
     if (profileError) throw profileError;
-    if (existing) { box.hidden = true; return; }
+    if (existing) { box.hidden = true; clearPending(); return; }
     box.hidden = false;
     hideOldMissingProfileError();
     emailLabel.textContent = user.email || "deinem bestehenden Login";
@@ -60,7 +73,19 @@ async function refresh() {
       prefill(account);
       setMessage("Dein bestehender Login ist erkannt. Ergänze die Angaben, um dein Anbieterprofil wieder einzurichten.");
     } else {
-      setMessage("Dein Login besteht noch, aber das Anbieterprofil fehlt. Erstelle hier eine neue Anbieter-Anfrage mit diesem Login; Sponti prüft sie erneut.");
+      const pending = readPending(user.email);
+      if (pending) {
+        prefill(pending);
+        if (!autoSubmitted && form.checkValidity()) {
+          autoSubmitted = true;
+          setMessage("Deine Anbieter-Anfrage wird übermittelt …");
+          form.requestSubmit();
+          return;
+        }
+        setMessage("Prüfe deine Angaben und sende die Anfrage ab.");
+      } else {
+        setMessage("Mit diesem Login ist noch kein Anbieterprofil verbunden. Fülle die Angaben aus, um dich als Kursanbieter zu bewerben – Sponti prüft deine Anfrage.");
+      }
     }
   } catch (error) {
     box.hidden = false;
@@ -96,6 +121,11 @@ form?.addEventListener("submit", async event => {
       });
       if (insertError) throw insertError;
     }
+    if (readPending(currentUser.email)) {
+      // AGB wurden im Registrierungsformular bereits aktiv akzeptiert.
+      try { await supabase.rpc("sponti_provider_accept_agb", { p_confirm: true, p_version: "2026-11-29" }); } catch {}
+    }
+    clearPending();
     setMessage("Dein Profil wurde eingerichtet. Die Freigabe durch Sponti und Stripe Connect sind weiterhin erforderlich.");
     window.location.replace("/anbieter.html?profil=wiederhergestellt");
   } catch (error) {
