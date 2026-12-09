@@ -66,10 +66,11 @@ async function loadSections(sequence,userId){
 function renderBookings(rows){
  const container=root.querySelector('[data-bookings-list]');container.replaceChildren();
  root.querySelector('[data-bookings-empty]').hidden=rows.length>0;
- const now=Date.now(),upcoming=rows.filter(row=>new Date(row.starts_at).getTime()>=now).reverse(),past=rows.filter(row=>new Date(row.starts_at).getTime()<now);
+ // Kommend = in der Zukunft und nicht storniert; alles andere (vergangen oder storniert) kommt nach unten.
+ const now=Date.now(),isUpcoming=row=>new Date(row.starts_at).getTime()>=now&&row.status!=='cancelled'&&row.status!=='refunded',upcoming=rows.filter(isUpcoming).reverse(),past=rows.filter(row=>!isUpcoming(row));
  const date=new Intl.DateTimeFormat('de-CH',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
  const money=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
- for(const [key,title,items,empty] of [['upcoming','Kommende Buchungen',upcoming,'Du hast aktuell keine kommenden Buchungen.'],['past','Vergangene Buchungen',past,'Du hast noch keine vergangenen Buchungen.']]){
+ for(const [key,title,items,empty] of [['upcoming','Kommende Buchungen',upcoming,'Du hast aktuell keine kommenden Buchungen.'],['past','Vergangene und stornierte Buchungen',past,'Du hast noch keine vergangenen oder stornierten Buchungen.']]){
   const section=document.createElement('section');section.className='account-booking-section';section.setAttribute('aria-labelledby',key+'-bookings-heading');
   const heading=document.createElement('h3');heading.id=key+'-bookings-heading';heading.textContent=title;section.append(heading);container.append(section);
   if(!items.length){const hint=document.createElement('p');hint.className='account-help';hint.textContent=empty;section.append(hint);continue;}
@@ -79,7 +80,9 @@ function renderBookings(rows){
    name.textContent=row.course_title;
    info.textContent=date.format(new Date(row.starts_at))+' Uhr (Schweizer Zeit)'+(row.venue?' · '+row.venue:'')+' · '+row.quantity+(row.quantity===1?' Platz':' Plätze')+' · '+money.format(Number(row.price)*row.quantity)+' gesamt';
    state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet'}[row.status]||row.status;
-   item.append(name,state,info);list.append(item);
+   if(row.status==='cancelled'||row.status==='refunded')item.classList.add('is-inactive');
+   const meta=document.createElement('p');meta.className='booking-meta';meta.textContent=(row.booked_at?'Gebucht am '+date.format(new Date(row.booked_at))+' Uhr · ':'')+'Buchungsnummer '+row.id;
+   item.append(name,state,info,meta);list.append(item);
   }
  }
 }
