@@ -1,0 +1,7 @@
+-- 2026-12-09: Mails sofort verschicken statt erst beim nächsten Cron-Lauf (vorher bis 60 s Verzögerung).
+-- Bereits in Supabase eingespielt (Migration «send_queued_emails_immediately»).
+-- Trigger AFTER INSERT (pro Statement) auf den drei Mail-Warteschlangen rufen sofort den passenden
+-- Versand-Worker per pg_net auf; die Cron-Jobs jede Minute bleiben als Fallback für Wiederholungen.
+--   private.welcome_email_outbox        -> private.kick_welcome_emails()        -> dispatch_welcome_emails()
+--   private.customer_email_outbox       -> private.kick_customer_event_emails() -> dispatch_customer_event_emails()
+--   private.provider_event_email_outbox -> private.kick_provider_event_emails() -> send-provider-events
