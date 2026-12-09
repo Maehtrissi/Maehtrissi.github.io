@@ -63,6 +63,27 @@ async function loadSections(sequence,userId){
   }catch(error){if(sequence===loadingSequence)sectionMessage('[data-bookings-status]','Deine Buchungen konnten nicht geladen werden. Bitte lade die Seite erneut.',true);}})()
  ]);
 }
+function confirmCancel(row,actions){
+ const previous=[...actions.childNodes],amount=Number(row.price)*row.quantity;
+ const question=document.createElement('p');question.className='booking-confirm';
+ question.textContent=amount>0?'Buchung wirklich stornieren? Du bekommst '+new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(amount)+' vollständig zurück.':'Buchung wirklich stornieren?';
+ const yes=document.createElement('button');yes.type='button';yes.className='booking-cancel is-danger';yes.textContent='Ja, stornieren';
+ const no=document.createElement('button');no.type='button';no.className='booking-cancel is-ghost';no.textContent='Abbrechen';
+ no.addEventListener('click',()=>actions.replaceChildren(...previous));
+ yes.addEventListener('click',async()=>{
+  yes.disabled=no.disabled=true;yes.textContent='Wird storniert …';
+  let text='',failed=false;
+  try{
+   const r=await client.functions.invoke('sponti-customer-cancel',{body:{booking_id:row.id}});
+   if(r.error){let body=null;try{body=await r.error.context.json();}catch{}throw new Error(body?.error||'Die Stornierung hat nicht geklappt. Bitte versuche es nochmals.');}
+   text=r.data?.refunded?'Deine Buchung wurde storniert. Der Betrag wird auf dein Zahlungsmittel zurückerstattet (meist innerhalb von 5–10 Tagen). Du bekommst zusätzlich eine Bestätigung per E-Mail.':'Deine Buchung wurde storniert. Du bekommst eine Bestätigung per E-Mail.';
+  }catch(error){text=error?.message||'Die Stornierung hat nicht geklappt.';failed=true;}
+  try{const r=await client.rpc('customer_bookings');if(!r.error)renderBookings(r.data||[]);}catch{}
+  if(failed&&actions.isConnected)actions.replaceChildren(...previous);
+  sectionMessage('[data-bookings-status]',text,failed);
+ });
+ actions.replaceChildren(question,yes,no);
+}
 function renderBookings(rows){
  const container=root.querySelector('[data-bookings-list]');container.replaceChildren();
  root.querySelector('[data-bookings-empty]').hidden=rows.length>0;
@@ -82,7 +103,25 @@ function renderBookings(rows){
    state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet'}[row.status]||row.status;
    if(row.status==='cancelled'||row.status==='refunded')item.classList.add('is-inactive');
    const meta=document.createElement('p');meta.className='booking-meta';meta.textContent=(row.booked_at?'Gebucht am '+date.format(new Date(row.booked_at))+' Uhr · ':'')+'Buchungsnummer '+row.id;
-   item.append(name,state,info,meta);list.append(item);
+   item.append(name,state,info,meta);
+   // Stornieren: nur gültige kommende Buchungen; kostenlos bis 24 Stunden vor Kursbeginn (AGB Ziffer 4).
+   if(key==='upcoming'&&row.status==='confirmed'){
+    const actions=document.createElement('div');actions.className='booking-actions';
+    const deadline=new Date(row.starts_at).getTime()-864e5;
+    if(deadline>Date.now()){
+     const button=document.createElement('button');button.type='button';button.className='booking-cancel';button.textContent='Stornieren';
+     button.addEventListener('click',()=>confirmCancel(row,actions));
+     const hint=document.createElement('small');hint.textContent='Kostenlos bis '+date.format(new Date(deadline))+' Uhr';
+     actions.append(button,hint);
+    }else{
+     const hint=document.createElement('small');hint.textContent='Kostenlose Stornierung nicht mehr möglich (weniger als 24 Stunden vor Kursbeginn). Kannst du nicht teilnehmen? ';
+     const link=document.createElement('a');
+     link.href='mailto:info@sponti-switzerland.ch?subject='+encodeURIComponent('Abmeldung Buchung '+row.id)+'&body='+encodeURIComponent('Hallo Sponti-Team\n\nIch kann leider nicht teilnehmen. Bitte gebt meinen Platz frei.\n\nBuchungsnummer: '+row.id+'\nKurs: '+row.course_title+'\n\nDanke!');
+     link.textContent='Per E-Mail abmelden';hint.append(link);actions.append(hint);
+    }
+    item.append(actions);
+   }
+   list.append(item);
   }
  }
 }
