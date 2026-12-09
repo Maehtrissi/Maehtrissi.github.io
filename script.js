@@ -277,7 +277,7 @@ if (siteMenu && siteMenuTrigger) {
 
 /* Cookie / privacy notice */
 (() => {
-  const key = "sponti_cookie_notice_v1";
+  const key = "sponti_cookie_notice_v2";
   if (localStorage.getItem(key)) return;
 
   const banner = document.createElement("section");
@@ -287,8 +287,8 @@ if (siteMenu && siteMenuTrigger) {
   banner.innerHTML = `
     <div class="cookie-banner-copy">
       <strong>Datenschutz bei Sponti</strong>
-      <p>Wir verwenden derzeit nur technisch notwendige Browser-Speicherfunktionen für Anmeldung, Sicherheit und Einstellungen. Analyse- und Marketing-Tracking ist aktuell nicht aktiviert.</p>
-      <a href="datenschutz.html">Mehr zum Datenschutz</a>
+      <p>Wir verwenden nur technisch notwendige Cookies und Browser-Speicher, z.&nbsp;B. für Anmeldung, Buchung und Sicherheit. Analyse- und Werbe-Tracking setzen wir nicht ein. Für Schriften, Zahlungen und den Schutz vor Bots laden wir Inhalte von Drittanbietern (u.&nbsp;a. Google Fonts, Stripe, Cloudflare); dabei wird deine IP-Adresse übermittelt. Gespeicherte Daten kannst du jederzeit in deinem Browser löschen oder blockieren.</p>
+      <a href="/datenschutz">Mehr in der Datenschutzerklärung</a>
     </div>
     <div class="cookie-banner-actions">
       <button class="button button-primary cookie-banner-ok" type="button">Verstanden</button>
