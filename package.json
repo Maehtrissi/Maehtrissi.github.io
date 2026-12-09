@@ -6,12 +6,14 @@
   "scripts": {
     "build:account": "esbuild customer-account.source.js --bundle --format=esm --platform=browser --minify --outfile=customer-account.js",
     "check": "node --check customer-account.source.js && node --check customer-account.js && node --check anbieter-account.source.js && node --check anbieter-account.js",
-    "build:provider": "esbuild anbieter-account.source.js --bundle --format=esm --platform=browser --minify --outfile=anbieter-account.js"
+    "build:provider": "esbuild anbieter-account.source.js --bundle --format=esm --platform=browser --minify --outfile=anbieter-account.js",
+    "test:smoke": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.117.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "esbuild": "0.28.2"
   }
 }
