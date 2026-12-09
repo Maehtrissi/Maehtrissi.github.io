@@ -56,3 +56,15 @@ body.account-page [data-course-editor] .provider-course-review dl>div{min-width:
 body.account-page [data-course-editor] .provider-course-review dt{font-size:11px;font-weight:650;color:#60776a}
 body.account-page [data-course-editor] .provider-course-review dd{margin:5px 0 0;font-size:13px;font-weight:700;color:#1b4739;overflow-wrap:anywhere}
 @media(max-width:580px){body.account-page [data-course-editor] .provider-course-review dl{grid-template-columns:1fr}}
+/* Kursbild-Upload (sponti-course-image.js) */
+.provider-course-image{display:grid;gap:10px;margin:6px 0 18px}
+.provider-course-image-label{font-weight:700;font-size:14px}
+.provider-course-image-preview{width:min(100%,360px);aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#f1ece4}
+.provider-course-image-preview[hidden]{display:none}
+.provider-course-image-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.provider-course-image-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.provider-course-image-pick{position:relative;cursor:pointer}
+.provider-course-image-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.provider-course-image-pick:focus-within{outline:2px solid #b56f46;outline-offset:3px}
+.provider-course-image-message{margin:0;font-size:13px;color:#62736a;min-height:1em}
+.provider-course-image-message.is-error{color:#b3261e}
