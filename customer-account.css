@@ -71,3 +71,11 @@
  .account-shell { padding-inline:12px; }
  .account-card { padding:16px; border-radius:17px; }
 }
+.account-bookings li.is-inactive{background:#faf8f3;opacity:.75}
+.account-bookings p.booking-meta{margin-top:6px;font-size:12px;color:#5d6f68;overflow-wrap:anywhere}
+.booking-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #19342d14}
+.booking-actions small{font-size:12px;color:#5d6f68}.booking-actions a{color:#155047;font-weight:600}
+.booking-cancel{font:600 14px 'DM Sans',sans-serif;border-radius:999px;padding:8px 16px;cursor:pointer;border:1.5px solid #813b22;background:#fff;color:#813b22}
+.booking-cancel:hover{background:#ffe8dd}.booking-cancel.is-danger{background:#813b22;color:#fff}.booking-cancel.is-danger:hover{background:#6a2f1b}
+.booking-cancel.is-ghost{border-color:#19342d40;color:#19342d}.booking-cancel.is-ghost:hover{background:#f3f2ec}.booking-cancel:disabled{opacity:.6;cursor:wait}
+.booking-confirm{width:100%;margin:0 0 4px;font-size:14px;font-weight:600;color:#19342d}

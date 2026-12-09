@@ -63,13 +63,35 @@ async function loadSections(sequence,userId){
   }catch(error){if(sequence===loadingSequence)sectionMessage('[data-bookings-status]','Deine Buchungen konnten nicht geladen werden. Bitte lade die Seite erneut.',true);}})()
  ]);
 }
+function confirmCancel(row,actions){
+ const previous=[...actions.childNodes],amount=Number(row.price)*row.quantity;
+ const question=document.createElement('p');question.className='booking-confirm';
+ question.textContent=amount>0?'Buchung wirklich stornieren? Du bekommst '+new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(amount)+' vollständig zurück.':'Buchung wirklich stornieren?';
+ const yes=document.createElement('button');yes.type='button';yes.className='booking-cancel is-danger';yes.textContent='Ja, stornieren';
+ const no=document.createElement('button');no.type='button';no.className='booking-cancel is-ghost';no.textContent='Abbrechen';
+ no.addEventListener('click',()=>actions.replaceChildren(...previous));
+ yes.addEventListener('click',async()=>{
+  yes.disabled=no.disabled=true;yes.textContent='Wird storniert …';
+  let text='',failed=false;
+  try{
+   const r=await client.functions.invoke('sponti-customer-cancel',{body:{booking_id:row.id}});
+   if(r.error){let body=null;try{body=await r.error.context.json();}catch{}throw new Error(body?.error||'Die Stornierung hat nicht geklappt. Bitte versuche es nochmals.');}
+   text=r.data?.refunded?'Deine Buchung wurde storniert. Der Betrag wird auf dein Zahlungsmittel zurückerstattet (meist innerhalb von 5–10 Tagen). Du bekommst zusätzlich eine Bestätigung per E-Mail.':'Deine Buchung wurde storniert. Du bekommst eine Bestätigung per E-Mail.';
+  }catch(error){text=error?.message||'Die Stornierung hat nicht geklappt.';failed=true;}
+  try{const r=await client.rpc('customer_bookings');if(!r.error)renderBookings(r.data||[]);}catch{}
+  if(failed&&actions.isConnected)actions.replaceChildren(...previous);
+  sectionMessage('[data-bookings-status]',text,failed);
+ });
+ actions.replaceChildren(question,yes,no);
+}
 function renderBookings(rows){
  const container=root.querySelector('[data-bookings-list]');container.replaceChildren();
  root.querySelector('[data-bookings-empty]').hidden=rows.length>0;
- const now=Date.now(),upcoming=rows.filter(row=>new Date(row.starts_at).getTime()>=now).reverse(),past=rows.filter(row=>new Date(row.starts_at).getTime()<now);
+ // Kommend = in der Zukunft und nicht storniert; alles andere (vergangen oder storniert) kommt nach unten.
+ const now=Date.now(),isUpcoming=row=>new Date(row.starts_at).getTime()>=now&&row.status!=='cancelled'&&row.status!=='refunded',upcoming=rows.filter(isUpcoming).reverse(),past=rows.filter(row=>!isUpcoming(row));
  const date=new Intl.DateTimeFormat('de-CH',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
  const money=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
- for(const [key,title,items,empty] of [['upcoming','Kommende Buchungen',upcoming,'Du hast aktuell keine kommenden Buchungen.'],['past','Vergangene Buchungen',past,'Du hast noch keine vergangenen Buchungen.']]){
+ for(const [key,title,items,empty] of [['upcoming','Kommende Buchungen',upcoming,'Du hast aktuell keine kommenden Buchungen.'],['past','Vergangene und stornierte Buchungen',past,'Du hast noch keine vergangenen oder stornierten Buchungen.']]){
   const section=document.createElement('section');section.className='account-booking-section';section.setAttribute('aria-labelledby',key+'-bookings-heading');
   const heading=document.createElement('h3');heading.id=key+'-bookings-heading';heading.textContent=title;section.append(heading);container.append(section);
   if(!items.length){const hint=document.createElement('p');hint.className='account-help';hint.textContent=empty;section.append(hint);continue;}
@@ -79,7 +101,27 @@ function renderBookings(rows){
    name.textContent=row.course_title;
    info.textContent=date.format(new Date(row.starts_at))+' Uhr (Schweizer Zeit)'+(row.venue?' · '+row.venue:'')+' · '+row.quantity+(row.quantity===1?' Platz':' Plätze')+' · '+money.format(Number(row.price)*row.quantity)+' gesamt';
    state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet'}[row.status]||row.status;
-   item.append(name,state,info);list.append(item);
+   if(row.status==='cancelled'||row.status==='refunded')item.classList.add('is-inactive');
+   const meta=document.createElement('p');meta.className='booking-meta';meta.textContent=(row.booked_at?'Gebucht am '+date.format(new Date(row.booked_at))+' Uhr · ':'')+'Buchungsnummer '+row.id;
+   item.append(name,state,info,meta);
+   // Stornieren: nur gültige kommende Buchungen; kostenlos bis 24 Stunden vor Kursbeginn (AGB Ziffer 4).
+   if(key==='upcoming'&&row.status==='confirmed'){
+    const actions=document.createElement('div');actions.className='booking-actions';
+    const deadline=new Date(row.starts_at).getTime()-864e5;
+    if(deadline>Date.now()){
+     const button=document.createElement('button');button.type='button';button.className='booking-cancel';button.textContent='Stornieren';
+     button.addEventListener('click',()=>confirmCancel(row,actions));
+     const hint=document.createElement('small');hint.textContent='Kostenlos bis '+date.format(new Date(deadline))+' Uhr';
+     actions.append(button,hint);
+    }else{
+     const hint=document.createElement('small');hint.textContent='Kostenlose Stornierung nicht mehr möglich (weniger als 24 Stunden vor Kursbeginn). Kannst du nicht teilnehmen? ';
+     const link=document.createElement('a');
+     link.href='mailto:info@sponti-switzerland.ch?subject='+encodeURIComponent('Abmeldung Buchung '+row.id)+'&body='+encodeURIComponent('Hallo Sponti-Team\n\nIch kann leider nicht teilnehmen. Bitte gebt meinen Platz frei.\n\nBuchungsnummer: '+row.id+'\nKurs: '+row.course_title+'\n\nDanke!');
+     link.textContent='Per E-Mail abmelden';hint.append(link);actions.append(hint);
+    }
+    item.append(actions);
+   }
+   list.append(item);
   }
  }
 }
