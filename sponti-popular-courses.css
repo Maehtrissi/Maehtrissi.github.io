@@ -116,3 +116,16 @@
 body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.sponti-course-hero{padding-bottom:18px!important;margin-bottom:0!important}
 #sponti-popular.sponti-popular-section{margin-top:14px}
 @media(max-width:600px){body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.sponti-course-hero{padding-bottom:12px!important}#sponti-popular.sponti-popular-section{margin-top:10px}}
+
+/* Kurskarten etwas kompakter (Dez. 2026) */
+@media(min-width:601px){
+ .sponti-popular-list{gap:24px}
+ .sponti-popular-media{aspect-ratio:16/8}
+ .sponti-popular-body{gap:18px;padding:18px 22px 20px}
+ .sponti-popular-date{flex-basis:46px}
+ .sponti-popular-day{font-size:28px}
+ .sponti-popular-title{font-size:19px;margin-bottom:8px}
+ .sponti-popular-meta{font-size:14px;margin-bottom:6px}
+ .sponti-popular-price{font-size:17px}
+}
+@media(max-width:600px){.sponti-popular-media{aspect-ratio:16/9}}
