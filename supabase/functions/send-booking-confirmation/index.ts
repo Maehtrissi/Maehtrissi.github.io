@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout,p,hello,button,buttons,details,callout,list,small,heading,esc,toText} from "./sponti-mail.ts";
+// Version 18: Stornieren/Abmelden nur noch online über den persönlichen Link (E-Mail/WhatsApp nur noch als Rückfallebene ohne Link).
 // Version 16: Online stornieren über persönlichen Link (/stornieren.html), fristgerecht mit automatischer Vollrückerstattung.
 // Version 15: Buchungsbestätigung im einheitlichen Sponti-Design.
 // Version 14: Buchungsbestätigung als eigenes HTML (statt Resend-Vorlage), inkl. Stornieren ohne Konto (E-Mail/WhatsApp).
@@ -45,7 +46,7 @@ function buildMail(job:any,bookingNumber:string,cancelToken:string|null){
   ?(cancelUrl
    ?`Bis <strong>${esc(deadline)}</strong> kannst du kostenlos stornieren${free?"":". Der volle Betrag wird dir dann automatisch zurückerstattet"}. Du brauchst dafür <strong>kein Sponti-Konto</strong>: Klick einfach auf «Online stornieren». Massgebend ist der Zeitpunkt, in dem deine Stornierung bei uns eingeht.`
    :`Bis <strong>${esc(deadline)}</strong> kannst du kostenlos stornieren${free?"":" und bekommst den vollen Betrag zurück"}. Du brauchst dafür <strong>kein Sponti-Konto</strong> – schreib uns einfach mit deiner Buchungsnummer. Die Nachricht ist schon vorbereitet. Massgebend ist der Zeitpunkt, in dem deine Nachricht bei uns eingeht.`)
-  :`Dein Kurs beginnt in weniger als 24 Stunden. Eine kostenlose Stornierung ist deshalb nicht mehr möglich${free?"":" und es gibt keine Rückerstattung"}. Kannst du trotzdem nicht teilnehmen? Gib uns bitte kurz Bescheid${cancelUrl?" oder storniere online":""}, damit wir deinen Platz freigeben können.`;
+  :`Dein Kurs beginnt in weniger als 24 Stunden. Eine kostenlose Stornierung ist deshalb nicht mehr möglich${free?"":" und es gibt keine Rückerstattung"}. Kannst du trotzdem nicht teilnehmen? ${cancelUrl?"Klick auf «Online abmelden», dann wird dein Platz sofort frei.":"Gib uns bitte kurz Bescheid, damit wir deinen Platz freigeben können."}`;
 
  const body=
   hello(firstName)+
@@ -55,8 +56,8 @@ function buildMail(job:any,bookingNumber:string,cancelToken:string|null){
   buttons(button(SITE+"/kurs.html?id="+encodeURIComponent(String(job.course_id||"")),"Kursdetails ansehen"),button(maps,"Route planen","secondary"))+
   heading("Gut zu wissen")+
   list(["Wir erinnern dich 24 und nochmals 12 Stunden vor Kursbeginn per E-Mail.","Bitte sei rechtzeitig vor Ort. Ob eine verspätete Teilnahme möglich ist, entscheidet die Kursleitung.","Bewahre diese E-Mail auf – deine Buchungsnummer brauchst du bei Fragen."])+
-  callout(cancelText+`<div style="margin-top:14px">${cancelUrl?button(cancelUrl,canCancelFree?"Online stornieren":"Online abmelden","secondary"):""}${button(mailto,canCancelFree?"Per E-Mail stornieren":"Abmeldung per E-Mail","secondary")}${button(wa,"Per WhatsApp","secondary")}</div>`,{tone:"warn",title:canCancelFree?"Stornieren – auch ohne Konto":"Abmelden"})+
-  small(`Funktioniert der Knopf nicht? Schreib an <a href="mailto:${MAIL}" style="color:#155047">${MAIL}</a> mit der Buchungsnummer ${esc(bookingNumber)}. Es gelten die <a href="${SITE}/agb#ziffer-4" style="color:#155047;font-weight:bold">AGB von Sponti</a>, Ziffer 4.`)+
+  callout(cancelText+`<div style="margin-top:14px">${cancelUrl?button(cancelUrl,canCancelFree?"Online stornieren":"Online abmelden"):button(mailto,canCancelFree?"Per E-Mail stornieren":"Abmeldung per E-Mail","secondary")+button(wa,"Per WhatsApp","secondary")}</div>`,{tone:"warn",title:canCancelFree?"Stornieren – auch ohne Konto":"Abmelden"})+
+  small(`${cancelUrl?"Funktioniert der Knopf nicht? Öffne diesen Link: "+`<a href="${esc(cancelUrl)}" style="color:#155047;word-break:break-all">${esc(cancelUrl)}</a>`+". Bei Fragen schreib an":"Funktioniert der Knopf nicht? Schreib an"} <a href="mailto:${MAIL}" style="color:#155047">${MAIL}</a> mit der Buchungsnummer ${esc(bookingNumber)}. Es gelten die <a href="${SITE}/agb#ziffer-4" style="color:#155047;font-weight:bold">AGB von Sponti</a>, Ziffer 4.`)+
   p("Wir wünschen dir viel Spass!");
 
  const html=layout(body,{eyebrow:"Buchung bestätigt",title:"Dein Platz ist gesichert!",intro:esc(title)+"<br>"+esc(start),preheader:title+" · "+start+" · Buchungsnummer "+bookingNumber});
