@@ -6,6 +6,11 @@
       "source": "/warum",
       "destination": "/motivation",
       "permanent": true
+    },
+    {
+      "source": "/kurse-zug",
+      "destination": "/zug",
+      "permanent": true
     }
   ]
 }

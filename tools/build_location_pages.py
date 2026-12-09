@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt schlanke Ortsseiten (z. B. /kurse-zug, /yoga-zug).
+"""Erzeugt schlanke Ortsseiten (z. B. /zug, /yoga-zug).
 
 Inhalt pro Seite: kurzer Titel, Kurse des Orts (gleiche Karten wie /kurse)
 und darunter die Kursanbieter der Region. Vorlage ist kurse.html.
@@ -13,7 +13,7 @@ TEMPLATE = (ROOT / "kurse.html").read_text(encoding="utf-8")
 
 # slug, Vorgaben für die Kursliste, Region für Anbieter, Titel, Beschreibung, Überschrift, Unterzeile, Label, Anbieter-Titel
 PAGES = [
-  ("kurse-zug", "ort=zug", "zug", "Kurse in Zug – freie Plätze spontan buchen | Sponti",
+  ("zug", "ort=zug", "zug", "Kurse in Zug – freie Plätze spontan buchen | Sponti",
    "Kurse in Zug spontan buchen: Yoga, Pilates, Tanz, Töpfern und mehr in Zug, Baar, Cham und Umgebung. Freie Plätze für heute und diese Woche.",
    "Kurse in Zug.", "Freie Plätze in Zug, Baar, Cham und Umgebung.", "Kurse in Zug", "Kursanbieter in Zug."),
   ("yoga-zug", "ort=zug&filter=yoga-wellness", "zug", "Yoga in Zug – Yogakurs spontan buchen | Sponti",
