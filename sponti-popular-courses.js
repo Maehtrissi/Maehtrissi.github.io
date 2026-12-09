@@ -11,6 +11,7 @@
   const SALE_LEAD_MS = 2 * 60 * 60 * 1000; // gleiche Buchungsfrist wie auf /kurse
   const SOON_MS = 14 * 24 * 60 * 60 * 1000;
   const MAX_CARDS = 4;
+  const COURSE_IMAGE_PREFIX = SUPABASE_URL + '/storage/v1/object/public/course-images/';
 
   const photo = (id) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=720&q=80';
   const CATEGORIES = {
@@ -80,9 +81,11 @@
     link.href = url;
 
     const media = el('div', 'sponti-popular-media sponti-popular-tone-' + category.tone);
-    if (category.image) {
+    const ownImage = typeof course.image_url === 'string' && course.image_url.startsWith(COURSE_IMAGE_PREFIX) ? course.image_url : '';
+    const imageUrl = ownImage || category.image;
+    if (imageUrl) {
       const img = el('img');
-      img.src = category.image;
+      img.src = imageUrl;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -125,7 +128,7 @@
 
   async function load() {
     const query = new URLSearchParams({
-      select: 'id,title,category,venue,starts_at,ends_at,price,seats,status,archived_at',
+      select: '*', // '*' statt fester Spaltenliste, damit image_url optional bleibt
       status: 'eq.published',
       archived_at: 'is.null',
       seats: 'gt.0',
