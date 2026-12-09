@@ -109,14 +109,9 @@ function newsletterMail(m:any){
  const links:Array<string>=[];
  if(m.newsletter)links.push(`<a href="${esc(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=newsletter")}" style="color:#5d6f68">Newsletter abbestellen</a>`);
  if(m.weekly_courses)links.push(`<a href="${esc(UNSUB+"?token="+encodeURIComponent(m.unsubscribe_token)+"&kind=weekly_courses")}" style="color:#5d6f68">Kurstipps abbestellen</a>`);
- const items:string[]=[];
- if(m.weekly_courses)items.push("Einmal pro Woche passende Kurse aus deinen Lieblingskategorien");
- if(m.newsletter)items.push("Neuigkeiten, besondere Aktionen und Kursideen von Sponti");
- return {subject:"Schön, dass du dabei bist: Sponti-News",html:layout(
-  hello("")+p(`Danke! Du hast ${what} abonniert. Das erwartet dich:`)+list(items)+
-  p("Welche Kursarten dich interessieren, kannst du jederzeit in deinem Konto unter «Benachrichtigungen» anpassen.")+
-  buttons(button(SITE+"/profil","Einstellungen ansehen")),
-  {eyebrow:"Angemeldet",title:"Schön, dass du dabei bist",preheader:"Du hast "+what+" abonniert.",footerExtra:links.join(" · ")})};
+ return {subject:"Angemeldet: Sponti-News",html:layout(
+  hello("")+p(`Danke! Du erhältst ab jetzt ${what}. Anpassen kannst du das jederzeit in deinem ${link(SITE+"/profil","Profil")}.`),
+  {preheader:"Du hast "+what+" abonniert.",footerExtra:links.join(" · ")})};
 }
 
 // Früher Resend-Vorlagen – jetzt im einheitlichen Sponti-Design.
