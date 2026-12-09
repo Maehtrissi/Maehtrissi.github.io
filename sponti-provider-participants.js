@@ -171,7 +171,7 @@ function decorate(){
 function cancelMessage(item,booked,verb){
  const {title,when}=courseInfo(item);
  return 'Termin «'+title+'» am '+when+' '+verb+'?\n\n'+
-  (booked?seatsText(booked)+' gebucht: Alle Teilnehmenden erhalten automatisch eine Absage-E-Mail von Sponti.\nDie Rückerstattung übernimmt Sponti, du musst dafür nichts tun.':'Für diesen Termin gibt es noch keine Buchungen.')+
+  (booked?seatsText(booked)+' gebucht: Alle Teilnehmenden erhalten automatisch eine Absage-E-Mail von Sponti.\nBezahlte Buchungen werden sofort automatisch voll zurückerstattet. Dein Anteil wird dir dabei bei Stripe wieder abgezogen.':'Für diesen Termin gibt es noch keine Buchungen.')+
   '\n\nDer Termin ist danach nicht mehr buchbar.';
 }
 function addCancel(item,booked){
