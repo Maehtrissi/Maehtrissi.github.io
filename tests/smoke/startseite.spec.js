@@ -26,3 +26,11 @@ test.describe('Startseite: Beliebte Kurse', () => {
     await expect(page.locator('#sponti-popular')).toBeHidden();
   });
 });
+
+test('nutzt das eigene Kursbild des Anbieters', async ({page, backend}) => {
+  const own = 'https://ehifskiigrfpxeiruyxr.supabase.co/storage/v1/object/public/course-images/u1/bild.jpg';
+  backend.handle('GET', '/rest/v1/courses', [makeCourse({image_url: own, status: 'published', archived_at: null})]);
+  await page.route(own, route => route.fulfill({path: 'logo.png', contentType: 'image/png'}));
+  await page.goto('/');
+  await expect(page.locator('#sponti-popular .sponti-popular-media img')).toHaveAttribute('src', own);
+});
