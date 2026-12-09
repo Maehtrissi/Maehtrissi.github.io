@@ -69,4 +69,4 @@ Zahlungen laufen über Stripe. Zum Stand von Stripe Connect siehe `docs/stripe-p
 
 ## Deploy
 
-Änderungen auf `main` gehen direkt live. Es gibt keine automatischen Tests, darum Änderungen vor dem Mergen im Browser prüfen.
+Änderungen auf `main` gehen direkt live. Bei jedem Pull Request und Push auf `main` laufen automatische Smoke-Tests für Buchung und Registrierung (`npm run test:smoke`, Details in `tests/smoke/README.md`). Sie ersetzen keinen Blick in den Browser bei grösseren Änderungen.

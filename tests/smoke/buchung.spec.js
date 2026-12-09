@@ -1,0 +1,99 @@
+import {test, expect, makeCourse} from './fixtures.js';
+
+async function chooseGuestAndFillContact(page) {
+  await page.locator('#booking-as-guest').click();
+  await page.locator('#booking-form [name=first_name]').fill('Test');
+  await page.locator('#booking-form [name=last_name]').fill('Person');
+  await page.locator('#booking-form [name=email]').fill('smoke@example.com');
+  await page.locator('#booking-form [name=phone]').fill('+41 79 123 45 67');
+  await page.locator('#booking-form button[type=submit]').click();
+  await expect(page.locator('#step-activity')).toHaveClass(/is-current/);
+}
+
+test.describe('Buchung', () => {
+  test('Demo-Kurs lädt und berechnet den Preis', async ({page, backend}) => {
+    // Der Demo-Kurs hat ein festes Datum (14.11.2026). Damit der Test nicht vom
+    // heutigen Datum abhängt, läuft die Uhr im Browser auf einen Tag davor.
+    await page.clock.setFixedTime(new Date('2026-11-01T10:00:00+01:00'));
+    await page.goto('/buchung.html?demo=1');
+    await expect(page.locator('#booking-layout')).toBeVisible();
+    await expect(page.locator('#checkout-title')).toContainText('Keramik-Workshop');
+    await expect(page.locator('#checkout-total')).toContainText('49.00');
+    await chooseGuestAndFillContact(page);
+    await page.locator('#booking-quantity').selectOption('3');
+    await expect(page.locator('#checkout-total')).toContainText('147.00');
+    expect(backend.calls.filter(c => c.method !== 'GET'), 'Demo darf nichts schreiben').toEqual([]);
+  });
+
+  test('Ungültiger Kurslink zeigt eine Fehlermeldung', async ({page, backend}) => {
+    await page.goto('/buchung.html?id=kaputt');
+    await expect(page.locator('#booking-status')).toContainText('Ungültiger Kurslink');
+    await expect(page.locator('#booking-status a')).toHaveAttribute('href', '/kurse');
+  });
+
+  test('Kostenloser Kurs: Gastbuchung wird bestätigt', async ({page, backend}) => {
+    const course = makeCourse({price: 0});
+    backend.handle('GET', '/rest/v1/courses', [course]);
+    backend.handle('POST', '/rest/v1/rpc/book_free_course_with_terms',
+      {ok: true, booking_id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'});
+
+    await page.goto('/buchung.html?id=' + course.id);
+    await expect(page.locator('#checkout-title')).toHaveText(course.title);
+    await chooseGuestAndFillContact(page);
+    await page.locator('#booking-quantity').selectOption('2');
+    await page.locator('#activity-next').click();
+
+    // Ohne AGB-Häkchen darf nichts gebucht werden.
+    await page.locator('#free-confirm-button').click();
+    await expect(page.locator('#booking-terms-error')).toBeVisible();
+    expect(backend.callsTo('/rest/v1/rpc/book_free_course_with_terms')).toHaveLength(0);
+
+    await page.locator('#booking-form [name=accept_terms], #step-payment [name=accept_terms]').first().check();
+    await page.locator('#free-confirm-button').click();
+    await expect(page.locator('#step-payment')).toContainText('Dein Platz ist verbindlich reserviert.');
+    await expect(page.locator('#step-payment')).toContainText('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+
+    const [call] = backend.callsTo('/rest/v1/rpc/book_free_course_with_terms');
+    expect(call.body).toMatchObject({
+      p_course_id: course.id, p_name: 'Test Person', p_email: 'smoke@example.com',
+      p_phone: '+41 79 123 45 67', p_quantity: 2, p_accept_terms: true,
+    });
+  });
+
+  test('Kostenpflichtiger Kurs: Stripe-Checkout wird korrekt angefragt', async ({page, backend}) => {
+    const course = makeCourse({price: 25});
+    backend.handle('GET', '/rest/v1/courses', [course]);
+    backend.handle('POST', '/functions/v1/sponti-public-checkout', {
+      checkout_url: 'https://checkout.stripe.com/c/pay/smoke-test',
+      booking_id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+      cancel_token: 'ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    });
+
+    await page.goto('/buchung.html?id=' + course.id);
+    await expect(page.locator('#checkout-total')).toContainText('25.00');
+    await chooseGuestAndFillContact(page);
+    await page.locator('#booking-quantity').selectOption('2');
+    await expect(page.locator('#checkout-total')).toContainText('50.00');
+    await page.locator('#activity-next').click();
+    await page.locator('[name=accept_terms]').first().check();
+    await expect(page.locator('#paid-checkout-button')).toBeEnabled();
+
+    const stripe = page.waitForRequest(r => r.url().startsWith('https://checkout.stripe.com/'));
+    await page.locator('#paid-checkout-button').click();
+    await stripe;
+
+    const [call] = backend.callsTo('/functions/v1/sponti-public-checkout');
+    expect(call.body).toMatchObject({
+      course_id: course.id, quantity: 2, guest_name: 'Test Person', guest_email: 'smoke@example.com',
+      accept_terms: true, turnstile_token: 'smoke-test-turnstile-token',
+    });
+  });
+
+  test('Ausgebuchter Kurs kann nicht gebucht werden', async ({page, backend}) => {
+    const course = makeCourse({seats: 0});
+    backend.handle('GET', '/rest/v1/courses', [course]);
+    await page.goto('/buchung.html?id=' + course.id);
+    await expect(page.locator('#prefill-status')).toContainText('ausgebucht');
+    await expect(page.locator('#booking-form button').first()).toBeDisabled();
+  });
+});

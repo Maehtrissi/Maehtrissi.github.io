@@ -1,0 +1,30 @@
+name: Smoke-Tests
+
+# Prüft Buchung und Registrierung bei jedem Push auf main, bei jedem Pull Request
+# und auf Knopfdruck. Supabase, Stripe und Cloudflare werden dabei nur simuliert:
+# Es entstehen keine echten Buchungen, Konten, Zahlungen oder E-Mails.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:smoke -- --trace off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
