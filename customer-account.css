@@ -71,3 +71,5 @@
  .account-shell { padding-inline:12px; }
  .account-card { padding:16px; border-radius:17px; }
 }
+.account-bookings li.is-inactive{background:#faf8f3;opacity:.75}
+.account-bookings p.booking-meta{margin-top:6px;font-size:12px;color:#5d6f68;overflow-wrap:anywhere}
