@@ -1,4 +1,5 @@
-/* Startseite: "Beliebte Kurse" – bald stattfindende, veröffentlichte Kurse mit wenigen freien Plätzen. */
+/* Startseite: "Beliebte Kurse" mit Filtern (Ort, Datum, Kategorie) direkt über den Karten.
+   Bald stattfindende, veröffentlichte Kurse mit wenigen freien Plätzen zuerst. */
 (function () {
   'use strict';
   const section = document.getElementById('sponti-popular');
@@ -66,7 +67,7 @@
     const later = bookable
       .filter((course) => !soon.includes(course))
       .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-    return soon.concat(later).slice(0, MAX_CARDS);
+    return soon.concat(later);
   }
 
   function card(course) {
@@ -143,14 +144,58 @@
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
-      const courses = pick(Array.isArray(data) ? data : []);
-      if (!courses.length) return;
-      list.replaceChildren(...courses.map(card));
-      list.setAttribute('aria-busy', 'false');
+      allCourses = pick(Array.isArray(data) ? data : []);
+      if (!allCourses.length) return;
       section.hidden = false;
+      render();
     } catch {
       /* Ohne Kurse bleibt der Abschnitt einfach ausgeblendet. */
     }
   }
+  // ---------- Filter ----------
+  let allCourses = [];
+  const ortSelect = section.querySelector('[data-popular-ort]');
+  const dateInput = section.querySelector('[data-popular-datum]');
+  const chips = [...section.querySelectorAll('[data-popular-cat]')];
+  const empty = section.querySelector('[data-popular-empty]');
+  const allLink = section.querySelector('[data-popular-all]');
+  const dayKey = new Intl.DateTimeFormat('en-CA', {...zone, year: 'numeric', month: '2-digit', day: '2-digit'});
+  let category = '';
+
+  function render() {
+    const ort = ortSelect ? ortSelect.value : '';
+    const datum = dateInput ? dateInput.value : '';
+    const shown = allCourses.filter((course) =>
+      (!ort || course.region === ort) &&
+      (!category || course.category === category) &&
+      (!datum || dayKey.format(new Date(course.starts_at)) === datum)
+    ).slice(0, MAX_CARDS);
+    list.replaceChildren(...shown.map(card));
+    list.setAttribute('aria-busy', 'false');
+    list.hidden = shown.length === 0;
+    if (empty) empty.hidden = shown.length > 0;
+    if (allLink) {
+      const params = new URLSearchParams();
+      if (ort) params.set('ort', ort);
+      if (datum) params.set('datum', datum);
+      if (category) params.set('filter', category);
+      allLink.href = '/kurse' + (params.toString() ? '?' + params : '');
+    }
+  }
+  function setCategory(value) {
+    category = value;
+    chips.forEach((chip) => chip.setAttribute('aria-checked', String(chip.dataset.popularCat === value)));
+    render();
+  }
+  chips.forEach((chip) => chip.addEventListener('click', () => setCategory(chip.dataset.popularCat || '')));
+  if (ortSelect) ortSelect.addEventListener('change', render);
+  if (dateInput) dateInput.addEventListener('change', render);
+  const reset = section.querySelector('[data-popular-reset]');
+  if (reset) reset.addEventListener('click', () => {
+    if (ortSelect) ortSelect.value = '';
+    if (dateInput) dateInput.value = '';
+    setCategory('');
+  });
+
   load();
 })();
