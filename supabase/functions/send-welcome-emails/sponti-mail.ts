@@ -1,3 +1,5 @@
+// AUTOMATISCH ERZEUGT aus supabase/functions/_shared/sponti-mail.ts – nicht hier bearbeiten.
+// Ändern: _shared/sponti-mail.ts anpassen, dann `npm run sync:mail`.
 // Sponti Mail-Design (gemeinsam für alle E-Mails).
 // Wird beim Deploy als «sponti-mail.ts» neben die index.ts jeder Mail-Funktion gelegt.
 // E-Mail-sicher: Tabellen-Layout, nur Inline-Styles, Bilder optional.

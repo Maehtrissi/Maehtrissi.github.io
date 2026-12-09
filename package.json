@@ -7,7 +7,9 @@
     "build:account": "esbuild customer-account.source.js --bundle --format=esm --platform=browser --minify --outfile=customer-account.js",
     "check": "node --check customer-account.source.js && node --check customer-account.js && node --check anbieter-account.source.js && node --check anbieter-account.js",
     "build:provider": "esbuild anbieter-account.source.js --bundle --format=esm --platform=browser --minify --outfile=anbieter-account.js",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "sync:mail": "node tools/sync-sponti-mail.mjs",
+    "check:mail": "node tools/sync-sponti-mail.mjs --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.117.2"

@@ -11,6 +11,21 @@
       "source": "/kurse-zug",
       "destination": "/zug",
       "permanent": true
+    },
+    {
+      "source": "/kunden-agb-entwurf",
+      "destination": "/agb",
+      "permanent": true
+    },
+    {
+      "source": "/anbieter-agb-entwurf",
+      "destination": "/agb",
+      "permanent": true
+    },
+    {
+      "source": "/design-vorschau",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
