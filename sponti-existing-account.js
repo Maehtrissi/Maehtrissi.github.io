@@ -30,7 +30,7 @@
     box.setAttribute('role', 'status');
     box.appendChild(el('strong', 'display:block;font-size:1.05em;margin-bottom:6px', 'Diese E-Mail-Adresse hat schon ein Sponti-Konto.'));
     box.appendChild(el('p', 'margin:0 0 10px', provider
-      ? 'Du brauchst kein zweites Konto. Melde dich hier mit deinem bestehenden Konto an – am besten gleich in diesem Browser. Deine Anbieter-Angaben sind hier gespeichert und werden nach dem Anmelden automatisch übermittelt.'
+      ? 'Du brauchst kein zweites Konto. Melde dich mit deinem bestehenden Konto an. Deine Anbieter-Angaben sind gespeichert: In diesem Browser werden sie nach dem Anmelden automatisch übermittelt, auf einem anderen Gerät sind sie vorausgefüllt und du klickst nur noch auf «Anfrage senden».'
       : 'Du brauchst kein neues Konto. So geht es weiter:'));
     var ol = el('ol', 'margin:0 0 12px;padding-left:20px');
     ol.appendChild(el('li', '', 'Gib unten dein bisheriges Passwort ein und klicke auf «Anmelden».'));

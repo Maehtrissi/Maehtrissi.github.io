@@ -84,6 +84,14 @@ async function refresh() {
         }
         setMessage("Prüfe deine Angaben und sende die Anfrage ab.");
       } else {
+        // Angaben aus der Registrierung auf einem anderen Gerät: nur vorausfüllen, der Kontoinhaber schickt ab.
+        let saved = null;
+        try { const r = await supabase.rpc("sponti_my_pending_provider_application"); saved = r.error ? null : r.data; } catch {}
+        if (saved && typeof saved === "object") {
+          prefill(saved);
+          setMessage("Deine Angaben aus der Anbieter-Registrierung sind schon eingetragen. Prüfe sie kurz und klicke auf «Anfrage senden».");
+          return;
+        }
         setMessage("Mit diesem Login ist noch kein Anbieterprofil verbunden. Fülle die Angaben aus, um dich als Kursanbieter zu bewerben – Sponti prüft deine Anfrage.");
       }
     }
@@ -126,6 +134,7 @@ form?.addEventListener("submit", async event => {
       try { await supabase.rpc("sponti_provider_accept_agb", { p_confirm: true, p_version: "2026-11-29" }); } catch {}
     }
     clearPending();
+    try { await supabase.rpc("sponti_my_pending_provider_application", { p_clear: true }); } catch {}
     setMessage("Dein Profil wurde eingerichtet. Die Freigabe durch Sponti und Stripe Connect sind weiterhin erforderlich.");
     window.location.replace("/anbieter.html?profil=wiederhergestellt");
   } catch (error) {
