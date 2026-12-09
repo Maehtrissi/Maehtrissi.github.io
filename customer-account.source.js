@@ -57,11 +57,9 @@ async function loadSections(sequence,userId){
    sectionMessage('[data-preferences-status]','');
   }catch(error){if(sequence===loadingSequence)sectionMessage('[data-preferences-status]','Deine Wünsche konnten nicht geladen werden. Bitte lade die Seite erneut.',true);}})(),
   (async()=>{try{
-   const rows=[];let offset=0;
-   for(;;){const r=await client.from('bookings').select('id,course_title,starts_at,venue,price,quantity,status').eq('user_id',userId).order('starts_at',{ascending:false}).order('id').range(offset,offset+499);
-    if(sequence!==loadingSequence)return;if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<500)break;offset+=500;
-   }
-   renderBookings(rows);sectionMessage('[data-bookings-status]','');
+   const r=await client.rpc('customer_bookings');
+   if(sequence!==loadingSequence)return;if(r.error)throw r.error;
+   renderBookings(r.data||[]);sectionMessage('[data-bookings-status]','');
   }catch(error){if(sequence===loadingSequence)sectionMessage('[data-bookings-status]','Deine Buchungen konnten nicht geladen werden. Bitte lade die Seite erneut.',true);}})()
  ]);
 }
@@ -80,7 +78,7 @@ function renderBookings(rows){
    const item=document.createElement('li'),name=document.createElement('h4'),info=document.createElement('p'),state=document.createElement('span');
    name.textContent=row.course_title;
    info.textContent=date.format(new Date(row.starts_at))+' Uhr (Schweizer Zeit)'+(row.venue?' · '+row.venue:'')+' · '+row.quantity+(row.quantity===1?' Platz':' Plätze')+' · '+money.format(Number(row.price)*row.quantity)+' gesamt';
-   state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert'}[row.status]||row.status;
+   state.className='booking-state booking-state-'+row.status;state.textContent={pending:'Angefragt',confirmed:'Bestätigt',cancelled:'Storniert',refunded:'Storniert, Betrag erstattet'}[row.status]||row.status;
    item.append(name,state,info);list.append(item);
   }
  }
