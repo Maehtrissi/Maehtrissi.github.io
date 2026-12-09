@@ -504,36 +504,8 @@ if (siteMenu && siteMenuTrigger) {
    nav.append(a);
   }
   const actions=document.createElement('div');actions.className='sponti-header-actions';
-  const search=document.createElement('div');search.className='sponti-header-search';
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='sponti-search-trigger';toggle.setAttribute('aria-label','Kurse suchen');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','sponti-search-panel');
-  toggle.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>';
-  const panel=document.createElement('form');panel.className='sponti-search-panel';panel.id='sponti-search-panel';panel.role='search';panel.hidden=true;panel.action='/kurse';panel.method='get';
-  const input=document.createElement('input');input.type='search';input.name='suche';input.placeholder='Yoga, Pilates, Töpfern …';input.setAttribute('aria-label','Kurse nach Stichwort suchen');input.autocomplete='off';input.required=true;
-  const submit=document.createElement('button');submit.type='submit';submit.textContent='Suchen';
-  panel.append(input,submit);search.append(toggle,panel);
-  const searchIcon=toggle.innerHTML;
-  const closeIcon='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  // Breite = freier Platz links neben der Lupe (CSS begrenzt auf max. 440px).
-  function fitPanel(){
-   if(panel.hidden)return;
-   const free=toggle.getBoundingClientRect().left-header.getBoundingClientRect().left-14;
-   panel.style.width=Math.max(160,Math.round(free))+'px';
-  }
-  window.addEventListener('resize',fitPanel);
-  function setOpen(open){
-   panel.hidden=!open;if(open)fitPanel();toggle.setAttribute('aria-expanded',String(open));
-   toggle.setAttribute('aria-label',open?'Suche schliessen':'Kurse suchen');
-   toggle.innerHTML=open?closeIcon:searchIcon;
-  }
-  function closeSearch(){if(!panel.hidden)setOpen(false);}
-  toggle.addEventListener('click',()=>{
-   const opening=panel.hidden;setOpen(opening);
-   if(opening)input.focus();
-  });
-  document.addEventListener('click',e=>{if(!search.contains(e.target))closeSearch();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closeSearch();toggle.focus();}});
+  // Suche in der Kopfzeile entfernt (9.12.2026).
   if(account)header.removeChild(account);
-  actions.append(search);
   if(account){account.setAttribute('aria-label','Mein Profil');actions.append(account);}
   header.append(nav,actions);
  }

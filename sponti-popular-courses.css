@@ -44,3 +44,75 @@
   .sponti-popular-title{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.sponti-popular-card{transition:none}.sponti-popular-card:hover{transform:none}}
+
+/* Startseite Dez. 2026: Filter direkt über «Beliebte Kurse» */
+.sponti-popular-filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:-8px 0 28px;padding:12px;background:#f7f4ec;border:1px solid #ece4da;border-radius:22px}
+.sponti-popular-field{display:flex;align-items:center;gap:10px;min-width:190px;padding:8px 16px;background:#fffefa;border:1px solid #e5ddd1;border-radius:16px;cursor:pointer}
+.sponti-popular-field:focus-within{border-color:#155047;box-shadow:0 0 0 3px #15504722}
+.sponti-popular-field svg{width:20px;height:20px;flex:none;fill:none;stroke:#155047;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sponti-popular-field>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.sponti-popular-field small{font-size:11px;font-weight:700;color:#62736a;letter-spacing:.02em}
+.sponti-popular-field select,.sponti-popular-field input{border:0;background:transparent;padding:0;font:700 15px 'DM Sans',sans-serif;color:#19342d;outline:none;min-width:0;width:100%}
+.sponti-popular-chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.sponti-popular-chips button{font:700 14px 'DM Sans',sans-serif;color:#155047;background:#fffefa;border:1px solid #e0d8cb;border-radius:999px;padding:10px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+.sponti-popular-chips button:hover{border-color:#155047}
+.sponti-popular-chips button[aria-checked=true]{background:#155047;border-color:#155047;color:#fff}
+.sponti-popular-chips button:focus-visible{outline:2px solid #ed885c;outline-offset:2px}
+.sponti-popular-list[hidden]{display:none}
+.sponti-popular-empty{margin:8px 0 0;padding:28px;text-align:center;color:#62736a;background:#fbf9f4;border:1px dashed #e0d8cb;border-radius:18px}
+.sponti-popular-empty button{font:inherit;font-weight:700;color:#155047;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.sponti-popular-more{display:flex;justify-content:center;margin-top:28px}
+.sponti-popular-more a{font-weight:800;color:#155047;text-decoration:none;padding:12px 22px;border:1.5px solid #155047;border-radius:999px}
+.sponti-popular-more a:hover{background:#155047;color:#fff}
+@media(max-width:900px){.sponti-popular-chips{margin-left:0;width:100%}}
+@media(max-width:600px){
+ .sponti-popular-filters{padding:10px;gap:8px}
+ .sponti-popular-field{flex:1 1 calc(50% - 4px);min-width:0;padding:8px 12px}
+ .sponti-popular-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .sponti-popular-chips::-webkit-scrollbar{display:none}
+ .sponti-popular-chips button{flex:none;padding:9px 14px}
+}
+
+/* Hero: «Kurse entdecken» und «Heute noch freie Plätze» nebeneinander */
+.sponti-hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.sponti-hero-today{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:18px 26px;border-radius:999px;background:#e5eedc;border:1px solid #d3e1c6;color:#155047!important;text-decoration:none;font-weight:800;font-size:16px;line-height:1.2;transition:transform .2s,background .2s}
+.sponti-hero-today svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sponti-hero-today:hover{transform:translateY(-2px);background:#d9e7cc}
+.sponti-hero-today:focus-visible{outline:2px solid #ed885c;outline-offset:3px}
+@media(max-width:600px){.sponti-hero-ctas{flex-direction:column;align-items:stretch}.sponti-hero-ctas a{justify-content:center}}
+
+/* Variante «ohne weissen Kasten»: Abschnitt liegt direkt auf dem Seitenhintergrund, weiss sind nur die Kurskarten. */
+.sponti-popular-section{background:transparent;border:0;box-shadow:none;padding:8px 0 0;margin-top:56px}
+.sponti-popular-heading{margin-bottom:26px}
+.sponti-popular-filters{
+ position:relative;margin:0 0 18px;padding:8px;gap:0;flex-wrap:nowrap;
+ background:rgba(255,253,248,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border:1px solid rgba(255,255,255,.95);border-radius:999px;box-shadow:0 18px 44px rgba(44,61,48,.10)}
+.sponti-popular-filters>.sponti-popular-field{flex:1 1 0;min-width:0;background:transparent;border:0;border-radius:999px;padding:10px 22px}
+.sponti-popular-filters>.sponti-popular-field+.sponti-popular-field{border-left:1px solid #e7dfd3;border-radius:0}
+.sponti-popular-filters>.sponti-popular-field:hover{background:#fff8}
+.sponti-popular-field svg{width:22px;height:22px;stroke:#d06d3f}
+.sponti-popular-field small{text-transform:uppercase;letter-spacing:.08em;font-size:10px;color:#8a7f73}
+.sponti-popular-field select,.sponti-popular-field input{font-size:16px}
+/* Kategorien als eigene Reihe unter der Leiste */
+.sponti-popular-chips{margin:0 0 30px;gap:10px}
+.sponti-popular-filters .sponti-popular-chips{display:none}
+.sponti-popular-chips button{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 7px;background:rgba(255,253,248,.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(44,61,48,.06)}
+.sponti-chip-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f9e6d7}
+.sponti-popular-chips button:nth-child(2n) .sponti-chip-icon{background:#e8ecda}
+.sponti-chip-icon svg{width:17px;height:17px;fill:none;stroke:#155047;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sponti-popular-chips button[aria-checked=true]{background:#155047;border-color:#155047;color:#fff;box-shadow:0 10px 22px rgba(21,80,71,.25)}
+.sponti-popular-chips button[aria-checked=true] .sponti-chip-icon{background:#fff}
+.sponti-popular-empty{background:rgba(255,253,248,.7);border-color:#e0d8cb}
+.sponti-popular-more a{background:rgba(255,253,248,.6)}
+@media(max-width:600px){
+ .sponti-popular-section{width:calc(100% - 32px);padding:0}
+ .sponti-popular-filters{border-radius:22px;padding:6px}
+ .sponti-popular-filters>.sponti-popular-field{padding:8px 12px}
+ .sponti-popular-chips{flex-wrap:nowrap;overflow-x:auto;width:auto;margin:0 -16px 24px;padding:4px 16px 8px;scroll-padding-left:16px}
+}
+
+/* Weniger Abstand zwischen Hero und «Beliebte Kurse» */
+body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.sponti-course-hero{padding-bottom:18px!important;margin-bottom:0!important}
+#sponti-popular.sponti-popular-section{margin-top:14px}
+@media(max-width:600px){body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.sponti-course-hero{padding-bottom:12px!important}#sponti-popular.sponti-popular-section{margin-top:10px}}
