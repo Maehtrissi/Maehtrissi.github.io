@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><title>Buchung stornieren | Sponti</title><link rel="icon" href="/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#f8f3ec;color:#164d40;font-family:"DM Sans",Arial,sans-serif}
+.wrap{min-height:100vh;display:grid;place-items:center;padding:28px 16px;box-sizing:border-box}
+.panel{background:#fff;border-radius:26px;box-shadow:0 16px 45px #153d3020;max-width:600px;width:100%;padding:42px 34px;box-sizing:border-box}
+.logo{display:flex;align-items:center;gap:10px;color:#164d40;text-decoration:none;font-weight:700;font-size:22px;margin-bottom:26px}.logo img{width:40px;height:40px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 10px}
+.sub{color:#5e746b;line-height:1.6;margin:0 0 24px}
+.course{background:#f1f5ef;border-radius:16px;padding:16px 18px;margin:0 0 24px}.course strong{display:block;font-size:17px}.course span{color:#587067;font-size:14px}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:700;margin-bottom:10px}
+.stars{display:flex;gap:6px}.stars button{width:48px;height:48px;border:1px solid #d6e0d6;border-radius:12px;background:#fff;color:#c8d2c8;font-size:28px;line-height:1;cursor:pointer;transition:transform .15s ease,color .15s ease,background .15s ease}
+.stars button.on{color:#f0a233;background:#fff7ea;border-color:#f3d39b}.stars button:hover{transform:translateY(-2px)}.stars button:focus-visible{outline:2px solid #df7c49;outline-offset:2px}
+.star-label{display:block;margin-top:8px;font-size:13px;color:#5e746b;min-height:18px}
+label{display:block;font-weight:700;margin:0 0 18px}label small{font-weight:400;color:#6b7d72}
+textarea,input{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #cfdccf;border-radius:12px;padding:12px 14px;font:400 15px "DM Sans",Arial,sans-serif;color:#19342d;background:#fff}
+textarea{min-height:130px;resize:vertical}textarea:focus,input:focus{outline:2px solid #15574e;outline-offset:1px}
+button.submit{width:100%;border:0;border-radius:28px;padding:15px 22px;background:#175b4d;color:#fff;font:700 16px "DM Sans",Arial,sans-serif;cursor:pointer}button.submit:disabled{opacity:.6;cursor:default}
+.error{color:#a33b22;margin:0 0 14px}.small{font-size:13px;color:#718178;margin:16px 0 0;line-height:1.5}
+.done{text-align:center}.mark{height:68px;width:68px;display:grid;place-items:center;border-radius:50%;background:#e9f3ed;color:#17634c;font-size:34px;margin:0 auto 18px}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}.actions a{display:inline-block;background:#175b4d;color:#fff;text-decoration:none;padding:13px 22px;border-radius:28px;font-weight:700}
+@media(max-width:500px){.panel{padding:30px 20px}.stars button{width:44px;height:44px}}
+</style><style>
+.btn{display:block;width:100%;border:0;border-radius:28px;padding:15px 22px;font:700 16px "DM Sans",Arial,sans-serif;cursor:pointer;background:#15574e;color:#fff;margin:0 0 12px}
+.btn.secondary{background:#fff;color:#15574e;border:1.5px solid #15574e}.btn[disabled]{opacity:.6;cursor:wait}
+.note{border-radius:16px;padding:14px 18px;margin:0 0 20px;line-height:1.55;font-size:15px}.note.ok{background:#f1f7e4;border:1px solid #d3e6b0}.note.warn{background:#fdf1e9;border:1px solid #f2cdb2}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0 0 18px;line-height:1.5}.check input{width:20px;height:20px;margin:2px 0 0;flex:none}
+.error{color:#a33b22;font-weight:600}.small{color:#5e746b;font-size:13px;line-height:1.55}.actions a{color:#15574e;font-weight:700}
+</style>
+</head><body>
+<main class="wrap"><section class="panel" aria-live="polite">
+ <a class="logo" href="/"><img src="/logo.png" alt="">Sponti</a>
+ <div id="loading"><p class="sub">Buchung wird geladen …</p></div>
+ <div id="message" hidden><h1 id="message-title"></h1><p class="sub" id="message-text"></p><div class="actions"><a href="/kurse">Weitere Kurse entdecken</a></div></div>
+ <div id="form" hidden>
+  <h1>Buchung stornieren</h1>
+  <p class="sub" id="greeting"></p>
+  <div class="course"><strong id="course-title"></strong><span id="course-meta"></span></div>
+  <div class="note" id="rule"></div>
+  <label class="check" id="accept-row" hidden><input type="checkbox" id="accept"><span>Ich habe verstanden, dass ich bei dieser Stornierung <strong>kein Geld zurückbekomme</strong> (AGB Ziffer 4.3).</span></label>
+  <p class="error" id="error" role="alert" hidden></p>
+  <button class="btn" type="button" id="submit">Jetzt stornieren</button>
+  <a class="btn secondary" href="/" style="text-align:center;text-decoration:none;box-sizing:border-box">Doch nicht stornieren</a>
+  <p class="small">Es wird die ganze Buchung storniert. Möchtest du nur einzelne Plätze stornieren, schreib uns an <a href="mailto:info@sponti-switzerland.ch">info@sponti-switzerland.ch</a>. Es gelten die <a href="/agb#ziffer-4">AGB von Sponti</a>, Ziffer 4.</p>
+ </div>
+</section></main>
+<script>
+(()=>{
+ const URL_BASE='https://ehifskiigrfpxeiruyxr.supabase.co',KEY='sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy';
+ const token=new URLSearchParams(location.search).get('t')||'';
+ const $=id=>document.getElementById(id);
+ const when=d=>new Intl.DateTimeFormat('de-CH',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Zurich'}).format(new Date(d))+' Uhr';
+ const chf=n=>new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(Number(n||0));
+ let row=null;
+ function message(title,text){$('loading').hidden=true;$('form').hidden=true;$('message').hidden=false;$('message-title').textContent=title;$('message-text').textContent=text;}
+ async function rpc(name,body){
+  const r=await fetch(URL_BASE+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&data.message)||'Das hat gerade nicht geklappt. Bitte versuche es erneut.');
+  return data;
+ }
+ function showState(st){
+  const amount=row?chf(row.total_chf):'';
+  if(st==='refunded')return message('Storniert und rückerstattet','Diese Buchung ist storniert. Den vollen Betrag haben wir dir zurückerstattet. Je nach Bank dauert es ein paar Tage, bis du ihn siehst.'),true;
+  if(st==='cancelled')return message('Bereits storniert','Diese Buchung ist schon storniert.'),true;
+  if(st==='refund_pending')return message('Stornierung eingegangen','Wir erstatten dir gerade '+amount+' zurück. Du bekommst gleich eine Bestätigung per E-Mail.'),true;
+  if(st==='refund_review')return message('Stornierung eingegangen','Deine Stornierung ist fristgerecht bei uns eingegangen. Die Rückerstattung prüfen wir noch kurz von Hand, du bekommst den vollen Betrag zurück und eine E-Mail von uns.'),true;
+  if(st==='course_cancelled')return message('Kurs abgesagt','Dieser Kurs wurde abgesagt. Du musst nichts tun: Du bekommst eine E-Mail von uns, bezahlte Beträge erstatten wir automatisch zurück.'),true;
+  if(st==='started')return message('Kurs hat schon begonnen','Diese Buchung kann nicht mehr storniert werden.'),true;
+  if(st==='invalid')return message('Nicht stornierbar','Diese Buchung kann online nicht storniert werden. Schreib uns bitte an info@sponti-switzerland.ch mit deiner Buchungsnummer.'),true;
+  return false;
+ }
+ async function init(){
+  if(!/^[0-9a-f]{48}$/.test(token)){message('Link ungültig','Dieser Link ist unvollständig. Bitte öffne ihn direkt aus deiner Buchungsbestätigung von Sponti.');return;}
+  try{
+   const rows=await rpc('sponti_cancel_lookup',{p_token:token});
+   row=Array.isArray(rows)?rows[0]:null;
+   if(!row){message('Link ungültig','Dieser Link funktioniert nicht. Bei Fragen erreichst du uns unter info@sponti-switzerland.ch.');return;}
+   if(showState(row.state))return;
+   $('greeting').textContent=(row.first_name?'Hallo '+row.first_name+'! ':'')+'Hier kannst du deine Buchung selbst stornieren.';
+   $('course-title').textContent=row.course_title||'Dein Kurs';
+   $('course-meta').textContent=when(row.starts_at)+' · '+(row.quantity===1?'1 Platz':row.quantity+' Plätze')+' · '+(Number(row.total_chf)>0?chf(row.total_chf):'kostenlos')+' · Buchung '+String(row.booking_number).slice(0,8);
+   const rule=$('rule');
+   if(row.state==='refund'){rule.className='note ok';rule.innerHTML='<strong>Kostenlos stornieren</strong><br>Du stornierst rechtzeitig. Wir erstatten dir den <strong>vollen Betrag von '+chf(row.total_chf)+'</strong> automatisch auf dein Zahlungsmittel zurück.';$('submit').textContent='Stornieren und '+chf(row.total_chf)+' zurückerhalten';}
+   else if(row.state==='free'){rule.className='note ok';rule.innerHTML='<strong>Kostenlos</strong><br>Der Kurs ist gratis. Dein Platz wird nach der Stornierung wieder frei.';}
+   else{rule.className='note warn';rule.innerHTML='<strong>Keine Rückerstattung</strong><br>'+(row.free_until?'Die kostenlose Stornierung war bis '+when(row.free_until)+' möglich.':'Du hast weniger als 24 Stunden vor Kursbeginn gebucht, darum ist keine kostenlose Stornierung möglich.')+' Du kannst trotzdem stornieren, damit jemand anderes deinen Platz bekommt, erhältst aber kein Geld zurück.';$('accept-row').hidden=false;$('submit').textContent='Ohne Rückerstattung stornieren';}
+   $('loading').hidden=true;$('form').hidden=false;
+  }catch(e){message('Gerade nicht erreichbar','Die Buchung konnte nicht geladen werden. Bitte versuche es später erneut oder schreib an info@sponti-switzerland.ch.');}
+ }
+ $('submit').addEventListener('click',async()=>{
+  $('error').hidden=true;
+  if(row.state==='late'&&!$('accept').checked){$('error').textContent='Bitte bestätige, dass du kein Geld zurückbekommst.';$('error').hidden=false;return;}
+  $('submit').disabled=true;const label=$('submit').textContent;$('submit').textContent='Wird storniert …';
+  try{
+   const st=await rpc('sponti_cancel_booking',{p_token:token,p_accept_no_refund:row.state==='late'&&$('accept').checked});
+   if(st==='refund_started')message('Storniert','Deine Stornierung ist eingegangen. Wir erstatten dir den vollen Betrag von '+chf(row.total_chf)+' zurück, die Bestätigung kommt gleich per E-Mail. Je nach Bank dauert es ein paar Tage, bis du das Geld siehst.');
+   else if(st==='cancelled')message('Storniert','Deine Buchung ist storniert. Du bekommst gleich eine Bestätigung per E-Mail.');
+   else if(st==='cancelled_no_refund')message('Storniert','Deine Buchung ist storniert und dein Platz wieder frei. Eine Rückerstattung gibt es dafür leider nicht. Die Bestätigung kommt per E-Mail.');
+   else if(!showState(st))message('Nicht stornierbar','Diese Buchung kann gerade nicht storniert werden. Schreib uns bitte an info@sponti-switzerland.ch.');
+  }catch(e){$('submit').disabled=false;$('submit').textContent=label;$('error').textContent=e.message||'Das hat nicht geklappt.';$('error').hidden=false;}
+ });
+ init();
+})();
+</script>
+</body></html>

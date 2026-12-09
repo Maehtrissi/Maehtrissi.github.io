@@ -265,7 +265,7 @@ Deno.serve(async(req:Request)=>{
      const refund=b.total_chf<=0
       ?"Der Kurs war kostenlos. Es ist daher keine Rückerstattung erforderlich."
       :b.payment_status==="refunded"
-      ?"Die Zahlung ist im Buchungssystem als rückerstattet erfasst. Die Gutschrift auf dein Zahlungsmittel kann je nach Zahlungsanbieter etwas Zeit benötigen."
+      ?"Wir haben dir den vollen Betrag von "+money(b.total_chf)+" automatisch zurückerstattet. Das Geld geht zurück auf das Zahlungsmittel, mit dem du bezahlt hast. Je nach Bank oder Kartenherausgeber dauert es ein paar Tage, bis du den Betrag siehst."
       :"Eine Rückerstattung ist durch diese Nachricht noch nicht bestätigt. Sponti prüft den Vorgang und informiert dich über den weiteren Ablauf. Bei Fragen wende dich bitte an info@sponti-switzerland.ch.";
      // Persönlicher Bewertungslink (nur für review_request); Fallback: Erfahrungen-Seite
      let reviewUrl="https://sponti-switzerland.ch/erfahrungen#review-form";
