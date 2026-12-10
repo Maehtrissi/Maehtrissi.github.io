@@ -141,3 +141,20 @@ body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.s
  .sponti-popular-title{font-size:18px}
  .sponti-popular-cta{font-size:15px}
 }
+
+/* Leerzustand (10.12.2026): Abschnitt und Filter bleiben sichtbar, statt Karten erscheint
+   eine grosse Meldung im Stil der "Keine Kurse"-Meldung auf /kurse. */
+.sponti-popular-section .sponti-popular-empty[hidden]{display:none}
+.sponti-popular-section .sponti-popular-empty{display:grid;gap:10px;justify-items:center;text-align:center;margin:8px 0 0;padding:46px 24px;border-radius:28px;background:#fffdf9;border:1px solid #ece6db;border-style:solid;box-shadow:0 10px 30px #19342d0d;color:#5d6b64}
+.sponti-popular-empty-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#f9e6d7;margin-bottom:4px}
+.sponti-popular-empty-icon svg{width:26px;height:26px;fill:none;stroke:#155047;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sponti-popular-empty-title{font:700 clamp(26px,3.2vw,38px)/1.15 "Playfair Display",Georgia,serif;color:#153e32;letter-spacing:-.01em;max-width:640px}
+.sponti-popular-empty-text{font-size:16px;line-height:1.55;color:#5d6b64;max-width:520px}
+.sponti-popular-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.sponti-popular-section .sponti-popular-empty-actions [hidden]{display:none}
+.sponti-popular-section .sponti-popular-empty-whatsapp,.sponti-popular-section .sponti-popular-empty-reset{display:inline-flex;align-items:center;gap:8px;font:800 15px 'DM Sans',sans-serif;text-decoration:none;padding:12px 22px;border-radius:999px;cursor:pointer;transition:background .15s,transform .15s}
+.sponti-popular-section .sponti-popular-empty-whatsapp{color:#fff;background:#155047;border:1.5px solid #155047}
+.sponti-popular-section .sponti-popular-empty-whatsapp:hover{background:#0f3e37;transform:translateY(-1px)}
+.sponti-popular-section .sponti-popular-empty-reset{color:#155047;background:transparent;border:1.5px solid #155047;text-decoration:none}
+.sponti-popular-section .sponti-popular-empty-reset:hover{background:#155047;color:#fff}
+@media(max-width:600px){.sponti-popular-section .sponti-popular-empty{padding:34px 20px;border-radius:22px}}

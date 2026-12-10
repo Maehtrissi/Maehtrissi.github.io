@@ -145,12 +145,11 @@
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       allCourses = pick(Array.isArray(data) ? data : []);
-      if (!allCourses.length) return;
-      section.hidden = false;
-      render();
     } catch {
-      /* Ohne Kurse bleibt der Abschnitt einfach ausgeblendet. */
+      allCourses = [];
     }
+    /* Abschnitt und Filter bleiben immer sichtbar; ohne Kurse erscheint eine Meldung. */
+    render();
   }
   // ---------- Filter ----------
   let allCourses = [];
@@ -159,6 +158,10 @@
   const chips = [...section.querySelectorAll('[data-popular-cat]')];
   const empty = section.querySelector('[data-popular-empty]');
   const allLink = section.querySelector('[data-popular-all]');
+  const emptyTitle = section.querySelector('[data-popular-empty-title]');
+  const emptyText = section.querySelector('[data-popular-empty-text]');
+  const emptyWhatsapp = section.querySelector('[data-popular-empty-whatsapp]');
+  const reset = section.querySelector('[data-popular-reset]');
   const dayKey = new Intl.DateTimeFormat('en-CA', {...zone, year: 'numeric', month: '2-digit', day: '2-digit'});
   let category = '';
 
@@ -173,7 +176,19 @@
     list.replaceChildren(...shown.map(card));
     list.setAttribute('aria-busy', 'false');
     list.hidden = shown.length === 0;
-    if (empty) empty.hidden = shown.length > 0;
+    if (empty) {
+      empty.hidden = shown.length > 0;
+      const none = allCourses.length === 0;
+      const filtered = Boolean(ort || datum || category);
+      if (emptyTitle) emptyTitle.textContent = none
+        ? 'Gerade sind keine Kurse aufgeschaltet.'
+        : 'Für diese Auswahl gibt es gerade keine freien Plätze.';
+      if (emptyText) emptyText.textContent = none
+        ? 'Schau bald wieder vorbei. Neue freie Plätze erfährst du am schnellsten in unserer WhatsApp Community.'
+        : 'Probier einen anderen Ort, ein anderes Datum oder eine andere Kategorie.';
+      if (emptyWhatsapp) emptyWhatsapp.hidden = !none;
+      if (reset) reset.hidden = none || !filtered;
+    }
     if (allLink) {
       const params = new URLSearchParams();
       if (ort) params.set('ort', ort);
@@ -190,7 +205,6 @@
   chips.forEach((chip) => chip.addEventListener('click', () => setCategory(chip.dataset.popularCat || '')));
   if (ortSelect) ortSelect.addEventListener('change', render);
   if (dateInput) dateInput.addEventListener('change', render);
-  const reset = section.querySelector('[data-popular-reset]');
   if (reset) reset.addEventListener('click', () => {
     if (ortSelect) ortSelect.value = '';
     if (dateInput) dateInput.value = '';

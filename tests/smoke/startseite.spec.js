@@ -20,10 +20,29 @@ test.describe('Startseite: Beliebte Kurse', () => {
     expect(call.search).toContain('status=eq.published');
   });
 
-  test('bleibt ausgeblendet, wenn keine Kurse verfügbar sind', async ({page, backend}) => {
+  test('bleibt mit Filtern sichtbar und zeigt eine Meldung, wenn keine Kurse verfügbar sind', async ({page, backend}) => {
     await page.goto('/');
     await expect.poll(() => backend.callsTo('/rest/v1/courses').length).toBeGreaterThan(0);
-    await expect(page.locator('#sponti-popular')).toBeHidden();
+    const section = page.locator('#sponti-popular');
+    await expect(section).toBeVisible();
+    await expect(section.locator('.sponti-popular-filters')).toBeVisible();
+    await expect(section.locator('[data-popular-empty]')).toContainText('Gerade sind keine Kurse aufgeschaltet');
+    await expect(section.locator('[data-popular-empty-whatsapp]')).toBeVisible();
+    await expect(section.locator('.sponti-popular-card')).toHaveCount(0);
+  });
+
+  test('zeigt eine Meldung mit Zurücksetzen, wenn ein Filter nichts findet', async ({page, backend}) => {
+    backend.handle('GET', '/rest/v1/courses', [makeCourse({status: 'published', archived_at: null})]);
+    await page.goto('/');
+    const section = page.locator('#sponti-popular');
+    await expect(section.locator('.sponti-popular-card')).toHaveCount(1);
+    await section.locator('[data-popular-cat="kunst-handwerk"]').click();
+    const empty = section.locator('[data-popular-empty]');
+    await expect(empty).toContainText('Für diese Auswahl gibt es gerade keine freien Plätze');
+    await expect(section.locator('[data-popular-empty-whatsapp]')).toBeHidden();
+    await section.locator('[data-popular-reset]').click();
+    await expect(section.locator('.sponti-popular-card')).toHaveCount(1);
+    await expect(empty).toBeHidden();
   });
 });
 
