@@ -129,3 +129,15 @@ body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.s
  .sponti-popular-price{font-size:17px}
 }
 @media(max-width:600px){.sponti-popular-media{aspect-ratio:16/9}}
+
+/* Kurskarten: 3 pro Zeile auf Desktop, 2 auf Tablet (Dez. 2026) */
+@media(min-width:1024px){
+ .sponti-popular-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+ .sponti-popular-tag{top:12px;left:12px;padding:8px 12px;font-size:11px}
+ .sponti-popular-seats{right:12px;bottom:12px;padding:8px 12px;font-size:13px}
+ .sponti-popular-body{gap:14px;padding:16px 18px 18px}
+ .sponti-popular-date{flex-basis:40px}
+ .sponti-popular-day{font-size:26px}
+ .sponti-popular-title{font-size:18px}
+ .sponti-popular-cta{font-size:15px}
+}
