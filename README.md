@@ -10,11 +10,11 @@ Die Website ist statisch: HTML, CSS und JavaScript ohne Framework, alles im Haup
 
 | Was | Wo |
 | --- | --- |
-| Seiten | `*.html` im Hauptordner. Dank `cleanUrls` in `vercel.json` ist `kurs.html` unter `/kurs` erreichbar. |
+| Seiten | `*.html` im Hauptordner. GitHub Pages liefert `kurs.html` automatisch auch unter `/kurs` aus. |
 | Grund-Styles | `styles.css` (wird von allen Seiten geladen) |
 | Seiten-Styles | weitere `*.css`. Viele Seiten laden mehrere Dateien nacheinander, spätere überschreiben frühere (z. B. `*-refresh.css`, `*-redesign.css`). Die Reihenfolge im `<head>` ist darum wichtig. |
 | Skripte | `*.js`, Kundenkonto und Anbieterkonto siehe unten |
-| Weiterleitungen | `vercel.json` |
+| Weiterleitungen | kleine HTML-Seiten mit Sofort-Weiterleitung (z. B. `warum.html` → `/motivation`, `kurse-zug.html` → `/zug`) |
 | Supabase Edge Functions | `supabase/functions/` |
 | SQL-Migrationen, Stripe-Notizen, Mail-Vorlagen | `docs/` |
 | Hilfsskripte | `tools/` |

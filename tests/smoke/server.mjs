@@ -1,4 +1,4 @@
-// Kleiner statischer Server für die Smoke-Tests (ahmt cleanUrls aus vercel.json nach).
+// Kleiner statischer Server für die Smoke-Tests (ahmt die sauberen URLs von GitHub Pages nach).
 import {createServer} from 'node:http';
 import {readFile, stat} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
