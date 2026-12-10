@@ -1,0 +1,45 @@
+/* Anbieterboard «Übersicht»: kompakte Kurs-Karten und Profil-Karte (sponti-provider-overview.js). */
+.sponti-ov-courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.sponti-ov-course{display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;text-align:left;font:inherit;color:#19342d;background:#fffefa;border:1px solid #ece4da;border-radius:16px;box-shadow:0 6px 16px #19342d0f;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.sponti-ov-course:hover{transform:translateY(-2px);box-shadow:0 12px 24px #19342d1a}
+.sponti-ov-course:focus-visible{outline:2px solid #b56f46;outline-offset:3px}
+.sponti-ov-media{position:relative;aspect-ratio:16/7;background:linear-gradient(140deg,#c8996c,#ead4b4 50%,#9d6e52)}
+.sponti-ov-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sponti-ov-tag,.sponti-ov-state{position:absolute;z-index:1;top:8px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:700;line-height:1;letter-spacing:.05em;text-transform:uppercase}
+.sponti-ov-tag{left:8px;background:#fae9da;color:#8c512f}
+.sponti-ov-state{right:8px;background:#f3f1ec;color:#5f6b66}
+.sponti-ov-state.is-live{background:#155047;color:#fff}
+.sponti-ov-body{display:flex;flex-direction:column;gap:4px;padding:11px 13px 13px}
+.sponti-ov-when{color:#a55d37;font-size:12px;font-weight:700}
+.sponti-ov-title{font-size:15px;line-height:1.3;color:#19342d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sponti-ov-seats{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sponti-ov-bar{display:block;height:5px;border-radius:999px;background:#eee8df;overflow:hidden}
+.sponti-ov-bar span{display:block;height:100%;background:#155047;border-radius:inherit}
+.sponti-ov-seat-text{font-size:12px;color:#62736a}
+.sponti-ov-seat-text b{color:#155047}
+.sponti-ov-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:#fffdfb;border:1px dashed #dccfbf;border-radius:18px;padding:20px 22px;color:#567369}
+.sponti-ov-empty p{margin:0;max-width:520px}
+.sponti-ov-profile{display:flex;align-items:center;gap:18px;background:#fffdfb;border:1px solid #e7e5df;border-radius:18px;padding:18px 20px}
+.sponti-ov-avatar{flex:0 0 64px;width:64px;height:64px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#e7efe3;color:#155047;font:700 26px Georgia,serif;border:1px solid #e1e8dc}
+.sponti-ov-avatar img{width:100%;height:100%;object-fit:cover}
+.sponti-ov-profile-info{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.sponti-ov-name{font-size:18px;color:#103e31;overflow-wrap:anywhere}
+.sponti-ov-place{font-size:13px;color:#62736a}
+.sponti-ov-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sponti-ov-chips span{padding:4px 10px;border-radius:999px;background:#eef3ea;color:#15574e;font-size:12px;font-weight:600}
+.sponti-ov-chips .is-more{background:#f3f1ec;color:#5f6b66}
+.sponti-ov-rating{font-size:13px;color:#62736a}
+.sponti-ov-rating b{color:#c47349}
+.sponti-ov-hint{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:230px;padding:10px 14px;border-radius:14px;background:#fbf0e6;color:#9a5530;font-size:13px;text-align:right}
+.sponti-ov-hint button{border:0;background:none;padding:0;color:#e96d2c;font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.sponti-ov-hint.is-done{background:#eef3ea;color:#15574e}
+@media(max-width:640px){
+  .sponti-ov-courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .sponti-ov-body{padding:9px 10px 11px}
+  .sponti-ov-title{font-size:14px}
+  .sponti-ov-profile{flex-wrap:wrap;gap:14px;padding:16px}
+  .sponti-ov-avatar{flex-basis:52px;width:52px;height:52px;font-size:22px}
+  .sponti-ov-hint{flex:1 1 100%;max-width:none;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}
+}
+@media(max-width:380px){.sponti-ov-courses{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sponti-ov-course{transition:none}.sponti-ov-course:hover{transform:none}}
