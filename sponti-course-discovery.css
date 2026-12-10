@@ -267,3 +267,18 @@
 .course-guide .course-faq-item:not([open]) summary:hover{color:var(--ink)!important}
 .course-guide .course-faq-item summary:hover span{background:#fff!important;transform:none!important}
 .course-guide .course-faq-item[open] summary:hover span{transform:rotate(45deg)!important}
+
+/* Kompakte Kategorie-Knöpfe (10.12.2026): Icon links, Text daneben, wenig Höhe. */
+.sponti-category-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sponti-category-tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:0;padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.25}
+.sponti-category-tile svg{flex:0 0 auto;width:22px;height:22px}
+.sponti-category-tile:hover{transform:translateY(-2px)}
+@media(max-width:1000px){.sponti-category-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.sponti-category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sponti-category-tile{min-height:0;padding:11px 12px;border-radius:14px;font-size:14px}.sponti-category-tile svg{width:20px;height:20px}}
+
+/* "Keine Kurse"-Meldung gross und im Schriftstil der Seite. */
+#course-status{scroll-margin-top:110px}
+#course-status.is-empty{box-sizing:border-box;width:min(1176px,calc(100% - 36px));display:grid;gap:10px;justify-items:center;text-align:center;max-width:1176px!important;margin:10px auto 70px!important;padding:46px 24px!important;border-radius:28px;background:#fffdf9;border:1px solid #ece6db;box-shadow:0 10px 30px #19342d0d}
+#course-status .course-status-title{font:700 clamp(28px,3.6vw,42px)/1.15 "Playfair Display",Georgia,serif;color:#153e32;letter-spacing:-.01em}
+#course-status .course-status-text{font-size:16px;line-height:1.55;color:#5d6b64;max-width:520px}
+@media(max-width:700px){#course-status.is-empty{padding:34px 20px!important;border-radius:22px}}
