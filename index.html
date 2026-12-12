@@ -76,6 +76,8 @@
   <link rel="stylesheet" href="/sponti-reference-home.css?v=20261109" />
   <link rel="stylesheet" href="/sponti-header-spacing.css?v=20261109" />
   <link rel="stylesheet" href="/sponti-regions-refresh.css?v=solothurn-20261118" />
+  <link rel="stylesheet" href="/vendor/maplibre-gl-5.24.1/maplibre-gl.css" />
+  <link rel="stylesheet" href="/sponti-course-map.css?v=20261212" />
     <style id="sponti-how-modern-critical">
 /* Sponti 3-step section, inspired by approved reference */
 .sponti-how-modern{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 95% 5%,rgba(215,231,199,.35),transparent 32%),radial-gradient(ellipse at 0% 100%,rgba(252,205,172,.28),transparent 35%),#fffaf5}
@@ -221,38 +223,19 @@
           </div>
           <p class="locations-intro">Wähle deinen Ort und entdecke kurzfristig freie Plätze.</p>
         </div>
-        <div class="location-carousel" data-location-carousel role="group" aria-roledescription="Karussell" aria-label="Orte auswählen">
-          <button class="location-control location-control-previous" type="button" data-location-previous aria-controls="location-viewport" aria-label="Vorherigen Ort anzeigen">
-            <span aria-hidden="true">←</span>
-          </button>
-          <section class="location-viewport" id="location-viewport" data-location-viewport tabindex="0" aria-label="Ortskarten. Mit den Pfeiltasten zwischen Orten wechseln.">
-            <div class="location-track" data-location-track>
-              <a class="location-card" href="/kurse?ort=zug" data-location-card aria-label="Kurse in Zug entdecken">
-                <img src="Zug.png" alt="" loading="lazy" decoding="async">
-                <span class="location-card-overlay"></span>
-                <span class="location-card-copy"><span>Dein nächstes Erlebnis in</span><strong>Zug</strong></span>
-              </a>
-              <a class="location-card" href="/kurse?ort=zuerich" data-location-card aria-label="Kurse in Zürich entdecken">
-                <img src="Zuerich.png" alt="" loading="lazy" decoding="async">
-                <span class="location-card-overlay"></span>
-                <span class="location-card-copy"><span>Dein nächstes Erlebnis in</span><strong>Zürich</strong></span>
-              </a>
-              <a class="location-card" href="/kurse?ort=luzern" data-location-card aria-label="Kurse in Luzern entdecken">
-                <img src="Luzern.png" alt="" loading="lazy" decoding="async">
-                <span class="location-card-overlay"></span>
-                <span class="location-card-copy"><span>Dein nächstes Erlebnis in</span><strong>Luzern</strong></span>
-              </a>
-              <a class="location-card" href="/kurse?ort=aargau" data-location-card aria-label="Kurse in Aargau entdecken">
-                <img src="Aargau.png" alt="" loading="lazy" decoding="async">
-                <span class="location-card-overlay"></span>
-                <span class="location-card-copy"><span>Dein nächstes Erlebnis in</span><strong>Aargau</strong></span>
-              </a>
-            </div>
-          </section>
-          <button class="location-control location-control-next" type="button" data-location-next aria-controls="location-viewport" aria-label="Nächsten Ort anzeigen">
-            <span aria-hidden="true">→</span>
-          </button>
-          <p class="location-status" data-location-status aria-live="polite">Zug, 1 von 4</p>
+        <div class="sponti-map" data-course-map>
+          <div class="sponti-map-regions" role="group" aria-label="Region auf der Karte zeigen">
+            <button type="button" data-map-region="zug" aria-pressed="true">Zug</button>
+            <button type="button" data-map-region="zuerich" aria-pressed="false">Zürich</button>
+            <button type="button" data-map-region="luzern" aria-pressed="false">Luzern</button>
+            <button type="button" data-map-region="aargau" aria-pressed="false">Aargau</button>
+            <button type="button" data-map-region="alle" aria-pressed="false">Alle Orte</button>
+          </div>
+          <div class="sponti-map-frame">
+            <div class="sponti-map-canvas" data-course-map-canvas role="region" aria-label="Karte mit Kursen, die freie Plätze haben"></div>
+            <p class="sponti-map-status" data-course-map-status aria-live="polite"></p>
+          </div>
+          <p class="sponti-map-list"><a href="/kurse?ort=zug" data-course-map-list>Kurse in Zug als Liste ansehen <span aria-hidden="true">→</span></a></p>
         </div>
       </section>
       <div class="how-section-band sponti-how-modern">
@@ -377,6 +360,7 @@
     <script src="script.js?v=recht-20261209"></script>
     <script defer src="homepage-news.js?v=20261116"></script>
     <script defer src="sponti-popular-courses.js?v=leer-20261210"></script>
+    <script defer src="/sponti-course-map.js?v=20261212"></script>
       <script type="module" src="customer-account.js?v=signoff-20261209"></script>
   <script defer src="sponti-reviews.js?v=sterne-20261124"></script>
 <script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>
