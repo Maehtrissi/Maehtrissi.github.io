@@ -1,5 +1,6 @@
 /* Startseite: "Beliebte Kurse" mit Filtern (Ort, Datum, Kategorie) direkt über den Karten.
-   Bald stattfindende, veröffentlichte Kurse mit wenigen freien Plätzen zuerst. */
+   Zuerst die im CRM ausgewählten Kurse (featured_rank), danach bald stattfindende,
+   veröffentlichte Kurse mit wenigen freien Plätzen. */
 (function () {
   'use strict';
   const section = document.getElementById('sponti-popular');
@@ -67,7 +68,15 @@
     const later = bookable
       .filter((course) => !soon.includes(course))
       .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-    return soon.concat(later);
+    // Im CRM gesetzte Kurse (Platz 1–8) stehen immer vorne, danach die automatische Auswahl.
+    const rank = (course) => {
+      const value = Number(course.featured_rank);
+      return Number.isInteger(value) && value > 0 ? value : null;
+    };
+    const featured = bookable
+      .filter((course) => rank(course) !== null)
+      .sort((a, b) => rank(a) - rank(b) || new Date(a.starts_at) - new Date(b.starts_at));
+    return featured.concat(soon.concat(later).filter((course) => rank(course) === null));
   }
 
   function card(course) {
