@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 168" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#fae3bd" d="M0 0h240v168H0z"/>
+  <circle cx="120" cy="74" r="64" fill="#fdf0d6"/>
+  <!-- Lichterkette -->
+  <path stroke="#a9744f" stroke-width="2" d="M0 12c40 22 80 22 120 8 40 14 80 14 120-8"/>
+  <g fill="#ef9a4c"><circle cx="30" cy="27" r="5"/><circle cx="62" cy="33" r="5"/><circle cx="94" cy="31" r="5"/><circle cx="146" cy="31" r="5"/><circle cx="178" cy="33" r="5"/><circle cx="210" cy="27" r="5"/></g>
+  <!-- Funken -->
+  <path stroke="#dd6741" stroke-width="4" d="M120 58V46M107 60l-6-9M133 60l6-9"/>
+  <!-- Glas links -->
+  <path fill="#fffdf8" fill-opacity=".85" stroke="#7a5a45" stroke-width="3" d="m76 70 38-6 3 48-30 5z"/>
+  <path fill="#f0a94f" d="m80 87 34-5 2 28-28 4z"/>
+  <!-- Glas rechts -->
+  <path fill="#fffdf8" fill-opacity=".85" stroke="#7a5a45" stroke-width="3" d="m164 70-38-6-3 48 30 5z"/>
+  <path fill="#e2795a" d="m160 87-34-5-2 28 28 4z"/>
+  <!-- Arm links -->
+  <path stroke="#3c7a62" stroke-width="36" d="m-6 158 28-19"/>
+  <path stroke="#a9633c" stroke-width="21" d="m30 134 44-27"/>
+  <path stroke="#a9633c" stroke-width="9" d="m76 92 25-3M78 102l26-3M80 111l23-2"/>
+  <path stroke="#8b4d2c" stroke-width="1.5" d="m82 97 20-2M84 107l18-2"/>
+  <!-- Arm rechts -->
+  <path stroke="#5f6f9c" stroke-width="36" d="m246 158-28-19"/>
+  <path stroke="#dca079" stroke-width="21" d="m210 134-44-27"/>
+  <path stroke="#dca079" stroke-width="9" d="m164 92-25-3M162 102l-26-3M160 111l-23-2"/>
+  <path stroke="#bd7f59" stroke-width="1.5" d="m158 97-20-2M156 107l-18-2"/>
+  <!-- Tisch -->
+  <path fill="#c98a5c" d="M58 156h124l12 12H46z"/>
+</svg>
