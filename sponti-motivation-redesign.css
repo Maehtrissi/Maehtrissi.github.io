@@ -35,13 +35,54 @@ html body.motiv-body{background:#fdf4e7!important}
 .motiv-chip-yellow{background:#fde3b8}
 .motiv-chip-pink{background:#fbd6cb}
 .motiv-body .why-closing-copy p{max-width:720px;margin-inline:auto}
-.why-closing-copy .button{margin-inline:5px}
+
+/* Bisherige Abschnitte, an den neuen Seitenanfang angeglichen */
+.motiv-section,.motiv-paths{margin-top:92px}
+.motiv-page :is(.motiv-section,.motiv-path) h2{margin-bottom:20px;line-height:1.18}
+.motiv-page .motiv-section h2{font-size:clamp(30px,3.4vw,44px)}
+.motiv-page h2 em{color:#d9683a}
+.motiv-section p,.motiv-path p,.motiv-path li{font-size:17px;line-height:1.6}
+.motiv-problem{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+.motiv-problem p{margin:4px 0 16px}
+.motiv-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.motiv-problem+.motiv-paths{margin-top:40px}
+.motiv-path{display:flex;flex-direction:column;align-items:flex-start;padding:34px 32px;border:1px solid #f3dfd3;border-radius:24px;background:#fffdfa;box-shadow:0 6px 18px rgba(90,60,40,.08)}
+.motiv-path p{margin:0 0 18px}
+.motiv-path ul{display:grid;gap:10px;margin:0 0 28px;padding:0;list-style:none}
+.motiv-path li{position:relative;padding-left:22px}
+.motiv-path li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:50%;background:#d9683a}
+.motiv-path+.motiv-path li::before{background:#2c6b55}
+.motiv-button{margin-top:auto;color:#fff;font-size:15px}
+.motiv-button-orange{background:#c4531f}
+.motiv-button-green{background:#2c6b55}
+.motiv-lead{max-width:760px;margin:0 0 34px}
+.motiv-values,.motiv-voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.motiv-values{gap:44px}
+.motiv-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fde3b8;color:#a3431b}
+.motiv-icon svg{width:30px;height:30px}
+.motiv-values article:nth-child(2) .motiv-icon{background:#cfe3d3;color:#1d5c49}
+.motiv-values article:nth-child(3) .motiv-icon{background:#fbd6cb;color:#a83a1f}
+.motiv-values h3{margin:18px 0 10px;color:#15473d;font-family:"Playfair Display",Georgia,serif;font-size:23px;line-height:1.25}
+.motiv-values p{margin:0;font-size:16px}
+.motiv-voices{margin-top:32px}
+.motiv-voices figure{display:flex;flex-direction:column;justify-content:space-between;gap:24px;margin:0;padding:28px 26px;border-radius:24px;background:#cfe3d3}
+.motiv-voices figure:first-child{background:#15473d;color:#fff}
+.motiv-voices figure:last-child{background:#fde3b8}
+.motiv-voices blockquote{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;line-height:1.4}
+.motiv-voices figcaption{font-size:14px;font-weight:600}
+html body.motiv-body .why-closing{border:0!important;background:#fbd6cb!important;box-shadow:none!important}
+html body.motiv-body .why-closing::before,html body.motiv-body .why-closing::after,.motiv-body .why-closing .cta-leaf{display:none!important}
+html body.motiv-body .why-closing h2{color:#15473d;font-size:clamp(32px,4.4vw,56px);line-height:1.12;letter-spacing:-.02em}
+html body.motiv-body .why-closing h2 em{color:#b8461f!important}
+html body.motiv-body .why-closing p{color:#19342d;font-size:17px}
 
 @media(max-width:1180px){
   .motiv-way-row{flex-direction:column;align-items:flex-start}
 }
 @media(max-width:900px){
-  .motiv-cards{grid-template-columns:1fr}
+  .motiv-cards,.motiv-paths,.motiv-problem,.motiv-values,.motiv-voices{grid-template-columns:1fr}
+  .motiv-problem{gap:0}
+  .motiv-values{gap:32px}
 }
 @media(max-width:700px){
   .motiv-page{width:calc(100% - 40px);padding:40px 0 16px}
@@ -49,6 +90,8 @@ html body.motiv-body{background:#fdf4e7!important}
   .motiv-intro{margin-bottom:44px}
   .motiv-intro p{font-size:17px}
   .motiv-way{margin-top:44px}
+  .motiv-section,.motiv-paths{margin-top:60px}
+  .motiv-path{padding:28px 24px}
   .motiv-way-row{align-items:stretch}
   .motiv-steps{flex-direction:column;gap:44px}
   .motiv-steps li{width:100%;flex-direction:row;justify-content:flex-start;gap:16px;padding:14px 20px;font-size:16px;text-align:left}
