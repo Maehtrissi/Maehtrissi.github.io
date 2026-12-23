@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 168" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#f7e6d2" d="M0 0h240v168H0z"/>
+  <path fill="#e8bd98" d="M0 104h240v64H0z"/>
+  <!-- Fenster -->
+  <path fill="#fffaf0" stroke="#6b5a4d" stroke-width="3" d="M14 14h92v62H14z"/>
+  <path stroke="#6b5a4d" stroke-width="2.5" d="M45 14v62M76 14v62M14 45h92"/>
+  <!-- Tafel und Pflanze -->
+  <path fill="#33705d" stroke="#8a5f42" stroke-width="4" d="M172 16h54v44h-54z"/>
+  <path stroke="#dcebdc" stroke-width="2.5" d="M182 30h30M182 40h22"/>
+  <path fill="#d9763f" d="M118 90h18l-3 16h-12z"/>
+  <path stroke="#4d8a6c" stroke-width="5" d="M127 88V66M127 80l-10-10M127 78l11-12"/>
+  <!-- Kursleitung -->
+  <path stroke="#3f5560" stroke-width="9" d="M153 88v24M165 88v24"/>
+  <path fill="#3f93a3" d="M145 60c0-12 28-12 28 0v32h-28z"/>
+  <path stroke="#3f93a3" stroke-width="7" d="m170 60 13-13"/>
+  <circle cx="185" cy="44" r="4" fill="#c98258"/>
+  <circle cx="159" cy="38" r="10" fill="#c98258"/>
+  <path fill="#4a3026" d="M148 40c-3-17 25-17 22 0-5-1-9-4-11-7-2 4-6 7-11 7z"/>
+  <!-- Teilnehmende hinten -->
+  <path fill="#8d7fa8" d="M58 122c0-32 36-32 36 0z"/>
+  <circle cx="76" cy="85" r="10" fill="#dca079"/>
+  <path fill="#7b4a2e" d="M65 88c-4-18 26-18 22 0-4-2-8-5-10-8-2 4-7 7-12 8z"/>
+  <path fill="#e0a24f" d="M100 124c0-30 34-30 34 0z"/>
+  <circle cx="117" cy="89" r="10" fill="#8a5233"/>
+  <path fill="#241a18" d="M106 92c-4-18 26-18 22 0-4-2-8-5-10-8-2 4-7 7-12 8z"/>
+  <!-- Tisch -->
+  <ellipse cx="118" cy="138" rx="66" ry="17" fill="#fff4e4"/>
+  <ellipse cx="118" cy="135" rx="66" ry="16" fill="#c98a5c"/>
+  <path fill="#fffdf8" d="m84 130 22-4 6 9-22 4zM126 127l22 2-3 9-22-2z"/>
+  <path fill="#33705d" d="M112 140h12v7h-12z"/>
+  <!-- Teilnehmende vorne -->
+  <path fill="#cf6d48" d="M0 168v-40c12-22 50-16 52 40z"/>
+  <circle cx="25" cy="99" r="15" fill="#c98258"/>
+  <path fill="#4a3026" d="M9 108c-6-34 34-34 32-10-8 0-12-2-15-4 0 10-6 16-17 14z"/>
+  <path fill="#3c7a62" d="M184 168c2-56 44-62 56-38v38z"/>
+  <circle cx="214" cy="100" r="15" fill="#dca079"/>
+  <path fill="#33231f" d="M230 109c6-34-34-34-32-10 8 0 12-2 15-4 0 10 6 16 17 14z"/>
+</svg>
