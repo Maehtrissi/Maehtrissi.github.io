@@ -70,6 +70,40 @@ html body.motiv-body{background:#fdf4e7!important}
 .motiv-voices figure:last-child{background:#fde3b8}
 .motiv-voices blockquote{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;line-height:1.4}
 .motiv-voices figcaption{font-size:14px;font-weight:600}
+/* Stell dir deinen Abend vor */
+.motiv-evening{overflow:hidden;margin-top:32px;border:1px solid #f3dfd3;border-radius:24px;background:#fffdfa;box-shadow:0 6px 18px rgba(90,60,40,.08)}
+.motiv-sky{position:relative;height:230px;background:linear-gradient(90deg,#fde3b8 0,#f9c48f 28%,#ee9a72 50%,#7d6a7c 72%,#1f4a4b 100%)}
+.motiv-sun,.motiv-moon{position:absolute;border-radius:50%}
+.motiv-sun{top:36px;left:9%;width:64px;height:64px;background:#ee8a4f;box-shadow:0 0 0 14px rgba(238,138,79,.2),0 0 0 30px rgba(238,138,79,.1)}
+.motiv-moon{top:34px;right:9%;width:46px;height:46px;box-shadow:inset -13px -5px 0 0 #fff1cf}
+.motiv-stars{position:absolute;top:14px;right:0;width:36%;height:auto}
+.motiv-town{position:absolute;inset:auto 0 0;width:100%;height:150px}
+.motiv-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.motiv-times li{padding:28px 24px 30px}
+.motiv-times li+li{border-left:1px solid #f3dfd3}
+.motiv-times time{display:inline-block;padding:6px 14px;border-radius:30px;background:#fde3b8;font-size:15px;font-weight:600}
+.motiv-times li:nth-child(2) time{background:#fbd6cb}
+.motiv-times li:nth-child(3) time{background:#cfe3d3}
+.motiv-times li:nth-child(4) time{background:#15473d;color:#fff}
+.motiv-times h3{margin:16px 0 8px;color:#15473d;font-family:"Playfair Display",Georgia,serif;font-size:21px;line-height:1.25}
+.motiv-times p{margin:0;font-size:16px}
+
+/* Kleine Gründe, heute rauszugehen */
+.motiv-impulse{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 40px;margin-top:92px;padding:38px 40px;border-radius:24px;background:#fde3b8}
+.motiv-page .motiv-impulse h2{margin:0;color:#a3431b;font-family:"DM Sans",sans-serif;font-size:17px;font-weight:600;letter-spacing:0}
+.motiv-impulse-text{grid-column:1;display:flex;align-items:center;min-height:2.5em;margin:0;color:#15473d;font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,3vw,38px);font-weight:600;line-height:1.25}
+.motiv-impulse .button{grid-column:2;grid-row:1/3;margin:0}
+.motiv-impulse .button[hidden]{display:none}
+
+/* Was hält dich ab? */
+.motiv-doubts{display:grid;grid-template-columns:1fr 1.9fr;gap:48px;align-items:start}
+.motiv-chat{display:grid;gap:26px;margin:0}
+.motiv-chat>div{display:grid;gap:10px}
+.motiv-chat dt,.motiv-chat dd{width:fit-content;margin:0;padding:14px 20px;border-radius:20px;font-size:17px;line-height:1.5}
+.motiv-chat dt{border:1px solid #f3dfd3;border-bottom-left-radius:5px;background:#fffdfa;font-weight:600}
+.motiv-chat dd{max-width:530px;margin-left:auto;border-bottom-right-radius:5px;background:#cfe3d3}
+.motiv-chat a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
 html body.motiv-body .why-closing{border:0!important;background:#fbd6cb!important;box-shadow:none!important}
 html body.motiv-body .why-closing::before,html body.motiv-body .why-closing::after,.motiv-body .why-closing .cta-leaf{display:none!important}
 html body.motiv-body .why-closing h2{color:#15473d;font-size:clamp(32px,4.4vw,56px);line-height:1.12;letter-spacing:-.02em}
@@ -82,6 +116,10 @@ html body.motiv-body .why-closing p{color:#19342d;font-size:17px}
 @media(max-width:900px){
   .motiv-cards,.motiv-paths,.motiv-problem,.motiv-values,.motiv-voices{grid-template-columns:1fr}
   .motiv-problem{gap:0}
+  .motiv-doubts{grid-template-columns:1fr;gap:20px}
+  .motiv-times{grid-template-columns:1fr 1fr}
+  .motiv-times li:nth-child(3){border-left:0}
+  .motiv-times li:nth-child(n+3){border-top:1px solid #f3dfd3}
   .motiv-values{gap:32px}
 }
 @media(max-width:700px){
@@ -90,7 +128,18 @@ html body.motiv-body .why-closing p{color:#19342d;font-size:17px}
   .motiv-intro{margin-bottom:44px}
   .motiv-intro p{font-size:17px}
   .motiv-way{margin-top:44px}
-  .motiv-section,.motiv-paths{margin-top:60px}
+  .motiv-section,.motiv-paths,.motiv-impulse{margin-top:60px}
+  .motiv-sky{height:170px}
+  .motiv-sun{top:28px;width:44px;height:44px}
+  .motiv-moon{top:24px;width:34px;height:34px;box-shadow:inset -10px -4px 0 0 #fff1cf}
+  .motiv-town{height:105px}
+  .motiv-times{grid-template-columns:1fr}
+  .motiv-times li{padding:22px 24px 24px}
+  .motiv-times li+li{border-top:1px solid #f3dfd3;border-left:0}
+  .motiv-impulse{grid-template-columns:1fr;gap:10px;justify-items:start;padding:28px 24px}
+  .motiv-impulse-text{min-height:3.75em}
+  .motiv-impulse .button{grid-column:1;grid-row:auto}
+  .motiv-chat dd{max-width:90%}
   .motiv-path{padding:28px 24px}
   .motiv-way-row{align-items:stretch}
   .motiv-steps{flex-direction:column;gap:44px}

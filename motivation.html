@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="customer-account.css?v=signoff-20261209" />
     <link rel="stylesheet" href="whatsapp-community.css?v=20261007" />
 <link rel="stylesheet" href="/sponti-mockup-design.css?v=20261107-arrow-svg" />
-  <link rel="stylesheet" href="/sponti-motivation-redesign.css?v=20261224b" />
+  <link rel="stylesheet" href="/sponti-motivation-redesign.css?v=20261224c" />
   <link rel="stylesheet" href="/sponti-pill-motion.css?v=20261118-uiverse-hover1" />
 </head>
 
@@ -111,6 +111,27 @@
     </div>
   </section>
 
+  <section class="motiv-section" aria-labelledby="evening-title">
+    <h2 id="evening-title">Stell dir deinen Abend vor:<br><em>Um vier noch nichts geplant.</em></h2>
+    <div class="motiv-evening">
+      <div class="motiv-sky" aria-hidden="true">
+        <span class="motiv-sun"></span><span class="motiv-moon"></span>
+        <svg class="motiv-stars" viewBox="0 0 300 90" fill="#fff6df"><circle cx="20" cy="42" r="1.6"/><circle cx="62" cy="18" r="2"/><circle cx="104" cy="50" r="1.5"/><circle cx="140" cy="14" r="1.6"/><circle cx="176" cy="60" r="1.8"/><circle cx="262" cy="70" r="1.6"/><circle cx="284" cy="22" r="2"/></svg>
+        <svg class="motiv-town" viewBox="0 0 1176 150" preserveAspectRatio="xMidYMax slice">
+          <path fill="#2c6b55" opacity=".45" d="M0 96c120-46 210-52 330-14 90-60 180-70 290-8 110-52 220-56 330 0 90-34 160-34 226-10v86H0z"/>
+          <path fill="#15473d" d="M0 118h60V88l28-22 28 22v30h34V76h62v42h30V94l24-20 24 20v24h52V70h20V40l14-24 14 24v30h20v48h44V84h70v34h26V92l30-24 30 24v26h36V74h58v44h40V60h18V34l12-20 12 20v26h18v58h44V90l26-20 26 20v28h30V80h66v38h34V94l28-22 28 22v24h90v32H0z"/>
+          <g fill="#fbd58c"><path d="M164 88h10v12h-10zM186 88h10v12h-10zM262 98h9v12h-9zM359 82h9v14h-9zM384 82h9v14h-9zM460 94h10v12h-10zM484 94h10v12h-10zM506 94h10v12h-10zM568 96h10v14h-10zM654 86h10v12h-10zM676 86h10v12h-10zM757 74h9v14h-9zM782 74h9v14h-9zM769 98h9v14h-9zM858 94h10v14h-10zM934 92h10v12h-10zM958 92h10v12h-10zM1050 96h10v14h-10z"/></g>
+        </svg>
+      </div>
+      <ol class="motiv-times">
+        <li><time datetime="16:00">16 Uhr</time><h3>Nichts geplant.</h3><p>Der Arbeitstag geht zu Ende. Eigentlich wartet nur noch das Sofa.</p></li>
+        <li><time datetime="17:00">17 Uhr</time><h3>Freien Platz entdeckt.</h3><p>Töpfern, heute Abend, ganz in der Nähe. Ein Platz ist noch frei, du buchst ihn.</p></li>
+        <li><time datetime="19:00">19 Uhr</time><h3>Mitten im Kurs.</h3><p>Ton an den Händen, das Handy in der Tasche. Deine erste Schale wird schief, und das ist gut so.</p></li>
+        <li><time datetime="21:30">21.30 Uhr</time><h3>Mit einer Geschichte heim.</h3><p>Etwas gelernt, neue Leute getroffen. Und das alles an einem ganz normalen Abend.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <section class="motiv-section motiv-problem" aria-labelledby="problem-title">
     <h2 id="problem-title">Ein guter Kurs ist da.<br><em>Nur der passende Moment fehlt.</em></h2>
     <div>
@@ -140,6 +161,33 @@
       </ul>
       <a class="button motiv-button motiv-button-green" href="/kursanbieter#mitmachen">Angebot einreichen</a>
     </article>
+  </section>
+
+  <section class="motiv-impulse" aria-labelledby="impulse-title">
+    <h2 id="impulse-title">Kleine Gründe, heute rauszugehen</h2>
+    <p class="motiv-impulse-text" data-impulse aria-live="polite">Das Sofa ist morgen auch noch da.</p>
+    <button class="button motiv-button motiv-button-green" type="button" data-impulse-next hidden>Noch ein Grund</button>
+  </section>
+
+  <section class="motiv-section motiv-doubts" aria-labelledby="doubts-title">
+    <div>
+      <h2 id="doubts-title">Was hält<br><em>dich ab?</em></h2>
+      <p>Drei Gedanken, die fast jeder kennt, und was wir dazu sagen.</p>
+    </div>
+    <dl class="motiv-chat">
+      <div>
+        <dt>Ich komme allein.</dt>
+        <dd>Umso einfacher: Du brauchst nur einen einzigen freien Platz. Und beim gemeinsamen Ausprobieren kommt man leicht ins Gespräch.</dd>
+      </div>
+      <div>
+        <dt>Ich bin Anfänger.</dt>
+        <dd>Alle haben einmal angefangen. Worum es geht, liest du in der Kursbeschreibung. Bist du unsicher, <a href="/kontakt">frag uns kurz</a>.</dd>
+      </div>
+      <div>
+        <dt>Ich habe wenig Zeit.</dt>
+        <dd>Dann such gezielt: Bei den <a href="/kurse">Kursen</a> filterst du nach Tag und Uhrzeit oder schaust, was heute noch frei ist.</dd>
+      </div>
+    </dl>
   </section>
 
   <section class="motiv-section" aria-labelledby="values-title">
@@ -238,6 +286,7 @@
     
     <script src="script.js?v=recht-20261209"></script>
     <script type="module" src="customer-account.js?v=signoff-20261209"></script>
+<script src="/sponti-motivation.js?v=20261224" defer></script>
 <script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>
 </html>
 
