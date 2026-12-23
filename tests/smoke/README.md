@@ -6,6 +6,7 @@ wichtigsten Abläufe der Website noch funktionieren:
 - **Buchung** (`buchung.spec.js`): Demo-Kurs, ungültiger Link, kostenloser Kurs als Gast,
   kostenpflichtiger Kurs bis zur Weiterleitung zu Stripe, ausgebuchter Kurs.
 - **Kunden-Registrierung** (`registrierung.spec.js`): Registrierung mit AGB, ohne AGB wird nichts gesendet.
+- **Hilfe** (`hilfe-mail.spec.js`): E-Mail-Knopf zeigt am Computer eine Auswahl, auf dem Handy die Mail-App.
 - **Anbieter-Registrierung** (`anbieter-registrierung.spec.js`): alle Schritte bis „Konto erstellen & Anfrage senden“.
 
 Supabase, Stripe und Cloudflare Turnstile werden im Browser **simuliert** (`fixtures.js`).
