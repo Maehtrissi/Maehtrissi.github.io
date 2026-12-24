@@ -175,12 +175,13 @@
   let category = '';
 
   function render() {
-    const ort = ortSelect ? ortSelect.value : '';
-    const datum = dateInput ? dateInput.value : '';
+    // Mehrere Orte (select multiple) und mehrere Daten (mit Komma getrennt) sind möglich.
+    const orte = ortSelect ? [...ortSelect.selectedOptions].map((option) => option.value).filter(Boolean) : [];
+    const daten = dateInput ? dateInput.value.split(',').filter(Boolean) : [];
     const shown = allCourses.filter((course) =>
-      (!ort || course.region === ort) &&
+      (!orte.length || orte.includes(course.region)) &&
       (!category || course.category === category) &&
-      (!datum || dayKey.format(new Date(course.starts_at)) === datum)
+      (!daten.length || daten.includes(dayKey.format(new Date(course.starts_at))))
     ).slice(0, MAX_CARDS);
     list.replaceChildren(...shown.map(card));
     list.setAttribute('aria-busy', 'false');
@@ -188,7 +189,7 @@
     if (empty) {
       empty.hidden = shown.length > 0;
       const none = allCourses.length === 0;
-      const filtered = Boolean(ort || datum || category);
+      const filtered = Boolean(orte.length || daten.length || category);
       if (emptyTitle) emptyTitle.textContent = none
         ? 'Gerade sind keine Kurse aufgeschaltet.'
         : 'Für diese Auswahl gibt es gerade keine freien Plätze.';
@@ -200,8 +201,8 @@
     }
     if (allLink) {
       const params = new URLSearchParams();
-      if (ort) params.set('ort', ort);
-      if (datum) params.set('datum', datum);
+      if (orte.length) params.set('ort', orte.join(','));
+      if (daten.length) params.set('datum', daten.join(','));
       if (category) params.set('filter', category);
       allLink.href = '/kurse' + (params.toString() ? '?' + params : '');
     }
@@ -215,8 +216,11 @@
   if (ortSelect) ortSelect.addEventListener('change', render);
   if (dateInput) dateInput.addEventListener('change', render);
   if (reset) reset.addEventListener('click', () => {
-    if (ortSelect) ortSelect.value = '';
-    if (dateInput) dateInput.value = '';
+    for (const field of [ortSelect, dateInput]) {
+      if (!field) continue;
+      field.value = '';
+      field.dispatchEvent(new Event('change')); // aktualisiert auch die Anzeige im Dropdown
+    }
     setCategory('');
   });
 

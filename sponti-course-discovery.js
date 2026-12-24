@@ -1,3 +1,206 @@
-(()=>{const root=document.querySelector('.sponti-course-discovery');if(!root)return;const advanced=document.getElementById('sponti-advanced-filters');const toggle=document.getElementById('sponti-toggle-filters');const query=document.getElementById('sponti-course-query');const params=new URLSearchParams(location.search);if(query)query.value=params.get('suche')||'';const click=(selector)=>{const b=advanced.querySelector(selector);if(b&&!b.classList.contains('active'))b.click()};const sync=()=>{for(const [id,attr] of [['sponti-quick-location','location'],['sponti-quick-day','day']]){const active=advanced.querySelector('.filter.active[data-'+attr+']');if(active)document.getElementById(id).value=active.dataset[attr]}document.querySelectorAll('[data-quick-category]').forEach(b=>b.setAttribute('aria-pressed',String(!!advanced.querySelector('.filter.active[data-filter="'+b.dataset.quickCategory+'"]'))));const activeCategory=advanced.querySelector('.filter.active[data-filter]');const quickCategory=document.getElementById('sponti-quick-category');if(quickCategory&&activeCategory)quickCategory.value=activeCategory.dataset.filter;const quickToday=document.getElementById('sponti-quick-today');const advancedToday=document.getElementById('filter-today');if(quickToday&&advancedToday)quickToday.checked=advancedToday.checked;const time=advanced.querySelector('.time-filter.active');const quickTime=document.getElementById('sponti-quick-time');if(time&&quickTime)quickTime.value=time.dataset.time;const price=document.getElementById('filter-price');const quickPrice=document.getElementById('sponti-quick-price');if(price&&quickPrice){quickPrice.value=price.value;document.getElementById('sponti-quick-price-value').textContent=Number(price.value)>=200?'Alle Preise':'CHF '+price.value}};document.getElementById('sponti-quick-location').addEventListener('change',e=>{click('[data-location="'+e.target.value+'"]');sync()});document.getElementById('sponti-quick-day').addEventListener('change',e=>{click('[data-day="'+e.target.value+'"]');sync()});document.getElementById('sponti-quick-category')?.addEventListener('change',e=>{advanced.querySelector('[data-filter="'+e.target.value+'"]')?.click();sync()});document.getElementById('sponti-quick-time')?.addEventListener('change',e=>{click('[data-time="'+e.target.value+'"]');sync()});document.getElementById('sponti-quick-price')?.addEventListener('input',e=>{const price=document.getElementById('filter-price');if(price){price.value=e.target.value;price.dispatchEvent(new Event('input',{bubbles:true}));price.dispatchEvent(new Event('change',{bubbles:true}))}sync()});document.getElementById('sponti-quick-today')?.addEventListener('change',e=>{const t=document.getElementById('filter-today');if(t){t.checked=e.target.checked;t.dispatchEvent(new Event('change',{bubbles:true}))}sync()});document.querySelectorAll('[data-quick-category]').forEach(b=>b.addEventListener('click',()=>{const target=advanced.querySelector('[data-filter="'+b.dataset.quickCategory+'"]');target?.click();sync();(document.getElementById('course-status')||document.querySelector('.course-grid'))?.scrollIntoView({behavior:'smooth',block:'start'})}));document.getElementById('sponti-reset-categories').addEventListener('click',()=>{advanced.querySelector('[data-filter="alle"]')?.click();sync()});advanced.addEventListener('click',()=>setTimeout(sync,0));document.getElementById('sponti-show-courses').addEventListener('click',()=>{const q=query?query.value.trim():'';if(q!==(params.get('suche')||'')){const url=new URL(location.href);if(q)url.searchParams.set('suche',q);else url.searchParams.delete('suche');location.assign(url.toString());return}(document.getElementById('course-status')||document.querySelector('.course-grid'))?.scrollIntoView({behavior:'smooth',block:'start'})});query?.closest('form')?.addEventListener('submit',e=>{e.preventDefault();document.getElementById('sponti-show-courses').click()});sync()})();
-/* Accessible custom dropdowns, synchronized with existing select filters. */
-(()=>{const ids=['sponti-quick-location','sponti-quick-day','sponti-quick-category','sponti-quick-time'];let active=null;const close=()=>{if(active){active.classList.remove('is-open');active.querySelector('.sponti-dropdown-trigger')?.setAttribute('aria-expanded','false');active=null}};for(const id of ids){const select=document.getElementById(id);if(!select)continue;const parent=select.closest('label');if(!parent)continue;parent.classList.add('sponti-dropdown-host');select.tabIndex=-1;select.setAttribute('aria-hidden','true');const wrap=document.createElement('div');wrap.className='sponti-custom-dropdown';const trigger=document.createElement('button');trigger.type='button';trigger.className='sponti-dropdown-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');const label=document.createElement('span');label.className='sponti-dropdown-value';trigger.append(label);const arrow=document.createElement('span');arrow.className='sponti-dropdown-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='⌄';trigger.append(arrow);const menu=document.createElement('div');menu.className='sponti-dropdown-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',select.getAttribute('aria-label')||'Auswahl');const options=document.createElement('div');options.className='sponti-dropdown-options';let search=null;if(id==='sponti-quick-location'){search=document.createElement('input');search.type='search';search.placeholder='Ort suchen ...';search.className='sponti-dropdown-search';search.setAttribute('aria-label','Ort suchen');menu.append(search)}menu.append(options);wrap.append(trigger,menu);select.insertAdjacentElement('afterend',wrap);parent.addEventListener('click',e=>{if(wrap.contains(e.target))return;e.preventDefault();e.stopPropagation();trigger.click()});parent.addEventListener('mousedown',e=>{if(e.target===select)e.preventDefault()});select.addEventListener('focus',()=>trigger.focus());const render=()=>{label.textContent=select.selectedOptions[0]?.textContent||'Auswählen';options.replaceChildren();for(const option of select.options){if(search&&!option.textContent.toLowerCase().includes(search.value.toLowerCase()))continue;const b=document.createElement('button');b.type='button';b.className='sponti-dropdown-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(option.value===select.value));b.textContent=option.textContent;if(option.value===select.value){const check=document.createElement('span');check.textContent='✓';check.setAttribute('aria-hidden','true');b.append(check)}b.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));render();close();trigger.focus()});options.append(b)}};render();select.addEventListener('change',render);trigger.addEventListener('click',()=>{const was=active===wrap;close();if(!was){wrap.classList.add('is-open');trigger.setAttribute('aria-expanded','true');active=wrap;if(search){search.value='';render();search.focus()}}});if(search)search.addEventListener('input',render);wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){close();trigger.focus()}})}document.addEventListener('click',e=>{if(active&&!active.contains(e.target))close()})})();
+/* Schnellfilter auf /kurse. Massgebend sind die Filterknöpfe in #sponti-advanced-filters
+   (Logik in courses.js); Dropdowns, Kacheln und Regler hier spiegeln und bedienen sie. */
+(() => {
+  const root = document.querySelector('.sponti-course-discovery');
+  const advanced = document.getElementById('sponti-advanced-filters');
+  if (!root || !advanced) return;
+  const byId = (id) => document.getElementById(id);
+  const query = byId('sponti-course-query');
+  const params = new URLSearchParams(location.search);
+  if (query) query.value = params.get('suche') || '';
+
+  // ---------- Dropdowns mit Mehrfachauswahl ----------
+  const isAll = (value) => value === 'all' || value === 'alle';
+  const dropdowns = [];
+  let active = null;
+
+  function close(returnFocus) {
+    if (!active) return;
+    const {wrap, trigger} = active;
+    active = null;
+    wrap.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  function createDropdown(id, attr, plural, searchable) {
+    const select = byId(id);
+    const host = select && select.closest('label');
+    if (!host) return;
+    const filterButton = (value) => advanced.querySelector('.filter[data-' + attr + '="' + value + '"]');
+    const name = select.getAttribute('aria-label') || 'Auswahl';
+    host.classList.add('sponti-dropdown-host');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'sponti-custom-dropdown';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'sponti-dropdown-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    const label = document.createElement('span');
+    label.className = 'sponti-dropdown-value';
+    const arrow = document.createElement('span');
+    arrow.className = 'sponti-dropdown-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '⌄';
+    trigger.append(label, arrow);
+
+    const menu = document.createElement('div');
+    menu.className = 'sponti-dropdown-menu';
+    let search = null;
+    if (searchable) {
+      search = document.createElement('input');
+      search.type = 'search';
+      search.placeholder = 'Ort suchen ...';
+      search.className = 'sponti-dropdown-search';
+      search.setAttribute('aria-label', 'Ort suchen');
+      search.addEventListener('input', filterOptions);
+      menu.append(search);
+    }
+    const list = document.createElement('div');
+    list.className = 'sponti-dropdown-options';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-multiselectable', 'true');
+    list.setAttribute('aria-label', name);
+    const options = [...select.options].map((option) => {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'sponti-dropdown-option' + (isAll(option.value) ? ' is-all' : '');
+      node.setAttribute('role', 'option');
+      const check = document.createElement('span');
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+      node.append(option.text, check);
+      // Einzelne Werte lassen sich kombinieren, das Menü bleibt dafür offen.
+      node.addEventListener('click', () => {
+        filterButton(option.value)?.click();
+        sync();
+        if (isAll(option.value)) close(true);
+      });
+      return {node, value: option.value, text: option.text};
+    });
+    list.append(...options.map((option) => option.node));
+    menu.append(list);
+    wrap.append(trigger, menu);
+    select.after(wrap);
+
+    function filterOptions() {
+      const term = search ? search.value.trim().toLowerCase() : '';
+      for (const option of options) option.node.hidden = !option.text.toLowerCase().includes(term);
+    }
+    function update() {
+      const selected = options.filter((option) => !isAll(option.value) && filterButton(option.value)?.classList.contains('active'));
+      for (const option of options) {
+        const on = isAll(option.value) ? selected.length === 0 : selected.includes(option);
+        option.node.setAttribute('aria-selected', String(on));
+      }
+      label.textContent = selected.length === 0 ? options[0].text
+        : selected.length <= 2 ? selected.map((option) => option.text).join(', ')
+        : selected.length + ' ' + plural;
+      trigger.setAttribute('aria-label', name + ': ' + (selected.map((option) => option.text).join(', ') || options[0].text));
+    }
+    const dropdown = {wrap, trigger, update};
+
+    host.addEventListener('click', (event) => {
+      if (wrap.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      trigger.click();
+    });
+    trigger.addEventListener('click', () => {
+      const wasOpen = active === dropdown;
+      close();
+      if (wasOpen) return;
+      active = dropdown;
+      wrap.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      if (search) {
+        search.value = '';
+        filterOptions();
+        // Auf Touchgeräten nicht fokussieren, sonst verdeckt die Tastatur die Liste.
+        if (window.matchMedia('(hover: hover)').matches) search.focus();
+      }
+    });
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close(true);
+    });
+    dropdowns.push(dropdown);
+  }
+
+  // ---------- Übrige Schnellfilter ----------
+  const advancedToday = byId('filter-today');
+  const quickToday = byId('sponti-quick-today');
+  const advancedPrice = byId('filter-price');
+  const quickPrice = byId('sponti-quick-price');
+
+  function sync() {
+    for (const dropdown of dropdowns) dropdown.update();
+    document.querySelectorAll('[data-quick-category]').forEach((tile) => {
+      tile.setAttribute('aria-pressed', String(!!advanced.querySelector('.filter.active[data-filter="' + tile.dataset.quickCategory + '"]')));
+    });
+    if (quickToday && advancedToday) quickToday.checked = advancedToday.checked;
+    if (quickPrice && advancedPrice) {
+      quickPrice.value = advancedPrice.value;
+      byId('sponti-quick-price-value').textContent = Number(advancedPrice.value) >= 200 ? 'Alle Preise' : 'CHF ' + advancedPrice.value;
+    }
+  }
+  function scrollToCourses() {
+    (byId('course-status') || document.querySelector('.course-grid'))?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  createDropdown('sponti-quick-location', 'location', 'Orte', true);
+  createDropdown('sponti-quick-day', 'day', 'Tage');
+  createDropdown('sponti-quick-category', 'filter', 'Kategorien');
+  createDropdown('sponti-quick-time', 'time', 'Uhrzeiten');
+
+  quickPrice?.addEventListener('input', () => {
+    if (advancedPrice) {
+      advancedPrice.value = quickPrice.value;
+      advancedPrice.dispatchEvent(new Event('input', {bubbles: true}));
+      advancedPrice.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    sync();
+  });
+  quickToday?.addEventListener('change', () => {
+    if (advancedToday) {
+      advancedToday.checked = quickToday.checked;
+      advancedToday.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    sync();
+  });
+  document.querySelectorAll('[data-quick-category]').forEach((tile) => tile.addEventListener('click', () => {
+    advanced.querySelector('[data-filter="' + tile.dataset.quickCategory + '"]')?.click();
+    sync();
+    scrollToCourses();
+  }));
+  byId('sponti-reset-categories').addEventListener('click', () => {
+    advanced.querySelector('[data-filter="alle"]')?.click();
+    sync();
+  });
+  byId('sponti-show-courses').addEventListener('click', () => {
+    const text = query ? query.value.trim() : '';
+    if (text !== (params.get('suche') || '')) {
+      const url = new URL(location.href);
+      if (text) url.searchParams.set('suche', text);
+      else url.searchParams.delete('suche');
+      location.assign(url.toString());
+      return;
+    }
+    scrollToCourses();
+  });
+  query?.closest('form')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    byId('sponti-show-courses').click();
+  });
+  advanced.addEventListener('click', () => setTimeout(sync, 0));
+  // courses.js übernimmt Filter aus der Adresse (z. B. ?ort=zug,zuerich) erst nach dem Laden.
+  document.addEventListener('sponti:filters-applied', sync);
+  document.addEventListener('click', (event) => {
+    // Klicks auf die Filterknöpfe löst die Auswahl im Dropdown selbst aus.
+    if (active && !active.wrap.contains(event.target) && !advanced.contains(event.target)) close();
+  });
+  sync();
+})();

@@ -12,9 +12,12 @@
  const selectedPlace=(queryParams.get('ort')||'').trim();
  const slugPlaces=['zug','zuerich','luzern','solothurn','aargau','andere'];
  const placeSlug=selectedPlace.toLocaleLowerCase('de-CH');
- const customPlace=selectedPlace&&!slugPlaces.includes(placeSlug)&&placeSlug!=='all'?placeSlug:'';
+ // Mehrere Werte sind mit Komma getrennt: ?ort=zug,zuerich&filter=…&datum=…
+ const list=(value)=>value.split(',').map(part=>part.trim()).filter(Boolean);
+ const placeSlugs=list(placeSlug).every(place=>slugPlaces.includes(place))?list(placeSlug):[];
+ const customPlace=selectedPlace&&!placeSlugs.length&&placeSlug!=='all'?placeSlug:'';
  const requestedDate=(queryParams.get('datum')||'').trim();
- const selectedDate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)&&!Number.isNaN(Date.parse(requestedDate))?requestedDate:'';
+ const selectedDates=list(requestedDate).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date))).sort();
  const todayRequested=queryParams.get('heute')==='1';
 
  const todayToggle=document.getElementById('filter-today');
@@ -27,21 +30,22 @@
  priceSlider?.addEventListener('input',()=>{updatePriceLabel();applyFilters();});
  updatePriceLabel();
  const dateNotice=document.getElementById('sponti-applied-date');
- if(selectedDate&&dateNotice){
+ if(selectedDates.length&&dateNotice){
   const dateLabel=document.createElement('span');
-  dateLabel.textContent='Gewähltes Datum: '+new Intl.DateTimeFormat('de-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(new Date(selectedDate+'T12:00:00Z'));
+  const dateFormat=new Intl.DateTimeFormat('de-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'});
+  dateLabel.textContent=(selectedDates.length>1?'Gewählte Daten: ':'Gewähltes Datum: ')+selectedDates.map(date=>dateFormat.format(new Date(date+'T12:00:00Z'))).join(', ');
   const clearLink=document.createElement('a');
   const withoutDate=new URLSearchParams(location.search);
   withoutDate.delete('datum');
   clearLink.href='/kurse'+(withoutDate.toString()?'?'+withoutDate.toString():'');
-  clearLink.textContent='Datum entfernen';
+  clearLink.textContent=selectedDates.length>1?'Daten entfernen':'Datum entfernen';
   dateNotice.replaceChildren(dateLabel,clearLink);
   dateNotice.hidden=false;
  }
  function applyFilters(){
   const filters=[['filter','category'],['location','location'],['day','day'],['time','time']].map(([button,card])=>({values:active(button),card}));
   let shown=0;
-  for(const card of cards){const start=new Date(card.dataset.startsAt);const todayOk=!todayToggle?.checked||(zurichDay(start)===zurichDay(new Date())&&start.getTime()>Date.now()&&Number(card.dataset.seats)>0);const priceOk=!priceSlider||Number(card.dataset.price)<=Number(priceSlider.value)||priceSlider.value===priceSlider.max;const bookable=Number.isFinite(start.getTime())&&start.getTime()>Date.now()+SALE_LEAD_MS&&Number(card.dataset.seats)>0;const searchOk=!searchTerm||(card.dataset.searchText||'').includes(searchTerm);const placeOk=!customPlace||(card.dataset.placeText||'').includes(customPlace);const dateOk=!selectedDate||zurichDay(start)===selectedDate;const visible=bookable&&searchOk&&placeOk&&dateOk&&filters.every(f=>!f.values.length||f.values.includes(card.dataset[f.card]))&&todayOk&&priceOk;card.hidden=!visible;card.style.display=visible?'':'none';if(visible)shown++;}
+  for(const card of cards){const start=new Date(card.dataset.startsAt);const todayOk=!todayToggle?.checked||(zurichDay(start)===zurichDay(new Date())&&start.getTime()>Date.now()&&Number(card.dataset.seats)>0);const priceOk=!priceSlider||Number(card.dataset.price)<=Number(priceSlider.value)||priceSlider.value===priceSlider.max;const bookable=Number.isFinite(start.getTime())&&start.getTime()>Date.now()+SALE_LEAD_MS&&Number(card.dataset.seats)>0;const searchOk=!searchTerm||(card.dataset.searchText||'').includes(searchTerm);const placeOk=!customPlace||(card.dataset.placeText||'').includes(customPlace);const dateOk=!selectedDates.length||selectedDates.includes(zurichDay(start));const visible=bookable&&searchOk&&placeOk&&dateOk&&filters.every(f=>!f.values.length||f.values.includes(card.dataset[f.card]))&&todayOk&&priceOk;card.hidden=!visible;card.style.display=visible?'':'none';if(visible)shown++;}
   const empty=cards.length===0?['Aktuell sind keine Kurse veröffentlicht.','Schau bald wieder vorbei oder tritt Sponti bei, um Kursinfos zu erhalten.']:shown===0?(searchTerm?['Keine Kurse für diese Suche.','Versuche einen anderen Begriff.']:['Keine Kurse für diese Auswahl.','Für diese Filter gibt es aktuell keine Kurse. Ändere die Auswahl oder zeige alle Kurse an.']):null;
   message.classList.toggle('is-empty',!!empty);
   if(empty){const title=element('strong','course-status-title',empty[0]);const text=element('span','course-status-text',empty[1]);message.replaceChildren(title,text);}else message.textContent=`${shown} ${shown===1?'Kurs':'Kurse'} verfügbar`;
@@ -49,13 +53,11 @@
  buttons.forEach(button=>button.addEventListener('click',()=>{
   const attr=['filter','location','day','time'].find(key=>button.dataset[key]);if(!attr)return;
   const group=buttons.filter(b=>b.dataset[attr]);
-  if(attr==='location'){group.forEach(b=>b.classList.remove('active'));button.classList.add('active');}
-  else if(['alle','all'].includes(button.dataset[attr])){group.forEach(b=>b.classList.remove('active'));button.classList.add('active');}
+  if(['alle','all'].includes(button.dataset[attr])){group.forEach(b=>b.classList.remove('active'));button.classList.add('active');}
   else{
    button.classList.toggle('active');
    const allButton=group.find(b=>['alle','all'].includes(b.dataset[attr]));
-   if(attr==='filter')allButton?.classList.toggle('active',active('filter').length===0);
-   if(attr==='day'||attr==='time')allButton?.classList.toggle('active',active(attr).length===0);
+   allButton?.classList.toggle('active',active(attr).length===0);
   }
   applyFilters();
  }));
@@ -208,9 +210,12 @@ async function linkCourseProviders(targetCards){
    }
    renderUpcomingCourses(courses);
    cards=courses.filter(c=>new Date(c.starts_at).getTime()>Date.now()+SALE_LEAD_MS&&Number(c.seats)>0).map(render);grid.replaceChildren(...cards);
-   const selected=queryParams.get('filter');const match=buttons.find(b=>b.dataset.filter===selected&&selected!=='alle');if(match){match.classList.add('active');buttons.find(b=>b.dataset.filter==='alle')?.classList.remove('active');}
-   const placeButton=buttons.find(b=>b.dataset.location===placeSlug);if(placeButton){buttons.filter(b=>b.dataset.location).forEach(b=>b.classList.remove('active'));placeButton.classList.add('active');}
+   for(const [attr,values] of [['filter',list(queryParams.get('filter')||'')],['location',placeSlugs]]){
+    const group=buttons.filter(b=>b.dataset[attr]);const matches=group.filter(b=>values.includes(b.dataset[attr]));
+    if(matches.length)group.forEach(b=>b.classList.toggle('active',matches.includes(b)));
+   }
    applyFilters();
+   document.dispatchEvent(new Event('sponti:filters-applied'));
    void linkCourseProviders(cards);
    const pending=new URLSearchParams(location.search).get('course');
    if(pending && /^[0-9a-f-]{36}$/i.test(pending)){
