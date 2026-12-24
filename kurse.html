@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/sponti-favorites.css?v=empty-state-20261116" />
   <link rel="stylesheet" href="/sponti-course-sharing.css?v=20261117" />  <link rel="stylesheet" href="/sponti-checkboxes.css?v=green-unified-20261117" />
   <link rel="stylesheet" href="/sponti-pill-motion.css?v=20261118-uiverse-hover1" />
-  <link rel="stylesheet" href="/sponti-kurse-guide.css?v=20261224" />
+  <link rel="stylesheet" href="/sponti-kurse-guide.css?v=20261224-kurz" />
   <link rel="stylesheet" href="/sponti-upcoming-calendar.css?v=20261119-calendar-clock" />
 <script src="/sponti-form-errors.js?v=20261130" defer></script>
 </head>
@@ -151,53 +151,48 @@
 
       <section class="kurse-guide" aria-labelledby="course-guide-title">
         <div class="kurse-guide-panel">
-          <div class="kurse-guide-intro">
-            <h2 id="course-guide-title">Sponti Kurse: Finde dein nächstes Erlebnis.</h2>
-            <p>Du möchtest etwas Neues ausprobieren oder spontan einen freien Abend gestalten? Sponti macht kurzfristig freie Plätze bei Kursanbietern in der Schweiz sichtbar. In der Übersicht findest du die veröffentlichten Angebote mit Termin, Standort, Preis und freien Plätzen.</p>
-          </div>
-
-          <div class="kurse-guide-topics">
-            <h3>Welche Kurse interessieren dich?</h3>
-            <p>Entdecke Bewegung, kreative Aktivitäten und gemeinsame Erlebnisse. Mit den Kategorien grenzt du die Kursauswahl nach deinen Interessen ein.</p>
-            <nav aria-label="Kurse nach Kategorie entdecken">
-              <a href="/kurse?filter=yoga-wellness"><span>Yoga, Breathwork und Meditation</span></a>
-              <a href="/kurse?filter=pilates-barre"><span>Pilates, Reformer Pilates und Barre</span></a>
-              <a href="/kurse?filter=fitness-spinning"><span>Spinning, <span class="kurse-guide-nowrap">Box-Fitness</span> und Zumba</span></a>
-              <a href="/kurse?filter=tanz-bewegung"><span>Tanzkurse und Salsa</span></a>
-              <a href="/kurse?filter=kunst-handwerk"><span>Töpfern und kreative Kurse</span></a>
-            </nav>
-          </div>
-
-          <div class="kurse-guide-info">
+          <h2 id="course-guide-title">Worauf hast du Lust?</h2>
+          <p>Wähle eine Kategorie und sieh dir die freien Plätze an.</p>
+          <nav class="kurse-guide-topics" aria-label="Kurse nach Kategorie entdecken">
+            <a href="/kurse?filter=yoga-wellness">Yoga &amp; Meditation</a>
+            <a href="/kurse?filter=pilates-barre">Pilates &amp; Barre</a>
+            <a href="/kurse?filter=fitness-spinning">Fitness &amp; Spinning</a>
+            <a href="/kurse?filter=tanz-bewegung">Tanz</a>
+            <a href="/kurse?filter=kunst-handwerk">Töpfern &amp; Kreatives</a>
+          </nav>
+          <nav class="kurse-guide-places" aria-labelledby="course-guide-places-title">
+            <h3 id="course-guide-places-title">Oder suche in deiner Nähe</h3>
             <div>
-              <h3>Kurse in deiner Nähe finden</h3>
-              <p>Nutze die Standortfilter für <a href="/zug">Zug</a>, <a href="/kurse-zuerich">Zürich</a>, <a href="/kurse-luzern">Luzern</a> und <a href="/kurse-aargau">Aargau</a> oder wähle weitere Orte. Kombiniere den Ort mit deinem gewünschten Wochentag und der Uhrzeit. Welche Kurse verfügbar sind, hängt von den aktuell veröffentlichten Angeboten ab.</p>
+              <a href="/zug">Zug</a>
+              <a href="/kurse-zuerich">Zürich</a>
+              <a href="/kurse-luzern">Luzern</a>
+              <a href="/kurse-aargau">Aargau</a>
             </div>
-            <div>
-              <h3>Wie komme ich zu meinem Kursplatz?</h3>
-              <p>Öffne einen Kurs über «Details &amp; buchen», prüfe die Angaben und klicke auf «Tickets buchen». Du kannst als Gast oder mit deinem Sponti-Konto buchen. Dein Platz ist sicher, sobald die Buchung abgeschlossen ist. Danach bekommst du eine Bestätigung per E-Mail.</p>
-            </div>
-          </div>
+          </nav>
         </div>
 
         <div class="kurse-guide-faq">
           <h3>Häufige Fragen</h3>
           <div>
             <details name="course-faq">
+              <summary>Wie komme ich zu meinem Kursplatz?<span aria-hidden="true"></span></summary>
+              <p>Öffne einen Kurs und klicke auf «Tickets buchen». Das geht als Gast oder mit deinem Sponti-Konto. Nach der Buchung bekommst du eine Bestätigung per E-Mail.</p>
+            </details>
+            <details name="course-faq">
               <summary>Was mache ich, wenn gerade kein passender Kurs dabei ist?<span aria-hidden="true"></span></summary>
-              <p>Ändere deine Filter oder schau später wieder vorbei. Über dein <a href="/profil">Sponti-Konto</a> kannst du deine Interessen und gewünschten Kanäle für Kursinfos einstellen.</p>
+              <p>Ändere deine Filter oder schau später wieder vorbei. Im <a href="/profil">Sponti-Konto</a> stellst du ein, über welche Kurse wir dich informieren.</p>
             </details>
             <details name="course-faq">
               <summary>Was mache ich, wenn ein Kurs ausgebucht ist?<span aria-hidden="true"></span></summary>
-              <p>Öffne den Kurs und klicke auf «Platz anfragen». Wird ein Platz frei, reservieren wir ihn für dich und schicken dir einen Buchungslink per E-Mail. Die Anfrage ist kostenlos und unverbindlich. <a href="/#faq">Mehr dazu in den Fragen &amp; Antworten</a>.</p>
+              <p>Öffne den Kurs und klicke auf «Platz anfragen». Wird ein Platz frei, bekommst du einen Buchungslink per E-Mail. <a href="/#faq">Mehr dazu</a></p>
             </details>
             <details name="course-faq">
               <summary>Warum gibt es aktuell noch nicht so viele Kurse?<span aria-hidden="true"></span></summary>
-              <p>Sponti steht noch ganz am Anfang. Wir bauen unsere Plattform und die Zusammenarbeit mit Kursanbietern Schritt für Schritt aus. Deshalb ist die Auswahl momentan noch klein – aber es sollen laufend neue Kurse und Erlebnisse dazukommen. Schau regelmässig vorbei oder lege in deinem <a href="/profil">Sponti-Konto</a> fest, über welche Angebote du informiert werden möchtest.</p>
+              <p>Sponti steht noch ganz am Anfang. Es sollen laufend neue Kurse und Anbieter dazukommen.</p>
             </details>
             <details name="course-faq">
               <summary>Kann ich als Kursanbieter freie Plätze einreichen?<span aria-hidden="true"></span></summary>
-              <p>Ja. Über das <a href="/kursanbieter#mitmachen">Formular für Kursanbieter</a> kannst du dein Unternehmen und dein Angebot vorstellen. Das Sponti-Team prüft deine Anfrage und nimmt mit dir Kontakt auf.</p>
+              <p>Ja, über das <a href="/kursanbieter#mitmachen">Formular für Kursanbieter</a>. Wir prüfen deine Anfrage und melden uns bei dir.</p>
             </details>
           </div>
         </div>
