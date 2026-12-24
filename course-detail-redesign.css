@@ -50,7 +50,7 @@ body.sponti-detail-page {
   padding:9px 16px;letter-spacing:.025em;border-radius:999px;
   font-size:12px;margin:0 0 19px;
 }
-.sponti-detail-page .detail-left h1{font-family:"DM Sans",sans-serif;font-size:clamp(38px,4.35vw,61px);font-weight:700;line-height:1.12;letter-spacing:-.048em;margin:0 0 21px;color:#154f47;overflow-wrap:anywhere;}
+.sponti-detail-page .detail-left h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,4.35vw,61px);font-weight:600;line-height:1.12;letter-spacing:-.04em;margin:0 0 21px;color:#154f47;overflow-wrap:anywhere;}
 .sponti-detail-page .detail-chips{gap:10px;margin-top:18px;}
 .sponti-detail-page .detail-chips span{background:rgba(255,255,255,.75);border:1px solid rgba(25,67,56,.12);border-radius:999px;color:#345d4f;padding:10px 15px;font-size:12px;font-weight:650;}
 .sponti-detail-page .detail-media-card {
@@ -76,7 +76,7 @@ body.sponti-detail-page {
 .sponti-detail-page .detail-media-caption{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 9px 3px;color:#355d53;font-size:13px;font-weight:600;}
 .sponti-detail-page .detail-media-caption strong{color:#154f47;}
 .sponti-detail-page .detail-block {margin:0 0 18px;padding:26px 30px;background:rgba(255,255,255,.8);border:1px solid rgba(25,67,56,.095);border-radius:22px;box-shadow:0 11px 34px rgba(41,62,45,.045);}
-.sponti-detail-page .detail-block h2 {font-family:"DM Sans",sans-serif;font-size:22px;letter-spacing:-.025em;line-height:1.25;color:#154f47;}
+.sponti-detail-page .detail-block h2 {font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.025em;line-height:1.25;color:#154f47;}
 .sponti-detail-page .detail-block p {color:#586e63;line-height:1.75;margin-bottom:0;overflow-wrap:anywhere;}
 .sponti-detail-page .detail-facts {gap:19px;}
 .sponti-detail-page .detail-fact strong {color:#254f44;}
@@ -87,7 +87,7 @@ body.sponti-detail-page {
   background:rgba(255,255,255,.88);
   box-shadow:0 24px 60px rgba(50,63,49,.095);
 }
-.sponti-detail-page .booking-summary h2 {font-family:"DM Sans",sans-serif;font-size:clamp(22px,2.25vw,29px);letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere;color:#154f47;}
+.sponti-detail-page .booking-summary h2 {font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(22px,2.25vw,29px);letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere;color:#154f47;}
 .sponti-detail-page .booking-summary .booking-eyebrow {color:#ae684b;}
 .sponti-detail-page .summary-row {align-items:start;line-height:1.55;}
 .sponti-detail-page .summary-row strong {overflow-wrap:anywhere;}
@@ -174,7 +174,7 @@ body.sponti-detail-page {
 .sponti-detail-page .detail-provider-card-identity{display:grid;justify-items:center;gap:13px;text-align:center}
 .sponti-detail-page .detail-provider-card-avatar{width:126px;height:126px;flex:0 0 126px;border-radius:20px;border:1px solid #d8e5d8;background:#edf3e9;font-size:49px}
 .sponti-detail-page .detail-provider-card-name{text-align:center}
-.sponti-detail-page .detail-provider-card-name h2{margin:0 0 6px!important;font:700 23px/1.28 "DM Sans",sans-serif;color:#154f47;overflow-wrap:anywhere}
+.sponti-detail-page .detail-provider-card-name h2{margin:0 0 6px!important;font:600 23px/1.28 "Playfair Display",Georgia,serif;color:#154f47;overflow-wrap:anywhere}
 .sponti-detail-page .detail-provider-card-name p{margin:0;color:#61796c;font-size:12px}
 .sponti-detail-page .detail-provider-quick-links{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
 .sponti-detail-page .detail-provider-quick-links:empty{display:none}
@@ -219,11 +219,11 @@ body.sponti-detail-page {
 .sponti-detail-page .booking-main>.detail-intro h1 {
   width:100%;
   max-width:100%;
-  font-family:"DM Sans",sans-serif;
+  font-family:"Playfair Display",Georgia,serif;
   font-size:clamp(38px,4.35vw,61px);
-  font-weight:700;
+  font-weight:600;
   line-height:1.12;
-  letter-spacing:-.048em;
+  letter-spacing:-.04em;
   margin:0;
   color:#154f47;
   overflow-wrap:anywhere;
