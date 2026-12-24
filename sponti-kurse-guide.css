@@ -10,7 +10,7 @@
 .kurse-guide-panel{padding:clamp(28px,4.4vw,56px);border-radius:28px;background:#fffdf8}
 .kurse-guide-nowrap{white-space:nowrap}
 
-.kurse-guide-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(32px,6vw,80px);align-items:end}
+.kurse-guide-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(32px,6vw,80px);align-items:start}
 
 /* Kategorien: grosse, flache Farbflächen */
 .kurse-guide-topics{margin-top:clamp(44px,6vw,72px)}
