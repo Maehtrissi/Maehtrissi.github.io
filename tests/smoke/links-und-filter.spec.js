@@ -25,7 +25,7 @@ test('Social-Media-Links zeigen auf das Sponti-Profil, nicht auf die Startseite 
   expect(generic).toEqual([]);
 });
 
-test('Auswahlmenüs auf der Kursseite ersetzen die vorherige Auswahl und schliessen sich', async ({page, backend}) => {
+test('Auswahlmenüs auf der Kursseite erlauben mehrere Werte und schliessen sich', async ({page, backend}) => {
   backend.handle('GET', '/rest/v1/courses', [
     makeCourse({id: '11111111-2222-4333-8444-000000000001', title: 'Yogakurs', category: 'yoga-wellness', status: 'published'}),
     makeCourse({id: '11111111-2222-4333-8444-000000000002', title: 'Tanzkurs', category: 'tanz-bewegung', starts_at: futureDate(8), status: 'published'}),
@@ -39,8 +39,18 @@ test('Auswahlmenüs auf der Kursseite ersetzen die vorherige Auswahl und schlies
   await expect(host.locator('.sponti-dropdown-value')).toHaveText('Yoga & Meditation');
   await host.locator('.sponti-dropdown-trigger').click();
   await host.getByRole('option', {name: 'Tanz'}).click();
+  await expect(cards).toHaveText(['Yogakurs', 'Tanzkurs']);
+  await host.getByRole('option', {name: 'Yoga'}).click();
   await expect(cards).toHaveText(['Tanzkurs']);
   await expect(host.locator('.sponti-dropdown-value')).toHaveText('Tanz');
+  // «Alle» hebt die Auswahl auf und schliesst das Menü, ohne dass es wieder aufgeht.
+  await host.getByRole('option', {name: 'Alle Kategorien'}).click();
+  await expect(cards).toHaveCount(2);
+  await expect(host.locator('.sponti-dropdown-menu')).toBeHidden();
+  // Ein Klick daneben schliesst es ebenfalls.
+  await host.locator('.sponti-dropdown-trigger').click();
+  await expect(host.locator('.sponti-dropdown-menu')).toBeVisible();
+  await page.locator('h1').first().click();
   await expect(host.locator('.sponti-dropdown-menu')).toBeHidden();
 });
 
