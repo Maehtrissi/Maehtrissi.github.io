@@ -44,39 +44,27 @@ test.describe('Kurse entdecken: Mehrfachauswahl', () => {
 });
 
 test.describe('Kurse entdecken: Die nächsten Kurse', () => {
-  test('Kalender zeigt die vier nächsten Kurse mit echten Angaben', async ({page, backend}) => {
+  test('zeigt die vier nächsten Kurse untereinander, mit echten Angaben', async ({page, backend}) => {
     backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
     backend.handle('GET', '/rest/v1/courses', [
       course(4), course(3, {seats: 8, price: 49.5}), course(2, {seats: 2}), course(1, {seats: 0}), course(5), course(6),
     ]);
     await page.goto('/kurse.html');
-    const calendar = page.locator('#sponti-upcoming-events');
-    const rows = calendar.locator('.kurse-calendar-event');
-    await expect(rows.locator('.kurse-calendar-name')).toHaveText(['Kurs 2', 'Kurs 3', 'Kurs 4', 'Kurs 5']);
+    const list = page.locator('#sponti-upcoming-events');
+    const rows = list.locator('.kurse-next-event');
+    await expect(rows.locator('.kurse-next-name')).toHaveText(['Kurs 2', 'Kurs 3', 'Kurs 4', 'Kurs 5']);
     await expect(rows.nth(0)).toContainText('Noch 2 Plätze');
     await expect(rows.nth(1)).toContainText('CHF 49.50');
     await expect(rows.nth(1)).toContainText('8 Plätze frei');
     await expect(rows.nth(0)).toHaveAttribute('href', /^\/kurs\.html\?id=/);
-    const days = [2, 3, 4, 5].map((n) => new Intl.DateTimeFormat('en', {timeZone: 'Europe/Zurich', day: 'numeric'}).format(new Date(futureDate(2 + n))));
-    await expect(calendar.locator('.kurse-calendar-day.has-course')).toHaveText(days.map((day) => new RegExp('^' + day + '\\D*$')));
   });
 
-  test('Kalender springt zum nächsten Kurs, wenn dieser weit weg liegt', async ({page, backend}) => {
-    backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
-    backend.handle('GET', '/rest/v1/courses', [course(1, {starts_at: '2027-03-31T17:00:00Z'})]);
-    await page.clock.setFixedTime(new Date('2026-12-25T10:00:00+01:00'));
-    await page.goto('/kurse.html');
-    await expect(page.locator('.kurse-calendar-month')).toHaveText('März – April 2027');
-    await expect(page.locator('.kurse-calendar-day.has-course')).toHaveText('31');
-  });
-
-  test('ohne freie Kurse: leerer Kalender mit Hinweis', async ({page, backend}) => {
+  test('ohne freie Kurse: nur ein Hinweis', async ({page, backend}) => {
     backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
     backend.handle('GET', '/rest/v1/courses', []);
     await page.goto('/kurse.html');
     await expect(page.locator('#sponti-upcoming-events')).toContainText('Gerade sind keine Plätze frei');
     await expect(page.locator('#sponti-upcoming-events a')).toHaveCount(0);
-    await expect(page.locator('.kurse-calendar-day.is-today')).toHaveCount(1);
     await expect(page.locator('#kurse-next-live')).toBeHidden();
   });
 

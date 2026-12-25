@@ -63,7 +63,7 @@
  }));
  const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!=null)el.textContent=text;return el;};
 
- // ---------- «Die nächsten Kurse»: Kalender oben auf /kurse ----------
+ // ---------- «Die nächsten Kurse»: die nächsten vier Termine untereinander, oben auf /kurse ----------
  const OWN_IMAGE=/^https:\/\/ehifskiigrfpxeiruyxr\.supabase\.co\/storage\/v1\/object\/public\/course-images\/[A-Za-z0-9\/._-]+$/;
  const upcomingRoot=document.getElementById('sponti-upcoming-events');
  const upcomingLive=document.getElementById('kurse-next-live');
@@ -71,48 +71,11 @@
  // Kalendertage als YYYY-MM-DD (Zürcher Zeit), Rechnen über 12 Uhr UTC ist unabhängig von der Sommerzeit.
  const noon=(day)=>new Date(day+'T12:00:00Z');
  const addDays=(day,count)=>new Date(noon(day).getTime()+count*86400000).toISOString().slice(0,10);
- const mondayOf=(day)=>addDays(day,-((noon(day).getUTCDay()+6)%7));
  const utcFormat=(options)=>{const format=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',...options});return day=>format.format(noon(day));};
 
- // Vier Wochen ab dieser Woche. Liegt der nächste Kurs später, beginnt der Kalender in dessen Woche.
- function calendarSheet(upcoming){
-  const today=zurichDay(new Date());
-  const byDay=new Map();
-  for(const course of upcoming){const day=zurichDay(new Date(course.starts_at));byDay.set(day,[...(byDay.get(day)||[]),course]);}
-  const firstCourseDay=[...byDay.keys()][0];
-  let start=mondayOf(today);
-  if(firstCourseDay&&firstCourseDay>addDays(start,27))start=mondayOf(firstCourseDay);
-  const end=addDays(start,27);
-  const month=utcFormat({month:'long'}),shortMonth=utcFormat({month:'short'});
-  const sheet=element('div','kurse-calendar-sheet');
-  // Die Liste darunter enthält dieselben Kurse, darum ist das Kalenderblatt für Screenreader ausgeblendet.
-  sheet.setAttribute('aria-hidden','true');
-  const sameMonth=start.slice(0,7)===end.slice(0,7),sameYear=start.slice(0,4)===end.slice(0,4);
-  sheet.append(element('div','kurse-calendar-month',(sameMonth?'':month(start)+(sameYear?'':' '+start.slice(0,4))+' – ')+month(end)+' '+end.slice(0,4)));
-  const days=element('div','kurse-calendar-days');
-  days.append(...['Mo','Di','Mi','Do','Fr','Sa','So'].map(name=>element('span','kurse-calendar-weekday',name)));
-  for(let i=0;i<28;i++){
-   const day=addDays(start,i),onDay=byDay.get(day);
-   const cell=element(onDay?'a':'span','kurse-calendar-day',String(Number(day.slice(8))));
-   if(onDay){
-    cell.classList.add('has-course');
-    cell.href=onDay.length===1?courseUrl(onDay[0]):'/kurse?datum='+day;
-    cell.title=onDay.map(course=>course.title).join(', ');
-    cell.tabIndex=-1;
-   }
-   if(day===today)cell.classList.add('is-today');
-   if(day<today)cell.classList.add('is-past');
-   if(day.endsWith('-01'))cell.append(element('small','',shortMonth(day).replace('.','')));
-   days.append(cell);
-  }
-  sheet.append(days);
-  return sheet;
- }
  function showUpcoming(upcoming,note){
   if(!upcomingRoot)return;
-  const list=element('div','kurse-calendar-list');
-  list.append(...(note?[element('p','kurse-calendar-note',note)]:upcoming.map(upcomingRow)));
-  upcomingRoot.replaceChildren(calendarSheet(upcoming),list);
+  upcomingRoot.replaceChildren(...(note?[element('p','kurse-next-note',note)]:upcoming.map(upcomingRow)));
   upcomingRoot.setAttribute('aria-busy','false');
   if(upcomingLive)upcomingLive.hidden=!upcoming.length;
  }
@@ -125,14 +88,14 @@
   const priceText=price>0?'CHF '+(Number.isInteger(price)?price:price.toFixed(2)):'Kostenlos';
   const seats=Math.floor(Number(course.seats));
   const seatText=(seats<=3?'Noch ':'')+seats+(seats===1?' Platz':' Plätze')+(seats<=3?'':' frei');
-  const row=element('a','kurse-calendar-event');
+  const row=element('a','kurse-next-event');
   row.href=courseUrl(course);
-  const date=element('span','kurse-calendar-date');
+  const date=element('span','kurse-next-date');
   date.append(element('strong','',String(Number(day.slice(8)))),element('small','',upcomingMonth(day).replace('.','')));
-  const info=element('span','kurse-calendar-info');
-  info.append(element('strong','kurse-calendar-name',String(course.title)),
-   element('span','kurse-calendar-meta',weekday+' '+upcomingTime.format(start)+' · '+priceText),
-   element('span','kurse-calendar-seats'+(seats<=3?' is-low':''),seatText));
+  const info=element('span','kurse-next-info');
+  info.append(element('strong','kurse-next-name',String(course.title)),
+   element('span','kurse-next-meta',weekday+' '+upcomingTime.format(start)+' · '+priceText),
+   element('span','kurse-next-seats'+(seats<=3?' is-low':''),seatText));
   row.append(date,info);
   return row;
  }
