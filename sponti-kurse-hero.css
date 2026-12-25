@@ -1,4 +1,4 @@
-/* /kurse, oberster Bereich: Titel, Filterkarte und Kartenstapel «Die nächsten Kurse» (Dez. 2026).
+/* /kurse, oberster Bereich: Titel, Filterkarte und Kalender «Die nächsten Kurse» (Dez. 2026).
    Die Dropdown-Menüs selbst stehen in sponti-course-discovery.css. */
 .courses-page .sponti-course-discovery:has(.kurse-hero){padding:56px clamp(24px,3.4vw,46px) 40px!important}
 .kurse-hero{
@@ -108,56 +108,42 @@ html body.courses-page:not(.sponti-detail-page) .kurse-hero h1{margin:0 0 16px;l
   cursor:pointer;
 }
 
-.kurse-hero-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px;color:#5b6b63;font:500 14px/1.3 "DM Sans",sans-serif}
-.kurse-hero-tags>span{margin-right:4px}
-.kurse-hero-tags button{padding:8px 14px;border:1px solid #ddd8ce;border-radius:999px;background:transparent;color:#33473f;font:inherit;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
-.kurse-hero-tags button:hover{border-color:#17573f}
-.kurse-hero-tags button[aria-pressed=true]{border-color:#17573f;background:#17573f;color:#fff}
-.kurse-hero-tags button:focus-visible{outline:2px solid #e2794a;outline-offset:2px}
-
 /* ---------- Die nächsten Kurse ---------- */
 .kurse-next{padding-top:14px}
-.kurse-next-heading{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.kurse-next-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 html body.courses-page:not(.sponti-detail-page) .sponti-course-discovery .kurse-next h2{margin:0;color:#155047;font-size:clamp(23px,2.1vw,28px);line-height:1.2}
 .kurse-next-live{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#fde0d3;color:#a8401a;font:600 13px/1 "DM Sans",sans-serif}
 .kurse-next-live[hidden]{display:none}
 .kurse-next-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8622c}
-.kurse-next-stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4%;align-items:start;min-height:430px}
-.kurse-next-note{grid-column:1/-1;align-self:start;margin:-10px 0 22px;color:#5b6b63;font:500 15px/1.5 "DM Sans",sans-serif}
-.kurse-next-card{
-  position:relative;
-  z-index:1;
-  display:block;
-  min-width:0;
-  padding:10px 10px 16px;
-  border:1px solid #efe3d8;
-  border-radius:16px;
-  background:#fffaf5;
-  box-shadow:0 14px 30px rgba(60,48,36,.15);
-  color:#19342d;
-  text-decoration:none;
-  transform:rotate(var(--tilt,0deg));
-  transition:transform .25s ease,box-shadow .25s ease;
-}
-.kurse-next-card:nth-of-type(1){--tilt:-3.5deg}
-.kurse-next-card:nth-of-type(2){--tilt:5deg;margin-top:-6px}
-/* Die dritte Karte liegt unter den oberen zwei, damit alle Titel lesbar bleiben. */
-.kurse-next-card:nth-of-type(3){--tilt:3deg;z-index:0;grid-column:1/-1;justify-self:center;width:50%;margin-top:-54px}
-.kurse-next-stage[data-count="1"] .kurse-next-card{grid-column:1/-1;justify-self:center;width:72%}
-a.kurse-next-card:is(:hover,:focus-visible){z-index:3;box-shadow:0 20px 38px rgba(60,48,36,.22);transform:rotate(0) translateY(-4px)}
-a.kurse-next-card:focus-visible{outline:2px solid #e2794a;outline-offset:3px}
-.kurse-next-media{display:block;overflow:hidden;aspect-ratio:1/.86;border-radius:10px;background:linear-gradient(140deg,#c8996c,#ead4b4 50%,#9d6e52)}
-.kurse-next-media img{display:block;width:100%;height:100%;object-fit:cover}
-.kurse-next-name{display:-webkit-box;overflow:hidden;margin:12px 4px 0;font:600 15px/1.3 "DM Sans",sans-serif;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
-.kurse-next-meta{display:block;margin:5px 4px 0;color:#5b6b63;font:500 13px/1.45 "DM Sans",sans-serif}
-.kurse-next-seats{display:block;color:#1b7a4b;font-weight:600}
-.kurse-next-badge{position:absolute;top:18px;right:18px;padding:7px 11px;border-radius:999px;background:#fde0d3;box-shadow:0 3px 8px rgba(60,48,36,.12);color:#9c3a16;font:600 12px/1 "DM Sans",sans-serif;white-space:nowrap}
-.kurse-next-card:nth-of-type(3) .kurse-next-badge{top:auto;right:-14px;bottom:-12px}
+.kurse-calendar{overflow:hidden;border:1px solid #e9e2d8;border-radius:22px;background:#fffdfa;box-shadow:0 16px 36px rgba(44,61,48,.09);color:#19342d;font-family:"DM Sans",sans-serif}
+.kurse-calendar-month{padding:13px 20px;background:#155047;color:#fff;font-size:16px;font-weight:600;line-height:1.3;text-align:center}
+.kurse-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 0;justify-items:center;padding:12px 16px 14px}
+.kurse-calendar-weekday{padding-bottom:3px;color:#5b6b63;font-size:12px;font-weight:600}
+.kurse-calendar-day{position:relative;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid transparent;border-radius:50%;color:#33473f;font-size:14px;font-weight:500;line-height:1;text-decoration:none}
+.kurse-calendar-day small{position:absolute;bottom:1px;font-size:8px;line-height:1}
+.kurse-calendar-day.is-past{color:#aab3ac}
+.kurse-calendar-day.is-today{border-color:#155047;font-weight:700}
+.kurse-calendar-day.has-course{background:#fbd3bf;color:#7d2c0e;font-weight:700;transition:background-color .2s ease}
+.kurse-calendar-day.has-course:hover{background:#f7b897}
+.kurse-calendar-list{padding:4px 12px 10px;border-top:1px solid #eee7dc}
+.kurse-calendar-event{display:flex;align-items:center;gap:13px;padding:9px 8px;border-radius:12px;color:inherit;text-decoration:none;transition:background-color .2s ease}
+.kurse-calendar-event+.kurse-calendar-event{box-shadow:0 -1px 0 #f1ebe1}
+.kurse-calendar-event:hover{background:#f3f0ea}
+.kurse-calendar-event:focus-visible{outline:2px solid #e2794a;outline-offset:-2px}
+.kurse-calendar-date{display:grid;place-items:center;align-content:center;flex:none;width:44px;height:46px;border-radius:11px;background:#fde5d9;color:#7d2c0e}
+.kurse-calendar-date strong{font-size:18px;font-weight:700;line-height:1.1}
+.kurse-calendar-date small{font-size:11px;font-weight:600;line-height:1.2}
+.kurse-calendar-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;flex:1;min-width:0;font-size:13px;line-height:1.35}
+.kurse-calendar-name{grid-column:1/-1;overflow:hidden;font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.kurse-calendar-meta{color:#5b6b63;font-weight:500}
+.kurse-calendar-seats{color:#1b7a4b;font-weight:600;white-space:nowrap}
+.kurse-calendar-seats.is-low{color:#a8401a}
+.kurse-calendar-note,.kurse-next-note{margin:0;padding:14px 8px;color:#5b6b63;font:500 15px/1.5 "DM Sans",sans-serif}
+.kurse-next-note{padding:20px}
 
 @media(max-width:1080px){
   .kurse-hero{grid-template-columns:minmax(0,1fr);gap:44px;margin-bottom:44px}
   .kurse-next{padding-top:0}
-  .kurse-next-stage{max-width:460px;margin-inline:auto}
 }
 @media(max-width:700px){
   .courses-page .sponti-course-discovery:has(.kurse-hero){padding:34px clamp(16px,5vw,22px) 28px!important}
@@ -167,11 +153,7 @@ a.kurse-next-card:focus-visible{outline:2px solid #e2794a;outline-offset:3px}
   .kurse-filter-field:is(:nth-child(1),:nth-child(3),:nth-child(5)),.kurse-filter-today{grid-column:1/-1}
   .kurse-filter .sponti-dropdown-trigger{padding:0 11px;gap:7px;font-size:14px}
   .kurse-filter-today{min-height:48px}
-  .kurse-next-stage{min-height:0;padding-bottom:14px}
-  .kurse-next-name{font-size:14px}
-  .kurse-next-meta{font-size:12px}
-  .kurse-next-badge{top:14px;right:14px;padding:6px 9px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  .kurse-next-card,.kurse-switch,.kurse-switch::before{transition:none}
+  .kurse-calendar-day,.kurse-calendar-event,.kurse-switch,.kurse-switch::before{transition:none}
 }

@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/sponti-course-sharing.css?v=20261117" />  <link rel="stylesheet" href="/sponti-checkboxes.css?v=green-unified-20261117" />
   <link rel="stylesheet" href="/sponti-pill-motion.css?v=20261118-uiverse-hover1" />
   <link rel="stylesheet" href="/sponti-kurse-guide.css?v=20261224-kurz" />
-  <link rel="stylesheet" href="/sponti-kurse-hero.css?v=20261225" />
+  <link rel="stylesheet" href="/sponti-kurse-hero.css?v=kalender-20261225" />
 <script src="/sponti-form-errors.js?v=20261130" defer></script>
 </head>
     <body class="courses-page">
@@ -76,11 +76,10 @@
               <label class="kurse-filter-today"><span>Heute noch freie Plätze</span><input type="checkbox" role="switch" id="sponti-quick-today" class="sponti-cbx-input"><span class="kurse-switch" aria-hidden="true"></span></label>
               <button class="sponti-course-submit" type="button" id="sponti-show-courses">Kurse entdecken <span aria-hidden="true">→</span></button>
             </div>
-            <div class="kurse-hero-tags" role="group" aria-label="Beliebte Kursarten"><span aria-hidden="true">Beliebt:</span><button type="button" data-quick-category="kunst-handwerk" aria-pressed="false">Töpfern</button><button type="button" data-quick-category="yoga-wellness" aria-pressed="false">Yoga</button><button type="button" data-quick-category="pilates-barre" aria-pressed="false">Pilates</button><button type="button" data-quick-category="tanz-bewegung" aria-pressed="false">Tanz</button><button type="button" data-quick-category="fitness-spinning" aria-pressed="false">Fitness</button></div>
           </div>
           <aside class="kurse-next" aria-labelledby="kurse-next-title">
             <div class="kurse-next-heading"><h2 id="kurse-next-title">Die nächsten Kurse</h2><span class="kurse-next-live" id="kurse-next-live" hidden>Live</span></div>
-            <div class="kurse-next-stage" id="sponti-upcoming-events" aria-live="polite" aria-busy="true">
+            <div class="kurse-calendar" id="sponti-upcoming-events" aria-live="polite" aria-busy="true">
               <p class="kurse-next-note">Nächste Kurse werden geladen …</p>
             </div>
           </aside>
@@ -239,7 +238,7 @@
     
     <script src="script.js?v=recht-20261209"></script>
     <script src="/sponti-course-sharing.js?v=20261117"></script>
-    <script src="courses.js?v=hero-20261225"></script>
+    <script src="courses.js?v=kalender-20261225"></script>
       <script type="module" src="customer-account.js?v=signoff-20261209"></script>
 <script type="module" src="provider-directory.js?v=region-20261124"></script>  <script src="/sponti-course-discovery.js?v=hero-20261225" defer></script>
 <script src="/sponti-favorites.js?v=auth-fixed-20261116" defer></script><script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>

@@ -63,70 +63,87 @@
  }));
  const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!=null)el.textContent=text;return el;};
 
- // ---------- «Die nächsten Kurse»: Kartenstapel oben auf /kurse ----------
+ // ---------- «Die nächsten Kurse»: Kalender oben auf /kurse ----------
+ const OWN_IMAGE=/^https:\/\/ehifskiigrfpxeiruyxr\.supabase\.co\/storage\/v1\/object\/public\/course-images\/[A-Za-z0-9\/._-]+$/;
  const upcomingRoot=document.getElementById('sponti-upcoming-events');
  const upcomingLive=document.getElementById('kurse-next-live');
- const OWN_IMAGE=/^https:\/\/ehifskiigrfpxeiruyxr\.supabase\.co\/storage\/v1\/object\/public\/course-images\/[A-Za-z0-9\/._-]+$/;
- // Ersatzfotos pro Kategorie, dieselben wie in sponti-popular-courses.js auf der Startseite.
- const categoryPhotos={'yoga-wellness':'1544367567-0f2fcb009e0b','pilates-barre':'1518611012118-696072aa579a','fitness-spinning':'1534258936925-c58bed479fcb','tanz-bewegung':'1508700929628-666bc8bd84ea','kunst-handwerk':'1565193566173-7a0ee3dbe261','kochen-geniessen':'1556910103-1c02745aae4d','fotografie-design':'1452587925148-ce544e77e70d','natur-draussen':'1464822759023-fed622ff2c3b'};
- function upcomingCard(tag,title,category,imageUrl){
-  const card=element(tag,'kurse-next-card');
-  const media=element('span','kurse-next-media');
-  const photo=categoryPhotos[category];
-  const src=OWN_IMAGE.test(imageUrl||'')?imageUrl:photo&&'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=560&q=80';
-  if(src){
-   const img=element('img');
-   img.alt='';img.decoding='async';
-   img.addEventListener('error',()=>img.remove());
-   img.src=src;
-   media.append(img);
+ const courseUrl=(course)=>'/kurs.html?id='+encodeURIComponent(String(course.id));
+ // Kalendertage als YYYY-MM-DD (Zürcher Zeit), Rechnen über 12 Uhr UTC ist unabhängig von der Sommerzeit.
+ const noon=(day)=>new Date(day+'T12:00:00Z');
+ const addDays=(day,count)=>new Date(noon(day).getTime()+count*86400000).toISOString().slice(0,10);
+ const mondayOf=(day)=>addDays(day,-((noon(day).getUTCDay()+6)%7));
+ const utcFormat=(options)=>{const format=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',...options});return day=>format.format(noon(day));};
+
+ // Vier Wochen ab dieser Woche. Liegt der nächste Kurs später, beginnt der Kalender in dessen Woche.
+ function calendarSheet(upcoming){
+  const today=zurichDay(new Date());
+  const byDay=new Map();
+  for(const course of upcoming){const day=zurichDay(new Date(course.starts_at));byDay.set(day,[...(byDay.get(day)||[]),course]);}
+  const firstCourseDay=[...byDay.keys()][0];
+  let start=mondayOf(today);
+  if(firstCourseDay&&firstCourseDay>addDays(start,27))start=mondayOf(firstCourseDay);
+  const end=addDays(start,27);
+  const month=utcFormat({month:'long'}),shortMonth=utcFormat({month:'short'});
+  const sheet=element('div','kurse-calendar-sheet');
+  // Die Liste darunter enthält dieselben Kurse, darum ist das Kalenderblatt für Screenreader ausgeblendet.
+  sheet.setAttribute('aria-hidden','true');
+  const sameMonth=start.slice(0,7)===end.slice(0,7),sameYear=start.slice(0,4)===end.slice(0,4);
+  sheet.append(element('div','kurse-calendar-month',(sameMonth?'':month(start)+(sameYear?'':' '+start.slice(0,4))+' – ')+month(end)+' '+end.slice(0,4)));
+  const days=element('div','kurse-calendar-days');
+  days.append(...['Mo','Di','Mi','Do','Fr','Sa','So'].map(name=>element('span','kurse-calendar-weekday',name)));
+  for(let i=0;i<28;i++){
+   const day=addDays(start,i),onDay=byDay.get(day);
+   const cell=element(onDay?'a':'span','kurse-calendar-day',String(Number(day.slice(8))));
+   if(onDay){
+    cell.classList.add('has-course');
+    cell.href=onDay.length===1?courseUrl(onDay[0]):'/kurse?datum='+day;
+    cell.title=onDay.map(course=>course.title).join(', ');
+    cell.tabIndex=-1;
+   }
+   if(day===today)cell.classList.add('is-today');
+   if(day<today)cell.classList.add('is-past');
+   if(day.endsWith('-01'))cell.append(element('small','',shortMonth(day).replace('.','')));
+   days.append(cell);
   }
-  card.append(media,element('strong','kurse-next-name',title));
-  return card;
+  sheet.append(days);
+  return sheet;
  }
- function showUpcoming(cards,note){
+ function showUpcoming(upcoming,note){
   if(!upcomingRoot)return;
-  upcomingRoot.dataset.count=String(cards.length);
-  upcomingRoot.replaceChildren(...(note?[element('p','kurse-next-note',note)]:[]),...cards);
+  const list=element('div','kurse-calendar-list');
+  list.append(...(note?[element('p','kurse-calendar-note',note)]:upcoming.map(upcomingRow)));
+  upcomingRoot.replaceChildren(calendarSheet(upcoming),list);
   upcomingRoot.setAttribute('aria-busy','false');
-  if(upcomingLive)upcomingLive.hidden=!cards.length||!!note;
+  if(upcomingLive)upcomingLive.hidden=!upcoming.length;
+ }
+ const upcomingTime=new Intl.DateTimeFormat('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'});
+ const upcomingWeekday=utcFormat({weekday:'short'}),upcomingMonth=utcFormat({month:'short'});
+ function upcomingRow(course){
+  const start=new Date(course.starts_at),day=zurichDay(start),today=zurichDay(new Date());
+  const weekday=day===today?'Heute':day===addDays(today,1)?'Morgen':upcomingWeekday(day).replace('.','');
+  const price=Number(course.price);
+  const priceText=price>0?'CHF '+(Number.isInteger(price)?price:price.toFixed(2)):'Kostenlos';
+  const seats=Math.floor(Number(course.seats));
+  const seatText=(seats<=3?'Noch ':'')+seats+(seats===1?' Platz':' Plätze')+(seats<=3?'':' frei');
+  const row=element('a','kurse-calendar-event');
+  row.href=courseUrl(course);
+  const date=element('span','kurse-calendar-date');
+  date.append(element('strong','',String(Number(day.slice(8)))),element('small','',upcomingMonth(day).replace('.','')));
+  const info=element('span','kurse-calendar-info');
+  info.append(element('strong','kurse-calendar-name',String(course.title)),
+   element('span','kurse-calendar-meta',weekday+' '+upcomingTime.format(start)+' · '+priceText),
+   element('span','kurse-calendar-seats'+(seats<=3?' is-low':''),seatText));
+  row.append(date,info);
+  return row;
  }
  function renderUpcomingCourses(courses){
-  if(!upcomingRoot)return;
   const bookingCutoff=Date.now()+SALE_LEAD_MS;
   const upcoming=courses.filter(course=>{
    const starts=new Date(course.starts_at).getTime();
    return Number.isFinite(starts)&&starts>bookingCutoff&&Number(course.seats)>0
     &&course.status==='published'&&!course.archived_at&&course.id&&course.title;
-  }).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,3);
-  if(!upcoming.length){
-   showUpcoming(['kunst-handwerk','yoga-wellness','tanz-bewegung'].map(key=>upcomingCard('div',categories[key][0],key)),
-    'Gerade sind keine Plätze frei. Hier ein paar Ideen für später:');
-   return;
-  }
-
-  const dateFormatter=new Intl.DateTimeFormat('de-CH',{day:'numeric',month:'short',timeZone:'Europe/Zurich'});
-  const timeFormatter=new Intl.DateTimeFormat('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'});
-  const today=zurichDay(new Date());
-  const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
-  showUpcoming(upcoming.map(course=>{
-   const start=new Date(course.starts_at);
-   const day=zurichDay(start);
-   const when=(day===today?'Heute':day===tomorrow?'Morgen':dateFormatter.format(start))+' '+timeFormatter.format(start);
-   const price=Number(course.price);
-   const priceText=price>0?'CHF '+(Number.isInteger(price)?price:price.toFixed(2)):'Kostenlos';
-   const seats=Math.floor(Number(course.seats));
-   const seatText=seats===1?'1 Platz frei':seats+' Plätze frei';
-   const badge=day===today?'Heute verfügbar':seats===1?'Nur noch 1 Platz':seats<=3?'Nur noch '+seats+' Plätze':'';
-   const card=upcomingCard('a',String(course.title),course.category,course.image_url);
-   card.href='/kurs.html?id='+encodeURIComponent(String(course.id));
-   card.setAttribute('aria-label',[course.title,when,priceText,seatText,'Kursdetails öffnen'].join(' – '));
-   const meta=element('span','kurse-next-meta',when+' · '+priceText);
-   if(!badge.startsWith('Nur'))meta.append(element('span','kurse-next-seats',seatText));
-   card.append(meta);
-   if(badge)card.append(element('span','kurse-next-badge',badge));
-   return card;
-  }));
+  }).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,4);
+  showUpcoming(upcoming,upcoming.length?'':'Gerade sind keine Plätze frei. Neue Kurse erscheinen hier, sobald sie online sind.');
  }
 
  const countdownText=(start)=>{const ms=start-Date.now();if(ms<=0)return 'Startet jetzt';const mins=Math.floor(ms/60000);if(mins<60)return `Startet in ${Math.max(1,mins)} Min.`;const hours=Math.floor(mins/60);if(hours<24)return `Startet in ${hours} Std. ${mins%60} Min.`;const days=Math.floor(hours/24);return `Startet in ${days} ${days===1?'Tag':'Tagen'}`;};
