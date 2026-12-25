@@ -194,7 +194,7 @@ def build(data):
     <details>
       <summary>Impressum und Datenschutz</summary>
       <p>Verantwortlich für den Inhalt: {e(c["person"])}, {e(data["name"])}, {e(c["strasse"])}, {e(c["ort"])}, {e(c["email"])}.</p>
-      <p>Diese Seite setzt keine Cookies und misst keine Besuche. Beim Aufruf verarbeiten GitHub Pages und Cloudflare (Auslieferung der Website) sowie Supabase (Kurstermine) technische Daten wie deine IP-Adresse. Wenn du einen Kurs buchst, gilt die <a href="/datenschutz">Datenschutzerklärung von Sponti</a>.</p>
+      <p>Beim Aufruf verarbeiten GitHub Pages und Cloudflare (Auslieferung und Schutz der Website) sowie Supabase (Kurstermine) technische Daten wie deine IP-Adresse. Cloudflare misst ausserdem, wie oft die Seite aufgerufen wird und wie schnell sie lädt, und kann technisch nötige Cookies setzen. Wenn du einen Kurs buchst, gilt die <a href="/datenschutz">Datenschutzerklärung von Sponti</a>.</p>
     </details>
   </div></footer>{dialog}
   <script type="application/json" id="seite-daten">{script_json(page)}</script>
