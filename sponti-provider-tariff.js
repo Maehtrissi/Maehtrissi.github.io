@@ -19,8 +19,8 @@ style.textContent='#sponti-tariff-banner .sponti-tariff-actions{display:flex;fle
 +'@media(max-width:700px){#sponti-tariff-banner .sponti-tariff-actions{width:100%}#sponti-tariff-banner .sponti-tariff-actions .button{flex:1}}';
 document.head.appendChild(style);
 
-const PRICE='Danach kostet Sponti <b>CHF 15 pro Monat</b>, zusätzlich zur Provision pro Buchung. Du bekommst monatlich eine Rechnung per E-Mail oder hinterlegst freiwillig eine Karte. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.7</a>).';
-if(banner)banner.innerHTML='<div><strong data-tariff-title>Deine Gratisphase endet bald</strong><p><span data-tariff-text></span> '+PRICE+'</p><p class="sponti-stripe-note" data-tariff-msg role="status" hidden></p></div><div class="sponti-tariff-actions"><button type="button" class="button button-primary" data-tariff-yes>Ja, ich möchte weitermachen</button></div>';
+const PRICE='Mit dem Standard-Tarif für <b>CHF 15 pro Monat</b> bewerben wir deine Kurse zusätzlich. Ohne ihn zahlst du keine Monatsgebühr, und deine Kurse bleiben sichtbar und buchbar. Die Provision pro Buchung bleibt in beiden Fällen gleich. Mit Standard-Tarif bekommst du monatlich eine Rechnung per E-Mail oder hinterlegst freiwillig eine Karte. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.7</a>).';
+if(banner)banner.innerHTML='<div><strong data-tariff-title>Deine Gratisphase endet bald</strong><p><span data-tariff-text></span> '+PRICE+'</p><p class="sponti-stripe-note" data-tariff-msg role="status" hidden></p></div><div class="sponti-tariff-actions"><button type="button" class="button button-primary" data-tariff-yes>Ja, Standard-Tarif starten</button></div>';
 if(card)card.innerHTML='<div class="account-card-heading"><div><h2>Standard-Tarif.</h2></div></div><div class="tariff-row"><p data-tariff-card-text>Wird geladen …</p><div class="tariff-actions"><span class="consent-state off" data-tariff-state>–</span><button type="button" class="button button-primary" data-tariff-yes hidden>Zustimmen</button></div></div><div class="tariff-row" data-billing-row hidden style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p data-billing-text></p><div class="tariff-actions"><button type="button" class="button account-secondary" data-card-add hidden>Karte hinterlegen</button><button type="button" class="button account-secondary" data-card-remove hidden>Karte entfernen</button></div></div><p class="consent-msg" data-tariff-card-msg role="status" style="margin:10px 0 0;font-size:13px;color:#56665e"></p>';
 
 function render(){
@@ -31,7 +31,7 @@ function render(){
   if(banner){
     banner.hidden=accepted||left>NOTICE_DAYS;
     banner.querySelector('[data-tariff-title]').textContent=left>0?'Deine Gratisphase endet bald':'Deine Gratisphase ist abgelaufen';
-    banner.querySelector('[data-tariff-text]').textContent=left>0?'Deine 2 Gratismonate enden am '+fmt(r.free_until)+' (noch '+left+(left===1?' Tag':' Tage')+').':'Deine 2 Gratismonate sind am '+fmt(r.free_until)+' abgelaufen. Damit deine Kurse weiter gebucht werden können, brauchen wir deine Zustimmung.';
+    banner.querySelector('[data-tariff-text]').textContent=left>0?'Deine 2 Gratismonate enden am '+fmt(r.free_until)+' (noch '+left+(left===1?' Tag':' Tage')+').':'Deine 2 Gratismonate sind am '+fmt(r.free_until)+' abgelaufen.';
   }
   if(card){
     card.hidden=false;
@@ -39,7 +39,7 @@ function render(){
     st.className='consent-state '+(accepted?'ok':left<=NOTICE_DAYS?'warn':'off');
     st.textContent=accepted?'Zugestimmt':left>0?'Gratisphase':'Offen';
     card.querySelector('[data-tariff-card-text]').innerHTML=accepted
-      ?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: CHF 15 pro Monat ab '+fmt(r.free_until)+', zusätzlich zur Provision. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
+      ?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
       :(left>0?'Deine Gratisphase läuft bis '+fmt(r.free_until)+'. ':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen. ')+PRICE;
     card.querySelector('[data-tariff-yes]').hidden=accepted;
     const br=card.querySelector('[data-billing-row]');br.hidden=!accepted;
@@ -87,7 +87,7 @@ async function load(){
 }
 async function accept(source){
   if(busy||!client||!current)return;
-  if(!window.confirm('Standard-Tarif zustimmen?\n\nAb '+fmt(current.free_until)+' kostet Sponti CHF 15 pro Monat, zusätzlich zur Provision pro Buchung. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar.'))return;
+  if(!window.confirm('Standard-Tarif zustimmen?\n\nAb '+fmt(current.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision pro Buchung bleibt gleich. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar.'))return;
   busy=true;
   const msg=source==='banner'?banner.querySelector('[data-tariff-msg]'):card.querySelector('[data-tariff-card-msg]');
   if(msg){msg.hidden=false;msg.textContent='Wird gespeichert …';}
@@ -97,7 +97,7 @@ async function accept(source){
     if(error)throw error;
     current={...current,tariff_accepted_at:data};render();
     await startBilling();
-    const cm=card&&card.querySelector('[data-tariff-card-msg]');if(cm)cm.textContent='Danke! Schön, dass du dabei bleibst.';
+    const cm=card&&card.querySelector('[data-tariff-card-msg]');if(cm)cm.textContent='Danke! Dein Standard-Tarif ist bestätigt.';
   }catch(e){if(msg)msg.textContent='Speichern hat nicht geklappt. Bitte versuche es nochmals oder schreib uns an info@sponti-switzerland.ch.';}
   finally{busy=false;document.querySelectorAll('[data-tariff-yes]').forEach(b=>b.disabled=false);}
 }
