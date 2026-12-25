@@ -17,6 +17,7 @@ Die Website ist statisch: HTML, CSS und JavaScript ohne Framework, alles im Haup
 | Weiterleitungen | kleine HTML-Seiten mit Sofort-Weiterleitung (z. B. `warum.html` → `/motivation`, `kurse-zug.html` → `/zug`) |
 | Supabase Edge Functions | `supabase/functions/` |
 | SQL-Migrationen, Stripe-Notizen, Mail-Vorlagen | `docs/` |
+| Websites für Kursanbieter (Vorlage) | `seiten/`, Anleitung in `seiten/README.md` |
 | Hilfsskripte | `tools/` |
 
 Neue CSS- oder JS-Versionen werden über den Query-Parameter eingebunden (`styles.css?v=...`), damit Browser nicht die alte Datei aus dem Cache nehmen. Nach einer Änderung also den `?v=` Wert in den betroffenen Seiten erhöhen.

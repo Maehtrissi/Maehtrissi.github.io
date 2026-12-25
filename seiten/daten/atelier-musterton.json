@@ -1,0 +1,58 @@
+{
+  "slug": "atelier-musterton",
+  "beispiel": true,
+  "farbe": "kobalt",
+  "anbieter_id": "",
+  "kategorie": "kunst-handwerk",
+
+  "name": "Atelier Musterton",
+  "beschreibung": "Töpferkurse in Zug für Anfänger und Geübte. Kleine Gruppen, freie Plätze direkt online buchen.",
+  "titel": "Töpfern in Zug, auch wenn du noch nie Ton in den Händen hattest",
+  "einleitung": "Ich bin Vera und zeige dir in kleinen Gruppen, wie aus einem Klumpen Ton etwas wird, das du jeden Tag brauchst.",
+  "titelbild": {
+    "datei": "bilder/atelier-musterton/drehscheibe.webp",
+    "text": "Hände formen ein Gefäss auf der Drehscheibe",
+    "ausschnitt": "40% 50%"
+  },
+
+  "angebot_titel": "Das kannst du bei mir machen",
+  "angebote": [
+    {"name": "Deine erste Tasse", "text": "Du baust eine Tasse von Hand auf, mit Henkel und allem. Der beste Einstieg, wenn du noch nie getöpfert hast.", "dauer": "2 Stunden", "preis": "CHF 65", "bild": "motive/tasse.svg"},
+    {"name": "Drehen an der Scheibe", "text": "Du lernst zentrieren, öffnen und hochziehen. Jede Person hat eine eigene Drehscheibe.", "dauer": "3 Stunden", "preis": "CHF 95", "bild": "motive/schale.svg"},
+    {"name": "Freies Atelier", "text": "Du arbeitest an deinem eigenen Stück und fragst mich, wenn du nicht weiterkommst.", "dauer": "3 Stunden", "preis": "CHF 45", "bild": "motive/vase.svg"}
+  ],
+
+  "ueber_titel": "Hallo, ich bin Vera",
+  "ueber": [
+    "Zum Töpfern bin ich durch einen Abendkurs gekommen. Aus dem einen Abend sind viele Jahre geworden, und irgendwann wurde die Küche zu klein für alle Schalen.",
+    "Heute habe ich ein eigenes Atelier mit sechs Drehscheiben, einem Brennofen und einem langen Tisch. Mehr als sechs Leute nehme ich pro Kurs nicht auf, damit ich für alle Zeit habe."
+  ],
+  "ueber_bild": {
+    "datei": "bilder/atelier-musterton/werkbank.webp",
+    "text": "Drehscheibe und Werkzeug auf der Werkbank"
+  },
+
+  "fragen": [
+    {"frage": "Was muss ich mitbringen?", "antwort": "Nur Kleider, die schmutzig werden dürfen. Ton, Werkzeug und Schürze sind da."},
+    {"frage": "Wann kann ich mein Stück abholen?", "antwort": "Nach etwa drei Wochen. So lange braucht es zum Trocknen, Glasieren und Brennen. Ich melde mich, sobald es fertig ist."},
+    {"frage": "Kann ich absagen?", "antwort": "Ja. Bis 24 Stunden vor Beginn sagst du kostenlos ab und bekommst dein Geld zurück. Den Link dafür findest du in deiner Buchungsbestätigung."}
+  ],
+
+  "kontakt": {
+    "person": "Vera Muster",
+    "strasse": "Musterstrasse 1",
+    "ort": "6300 Zug",
+    "hinweis": "Der Eingang ist im Hinterhof, die blaue Tür.",
+    "email": "hallo@musterton.example",
+    "telefon": "041 000 00 00",
+    "karte": "",
+    "instagram": ""
+  },
+
+  "beispiel_kurse": [
+    {"tage": 2, "von": "18:30", "bis": "20:30", "title": "Deine erste Tasse", "price": 65, "seats": 2},
+    {"tage": 5, "von": "09:30", "bis": "12:30", "title": "Drehen an der Scheibe", "price": 95, "seats": 1},
+    {"tage": 9, "von": "18:30", "bis": "21:30", "title": "Freies Atelier", "price": 45, "seats": 4},
+    {"tage": 12, "von": "14:00", "bis": "16:00", "title": "Deine erste Tasse", "price": 65, "seats": 5}
+  ]
+}
