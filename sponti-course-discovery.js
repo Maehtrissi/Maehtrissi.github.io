@@ -43,9 +43,10 @@
     const label = document.createElement('span');
     label.className = 'sponti-dropdown-value';
     const arrow = document.createElement('span');
-    arrow.className = 'sponti-dropdown-arrow';
+    arrow.className = 'sponti-dropdown-arrow' + (searchable ? ' is-search' : '');
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '⌄';
+    const icon = host.querySelector('svg');
+    if (icon) trigger.append(icon);
     trigger.append(label, arrow);
 
     const menu = document.createElement('div');
@@ -144,6 +145,7 @@
     if (quickToday && advancedToday) quickToday.checked = advancedToday.checked;
     if (quickPrice && advancedPrice) {
       quickPrice.value = advancedPrice.value;
+      quickPrice.style.setProperty('--price-progress', (advancedPrice.value - quickPrice.min) / (quickPrice.max - quickPrice.min) * 100 + '%');
       byId('sponti-quick-price-value').textContent = Number(advancedPrice.value) >= 200 ? 'Alle Preise' : 'CHF ' + advancedPrice.value;
     }
   }
