@@ -1,0 +1,130 @@
+/* Website-Vorlage für Kursanbieter. Gilt für alle Seiten unter /seiten/<anbieter>/.
+   Farben pro Anbieter: data-farbe am <html>, gesetzt über "farbe" in seiten/daten/<anbieter>.json. */
+@font-face{font-family:"Young Serif";src:url("schriften/young-serif.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("schriften/instrument-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
+:root,[data-farbe="kobalt"]{--papier:#f3f6fa;--tinte:#17203a;--haupt:#2746b0;--tief:#182c78;--licht:#dbe4f8;--signal:#f7c844}
+[data-farbe="moos"]{--papier:#f3f7f1;--tinte:#1a2a20;--haupt:#2b6a45;--tief:#17432a;--licht:#d8ead9;--signal:#f6bf55}
+[data-farbe="beere"]{--papier:#faf4f7;--tinte:#331426;--haupt:#99215a;--tief:#61103a;--licht:#f6dae6;--signal:#f7cc66}
+[data-farbe="petrol"]{--papier:#f0f7f7;--tinte:#0f2c32;--haupt:#0b6370;--tief:#063f48;--licht:#cfe8ea;--signal:#ffb08f}
+
+*{box-sizing:border-box}
+html{--ton:#d3ab8d;--rand:clamp(20px,5vw,72px);scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier);color:var(--tinte);font:400 1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+img,svg{display:block;max-width:100%}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.25rem,4.2vw,3.75rem);line-height:1.08}
+h2{font-size:clamp(1.8rem,3.2vw,2.75rem);line-height:1.15}
+h3{font-size:1.25rem;line-height:1.3;font-weight:650}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px;box-shadow:0 0 0 3px var(--tinte)}
+[hidden]{display:none!important}
+.breite{max-width:1280px;margin-inline:auto;padding-inline:var(--rand)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:8px;background:var(--haupt);color:#fff;font:600 1rem/1.2 "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.knopf:hover{background:var(--tief)}
+.sprung{position:absolute;left:-999px;z-index:5;padding:12px 18px;background:#fff}
+.sprung:focus{left:12px;top:12px}
+
+/* Hinweisleiste, nur auf Beispielseiten */
+.beispiel{background:var(--tinte);color:#fff;font-size:.9375rem;line-height:1.4}
+.beispiel .breite{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-block:8px}
+.beispiel p{flex:1 1 300px}
+.farbwahl{display:flex;align-items:center;gap:2px;border:0;margin:0;padding:0}
+.farbwahl legend{float:left;padding:0;margin-right:8px}
+.farbwahl button{width:40px;height:40px;padding:8px;border:0;background:none;cursor:pointer}
+.farbwahl button span{display:block;width:24px;height:24px;border-radius:50%;background:var(--haupt);border:2px solid #fff}
+.farbwahl button[aria-pressed="true"] span{box-shadow:0 0 0 2px var(--tinte),0 0 0 4px #fff}
+
+/* Kopf */
+.kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px;padding-block:18px}
+.kopf-name{font:400 1.375rem/1.2 "Young Serif",Georgia,serif;text-decoration:none}
+.kopf nav{display:flex;gap:clamp(16px,2.5vw,32px)}
+.kopf nav a{padding-block:10px;text-decoration:none;font-weight:500}
+.kopf nav a:hover{text-decoration:underline}
+
+/* Einstieg: Bild mit dem nächsten freien Termin */
+.einstieg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(28px,5vw,80px);align-items:center;padding-block:clamp(16px,2vw,28px) clamp(56px,7vw,96px)}
+.einstieg-text p{max-width:34em;margin-top:24px;font-size:1.1875rem}
+.einstieg-bild{position:relative;padding-bottom:64px}
+.einstieg-foto{aspect-ratio:1/1;max-height:620px;width:100%;overflow:hidden;border-radius:12px;background:var(--licht)}
+.einstieg-foto img{width:100%;height:100%;object-fit:cover}
+.einstieg-foto.ohne-foto{display:flex;align-items:flex-end;justify-content:center;gap:3%;padding:8%}
+.einstieg-foto.ohne-foto svg{width:30%}
+.naechster{position:absolute;left:clamp(-56px,-3vw,-20px);right:clamp(20px,4vw,56px);bottom:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 22px;padding:20px 24px;border-radius:12px;background:var(--signal);color:var(--tinte)}
+.naechster .tag{text-align:center;font-weight:600;line-height:1.2}
+.naechster .tag b{display:block;font:400 3.25rem/1 "Young Serif",Georgia,serif;font-variant-numeric:lining-nums}
+.naechster strong{display:block;font-size:1.1875rem;line-height:1.3}
+.naechster .knopf{background:var(--tinte)}
+.naechster .knopf:hover{background:#000}
+.naechster.leer{grid-template-columns:1fr auto}
+
+/* Kurse */
+.kurse{padding-block:clamp(56px,7vw,96px);background:#fff}
+.kurse-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 40px;margin-bottom:28px}
+.kurse-kopf p{max-width:30em}
+.termin{display:grid;grid-template-columns:9.5rem minmax(0,1fr) 8.5rem 5rem auto;align-items:center;gap:6px 24px;padding-block:20px;border-top:1px solid color-mix(in srgb,var(--tinte) 18%,transparent)}
+.termin:last-child{border-bottom:1px solid color-mix(in srgb,var(--tinte) 18%,transparent)}
+.termin-datum{white-space:nowrap;font:400 1.375rem/1.2 "Young Serif",Georgia,serif}
+.termin-preis{font-weight:650;text-align:right}
+.termin-plaetze.knapp{font-weight:650;color:var(--haupt)}
+.kurse-leer{padding:28px;border-radius:12px;background:var(--licht)}
+
+/* Angebot */
+.angebot{padding-block:clamp(64px,8vw,112px)}
+.angebot-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:48px clamp(28px,4vw,64px);margin-top:44px}
+.angebot-bild{height:190px;margin-bottom:22px;border-bottom:3px solid var(--tinte)}
+.angebot-bild svg{height:100%;width:auto;transform:translateY(9.7%)}
+.angebot-bild.foto{height:auto;aspect-ratio:4/3;border:0}
+.angebot-bild.foto img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.angebot-liste p{margin-top:8px;max-width:34em}
+.angebot-liste .eckdaten{font-weight:600}
+
+/* Über */
+.ueber{background:var(--haupt);color:#fff}
+.ueber .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px clamp(32px,6vw,96px);padding-block:clamp(64px,8vw,112px)}
+.ueber-text p{max-width:36em;font-size:1.1875rem}
+.ueber-text p+p{margin-top:1.1em}
+.ueber-foto{margin-top:28px;border-radius:12px;width:100%;max-width:480px;aspect-ratio:4/3;object-fit:cover}
+
+/* Fragen und Kontakt */
+.praktisch{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px clamp(40px,7vw,112px);padding-block:clamp(64px,8vw,112px)}
+.fragen dl{margin-top:28px}
+.fragen dt{font-size:1.125rem;font-weight:650}
+.fragen dd{margin:6px 0 26px;max-width:36em}
+.kontakt address{margin-top:28px;font-style:normal;font-size:1.125rem}
+.kontakt p+p{margin-top:18px}
+.kontakt-wege{margin-top:18px}
+.kontakt-wege a{display:inline-block;padding-block:8px;font-weight:600}
+
+.fuss{border-top:1px solid color-mix(in srgb,var(--tinte) 18%,transparent);padding-block:24px 40px;font-size:.9375rem}
+.fuss .breite{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 40px}
+.fuss details{flex:1 1 100%}
+.fuss summary{padding-block:8px;cursor:pointer;width:fit-content}
+.fuss details p{max-width:44em;margin-top:10px}
+
+.hinweis{max-width:440px;padding:28px;border:0;border-radius:12px;color:var(--tinte)}
+.hinweis::backdrop{background:rgb(0 0 0/.5)}
+.hinweis h2{font-size:1.625rem}
+.hinweis p{margin:12px 0 22px}
+
+@media(max-width:900px){
+  .einstieg{grid-template-columns:minmax(0,1fr)}
+  .einstieg-foto{aspect-ratio:5/4}
+  .naechster{left:12px;right:12px}
+  .termin{grid-template-columns:minmax(0,1fr) auto}
+  .termin-datum,.termin-kurs{grid-column:1/-1}
+  .termin-preis{text-align:right}
+  .termin .knopf{grid-column:1/-1;margin-top:6px}
+  .ueber .breite,.praktisch{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .kopf nav{width:100%;justify-content:space-between}
+  .einstieg-bild{padding-bottom:0}
+  .einstieg-foto{border-radius:12px 12px 0 0}
+  .naechster{position:static;border-radius:0 0 12px 12px;grid-template-columns:auto 1fr;padding:18px 20px}
+  .naechster.leer{grid-template-columns:1fr}
+  .naechster .knopf{grid-column:1/-1;margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
