@@ -178,10 +178,6 @@
     sync();
     scrollToCourses();
   }));
-  byId('sponti-reset-categories').addEventListener('click', () => {
-    advanced.querySelector('[data-filter="alle"]')?.click();
-    sync();
-  });
   byId('sponti-show-courses').addEventListener('click', () => {
     const text = query ? query.value.trim() : '';
     if (text !== (params.get('suche') || '')) {
