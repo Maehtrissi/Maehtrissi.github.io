@@ -77,7 +77,7 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
  if(kind==="account_live"){
   return {subject:"Du bist live auf Sponti",html:layout(
    hi+p(`Super Neuigkeiten: <strong>${esc(v.COMPANY)}</strong> ist ab sofort auf Sponti sichtbar. Dein Profil ist öffentlich, und deine Kurse können jetzt gebucht werden.`)+
-   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Standard-Tarif CHF 15 pro Monat – nur mit deiner Zustimmung"],["Provision","20 % unter CHF 20 pro Platz, 15 % ab CHF 20"]],"Deine Konditionen")+
+   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % unter CHF 20 pro Platz, 15 % ab CHF 20"]],"Deine Konditionen")+
    heading("So holst du das Meiste heraus")+
    list(["Veröffentliche Kurse mit freien Plätzen – gerne auch kurzfristig.","Lade schöne Bilder hoch und beschreibe, was die Teilnehmenden erwartet.","Halte Datum, Ort und freie Plätze immer aktuell."])+
    board(),
@@ -85,13 +85,13 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
  }
  if(kind==="free_phase_ending"){
   return {subject:"Deine Gratisphase bei Sponti endet am "+String(v.FREE_UNTIL||""),html:layout(
-   hi+p(`Deine kostenlose Startphase bei Sponti endet am <strong>${esc(v.FREE_UNTIL)}</strong>. Danach geht es mit dem <strong>Standard-Tarif für CHF 15 pro Monat</strong> weiter. Die Provision pro Buchung bleibt gleich.`)+
-   callout("Der Standard-Tarif startet nur, wenn du ausdrücklich zustimmst. Ohne Zustimmung pausieren wir nach Ablauf der Gratisphase die Annahme neuer Buchungen. Bereits gebuchte Kurse werden normal abgewickelt.",{tone:"warn",title:"Deine Zustimmung ist nötig"})+
+   hi+p(`Deine kostenlose Startphase bei Sponti endet am <strong>${esc(v.FREE_UNTIL)}</strong>. Wenn du möchtest, bewerben wir deine Kurse danach mit dem <strong>Standard-Tarif für CHF 15 pro Monat</strong> zusätzlich. Die Provision pro Buchung bleibt gleich.`)+
+   callout("Der Standard-Tarif startet nur, wenn du ausdrücklich zustimmst. Ohne ihn zahlst du keine Monatsgebühr, nur die zusätzliche Werbung entfällt.",{tone:"info",title:"Deine Kurse bleiben in jedem Fall sichtbar und buchbar"})+
    heading("So einfach geht’s")+
-   list(["Im Anbieterboard auf «Ja, ich möchte weitermachen» klicken.","Wähle, ob du monatlich eine Rechnung per E-Mail möchtest oder eine Karte hinterlegst.","Keine Mindestlaufzeit – jederzeit auf Ende des Monats kündbar."])+
-   board("Jetzt zustimmen")+
+   list(["Im Anbieterboard auf «Ja, Standard-Tarif starten» klicken.","Wähle, ob du monatlich eine Rechnung per E-Mail möchtest oder eine Karte hinterlegst.","Keine Mindestlaufzeit – jederzeit auf Ende des Monats kündbar."])+
+   board("Standard-Tarif ansehen")+
    small(`Details findest du in unseren <a href="${SITE}/agb#ziffer-7" style="color:#155047;font-weight:bold">AGB (Ziffer 7)</a>.`),
-   {eyebrow:"Gratisphase",title:"Deine Gratisphase endet bald",intro:"Am "+esc(v.FREE_UNTIL)+" – mit einem Klick geht’s weiter.",preheader:"Stimme dem Standard-Tarif im Anbieterboard zu, damit deine Kurse buchbar bleiben."})};
+   {eyebrow:"Gratisphase",title:"Deine Gratisphase endet bald",intro:"Am "+esc(v.FREE_UNTIL)+" – deine Kurse bleiben buchbar.",preheader:"Deine Kurse bleiben buchbar. Mit dem Standard-Tarif bewerben wir sie zusätzlich."})};
  }
  if(kind==="course_online"){
   const items:Array<any>=Array.isArray(v.COURSES)?v.COURSES:[];
