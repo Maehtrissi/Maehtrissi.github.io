@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 // Standard-Tarif nach der Gratisphase (AGB Ziffer 7.5):
-// Ab 14 Tagen vor Ende der Gratisphase erscheint oben im Board ein Hinweis (wie bei Stripe),
+// Die Gratisphase dauert mindestens 2 Monate und läuft weiter (free_open), bis Sponti sie im CRM beendet.
+// Sobald das Ende feststeht (14 Tage im Voraus), erscheint oben im Board ein Hinweis (wie bei Stripe),
 // in den Kontodaten steht der Stand. Die Zustimmung wird mit Datum gespeichert und erscheint im CRM.
 const banner=document.getElementById('sponti-tariff-banner');
 const card=document.getElementById('sponti-tariff-card');
@@ -28,20 +29,22 @@ function render(){
   if(!r||r.crm_status!=='Live'||!r.free_until){if(banner)banner.hidden=true;if(card)card.hidden=true;return}
   const left=daysLeft(r.free_until);
   const accepted=!!r.tariff_accepted_at;
+  const open=!!r.free_open;
   if(banner){
-    banner.hidden=accepted||left>NOTICE_DAYS;
+    banner.hidden=accepted||open||left>NOTICE_DAYS;
     banner.querySelector('[data-tariff-title]').textContent=left>0?'Deine Gratisphase endet bald':'Deine Gratisphase ist abgelaufen';
-    banner.querySelector('[data-tariff-text]').textContent=left>0?'Deine 2 Gratismonate enden am '+fmt(r.free_until)+' (noch '+left+(left===1?' Tag':' Tage')+').':'Deine 2 Gratismonate sind am '+fmt(r.free_until)+' abgelaufen.';
+    banner.querySelector('[data-tariff-text]').textContent=left>0?'Deine Gratisphase endet am '+fmt(r.free_until)+' (noch '+left+(left===1?' Tag':' Tage')+').':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen.';
   }
   if(card){
     card.hidden=false;
     const st=card.querySelector('[data-tariff-state]');
-    st.className='consent-state '+(accepted?'ok':left<=NOTICE_DAYS?'warn':'off');
-    st.textContent=accepted?'Zugestimmt':left>0?'Gratisphase':'Offen';
+    st.className='consent-state '+(accepted?'ok':!open&&left<=NOTICE_DAYS?'warn':'off');
+    st.textContent=accepted?'Zugestimmt':open||left>0?'Gratisphase':'Offen';
     card.querySelector('[data-tariff-card-text]').innerHTML=accepted
       ?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
+      :open?'Deine Gratisphase läuft'+(left>0?' mindestens bis '+fmt(r.free_until)+' und danach weiter':' weiter')+', bis wir dir das Ende mitteilen. Du erfährst es mindestens 14 Tage im Voraus per E-Mail und musst jetzt nichts tun.'
       :(left>0?'Deine Gratisphase läuft bis '+fmt(r.free_until)+'. ':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen. ')+PRICE;
-    card.querySelector('[data-tariff-yes]').hidden=accepted;
+    card.querySelector('[data-tariff-yes]').hidden=accepted||open;
     const br=card.querySelector('[data-billing-row]');br.hidden=!accepted;
     if(accepted){
       const cardOn=!!r.billing_card_on_file;
