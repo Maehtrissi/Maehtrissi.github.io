@@ -63,12 +63,34 @@
  }));
  const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!=null)el.textContent=text;return el;};
 
+ // ---------- «Die nächsten Kurse»: Kartenstapel oben auf /kurse ----------
  const upcomingRoot=document.getElementById('sponti-upcoming-events');
- const upcomingEmpty=(message)=>{
+ const upcomingLive=document.getElementById('kurse-next-live');
+ const OWN_IMAGE=/^https:\/\/ehifskiigrfpxeiruyxr\.supabase\.co\/storage\/v1\/object\/public\/course-images\/[A-Za-z0-9\/._-]+$/;
+ // Ersatzfotos pro Kategorie, dieselben wie in sponti-popular-courses.js auf der Startseite.
+ const categoryPhotos={'yoga-wellness':'1544367567-0f2fcb009e0b','pilates-barre':'1518611012118-696072aa579a','fitness-spinning':'1534258936925-c58bed479fcb','tanz-bewegung':'1508700929628-666bc8bd84ea','kunst-handwerk':'1565193566173-7a0ee3dbe261','kochen-geniessen':'1556910103-1c02745aae4d','fotografie-design':'1452587925148-ce544e77e70d','natur-draussen':'1464822759023-fed622ff2c3b'};
+ function upcomingCard(tag,title,category,imageUrl){
+  const card=element(tag,'kurse-next-card');
+  const media=element('span','kurse-next-media');
+  const photo=categoryPhotos[category];
+  const src=OWN_IMAGE.test(imageUrl||'')?imageUrl:photo&&'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=560&q=80';
+  if(src){
+   const img=element('img');
+   img.alt='';img.decoding='async';
+   img.addEventListener('error',()=>img.remove());
+   img.src=src;
+   media.append(img);
+  }
+  card.append(media,element('strong','kurse-next-name',title));
+  return card;
+ }
+ function showUpcoming(cards,note){
   if(!upcomingRoot)return;
-  upcomingRoot.replaceChildren(element('p','sponti-upcoming-empty',message));
+  upcomingRoot.dataset.count=String(cards.length);
+  upcomingRoot.replaceChildren(...(note?[element('p','kurse-next-note',note)]:[]),...cards);
   upcomingRoot.setAttribute('aria-busy','false');
- };
+  if(upcomingLive)upcomingLive.hidden=!cards.length||!!note;
+ }
  function renderUpcomingCourses(courses){
   if(!upcomingRoot)return;
   const bookingCutoff=Date.now()+SALE_LEAD_MS;
@@ -77,33 +99,34 @@
    return Number.isFinite(starts)&&starts>bookingCutoff&&Number(course.seats)>0
     &&course.status==='published'&&!course.archived_at&&course.id&&course.title;
   }).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,3);
-  if(!upcoming.length){upcomingEmpty('Momentan sind keine nächsten Kurse mit freien Plätzen verfügbar.');return;}
+  if(!upcoming.length){
+   showUpcoming(['kunst-handwerk','yoga-wellness','tanz-bewegung'].map(key=>upcomingCard('div',categories[key][0],key)),
+    'Gerade sind keine Plätze frei. Hier ein paar Ideen für später:');
+   return;
+  }
 
-  const dateFormatter=new Intl.DateTimeFormat('de-CH',{day:'2-digit',month:'short',timeZone:'Europe/Zurich'});
+  const dateFormatter=new Intl.DateTimeFormat('de-CH',{day:'numeric',month:'short',timeZone:'Europe/Zurich'});
   const timeFormatter=new Intl.DateTimeFormat('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'});
-  const items=upcoming.map(course=>{
+  const today=zurichDay(new Date());
+  const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+  showUpcoming(upcoming.map(course=>{
    const start=new Date(course.starts_at);
-   const date=dateFormatter.format(start);
-   const time=timeFormatter.format(start);
+   const day=zurichDay(start);
+   const when=(day===today?'Heute':day===tomorrow?'Morgen':dateFormatter.format(start))+' '+timeFormatter.format(start);
+   const price=Number(course.price);
+   const priceText=price>0?'CHF '+(Number.isInteger(price)?price:price.toFixed(2)):'Kostenlos';
    const seats=Math.floor(Number(course.seats));
    const seatText=seats===1?'1 Platz frei':seats+' Plätze frei';
-   const item=element('a','sponti-upcoming-event');
-   item.href='/kurs.html?id='+encodeURIComponent(String(course.id));
-   item.setAttribute('aria-label',String(course.title)+' – '+date+' um '+time+' – '+seatText+' – Kursdetails öffnen');
-   const calendarIcon=element('span','sponti-upcoming-calendar-clock');
-   calendarIcon.setAttribute('aria-hidden','true');
-   calendarIcon.innerHTML='<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="3.5" y="6.5" width="23" height="22" rx="4"/><path d="M9.5 3.5v6M20.5 3.5v6M3.5 13h23"/><circle cx="25" cy="25" r="8.5" fill="#e8f0e2"/><path d="M25 20v5l3.5 2"/></svg>';
-   const info=element('span','sponti-upcoming-info');
-   const title=element('strong','sponti-upcoming-name',String(course.title));
-   const metadata=element('span','sponti-upcoming-meta',date+' · '+time+' · '+seatText);
-   info.append(title,metadata);
-   const arrow=element('span','sponti-upcoming-arrow','›');
-   arrow.setAttribute('aria-hidden','true');
-   item.append(calendarIcon,info,arrow);
-   return item;
-  });
-  upcomingRoot.replaceChildren(...items);
-  upcomingRoot.setAttribute('aria-busy','false');
+   const badge=day===today?'Heute verfügbar':seats===1?'Nur noch 1 Platz':seats<=3?'Nur noch '+seats+' Plätze':'';
+   const card=upcomingCard('a',String(course.title),course.category,course.image_url);
+   card.href='/kurs.html?id='+encodeURIComponent(String(course.id));
+   card.setAttribute('aria-label',[course.title,when,priceText,seatText,'Kursdetails öffnen'].join(' – '));
+   const meta=element('span','kurse-next-meta',when+' · '+priceText);
+   if(!badge.startsWith('Nur'))meta.append(element('span','kurse-next-seats',seatText));
+   card.append(meta);
+   if(badge)card.append(element('span','kurse-next-badge',badge));
+   return card;
+  }));
  }
 
  const countdownText=(start)=>{const ms=start-Date.now();if(ms<=0)return 'Startet jetzt';const mins=Math.floor(ms/60000);if(mins<60)return `Startet in ${Math.max(1,mins)} Min.`;const hours=Math.floor(mins/60);if(hours<24)return `Startet in ${hours} Std. ${mins%60} Min.`;const days=Math.floor(hours/24);return `Startet in ${days} ${days===1?'Tag':'Tagen'}`;};
@@ -120,7 +143,7 @@
   Object.assign(card.dataset,{category:categories[course.category]?course.category:'andere',location:['zug','zuerich','luzern','solothurn','aargau','andere'].includes(course.region)?course.region:'andere',day,time:Number(parts.hour)<12?'vormittag':Number(parts.hour)<18?'nachmittag':'abend',startsAt:course.starts_at,price:String(course.price),seats:String(course.seats),placeText:[course.venue,course.region].filter(Boolean).join(' ').toLocaleLowerCase('de-CH'),searchText:[course.title,course.description,course.short_description,course.category,category[0],course.venue,course.region].filter(Boolean).join(' ').toLocaleLowerCase('de-CH')});
   const image=element('div',`course-image course-image-${category[1]}`);
   const ownImage=String(course.image_url||'');
-  if(/^https:\/\/ehifskiigrfpxeiruyxr\.supabase\.co\/storage\/v1\/object\/public\/course-images\/[A-Za-z0-9\/._-]+$/.test(ownImage)){image.style.backgroundImage='url("'+ownImage+'")';image.style.backgroundSize='cover';image.style.backgroundPosition='center';image.classList.add('has-course-image');}
+  if(OWN_IMAGE.test(ownImage)){image.style.backgroundImage='url("'+ownImage+'")';image.style.backgroundSize='cover';image.style.backgroundPosition='center';image.classList.add('has-course-image');}
   const countdown=element('span','course-countdown course-image-countdown',countdownText(start));
   countdown.dataset.startsAt=course.starts_at;
   image.append(element('span','course-category',category[0]),countdown);
@@ -222,7 +245,7 @@ async function linkCourseProviders(targetCards){
     const selectedCourse=courses.find(c=>String(c.id)===pending);
     if(selectedCourse)window.location.replace('/buchung.html?id='+encodeURIComponent(selectedCourse.id));
    }
-  }catch{upcomingEmpty('Die nächsten Termine konnten gerade nicht geladen werden.');message.replaceChildren(document.createTextNode('Die Kurse konnten gerade nicht geladen werden. '));const retry=element('button','filter','Erneut versuchen');retry.type='button';retry.addEventListener('click',load);message.append(retry);}
+  }catch{showUpcoming([],'Die nächsten Termine konnten gerade nicht geladen werden.');message.replaceChildren(document.createTextNode('Die Kurse konnten gerade nicht geladen werden. '));const retry=element('button','filter','Erneut versuchen');retry.type='button';retry.addEventListener('click',load);message.append(retry);}
   finally{grid.setAttribute('aria-busy','false');}
  }
  load();

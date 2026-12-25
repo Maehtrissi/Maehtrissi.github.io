@@ -1,80 +1,25 @@
 .courses-page .sponti-course-discovery{max-width:1100px;margin:0 auto;padding:70px 24px 36px!important;background:radial-gradient(circle at 100% 5%,#fbe0c69c,transparent 30%),#fffaf5;border-radius:32px}
 .sponti-course-discovery h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(48px,6vw,76px);line-height:1.08;margin:22px 0 24px;color:#153e32}.sponti-course-discovery h1 em{color:#ed8555}.sponti-course-lead{font-size:clamp(17px,2vw,21px);line-height:1.6;color:#52685e;max-width:750px;margin:0 0 30px}
-.sponti-course-search{display:flex;align-items:center;gap:16px;border:1px solid #e4e6de;border-radius:999px;background:white;padding:16px 24px;box-shadow:0 7px 20px #254d3710}.sponti-course-search svg{width:25px;height:25px;color:#164737}.sponti-course-search input{flex:1;width:100%;min-width:0;border:0;background:transparent;font:500 17px "DM Sans",sans-serif;color:#174536;outline-offset:4px}
-.sponti-course-quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}.sponti-course-quick label,.sponti-quick-more{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 17px;border:1px solid #d9dfd5;border-radius:19px;background:#fffaf5;color:#174536;font:600 16px "DM Sans",sans-serif}.sponti-course-quick svg{width:22px;height:22px;flex-shrink:0}.sponti-course-quick select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit}.sponti-quick-more{cursor:pointer;justify-content:center}
-.sponti-course-submit{display:flex;justify-content:center;align-items:center;gap:22px;width:100%;margin:20px 0 44px;padding:19px;border:0;border-radius:999px;background:linear-gradient(110deg,#ff8a31,#ff7338);color:#fff;font:700 19px "DM Sans",sans-serif;cursor:pointer}
+
 .sponti-category-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px}.sponti-category-heading h2{font:700 clamp(20px,3vw,28px) "DM Sans",sans-serif;margin:0;color:#153e32}.sponti-category-heading button{background:none;border:0;color:#e47745;font-weight:700;font-size:15px;cursor:pointer}
 .sponti-category-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.sponti-category-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;min-height:156px;padding:22px;border:2px solid transparent;border-radius:25px;color:#123e31;text-align:left;font:700 18px "DM Sans",sans-serif;cursor:pointer;transition:transform .2s,border-color .2s}.sponti-category-tile svg{width:38px;height:38px}.sponti-category-tile.yoga,.sponti-category-tile.nature{background:#e5eedb}.sponti-category-tile.dance{background:#eee4f1}.sponti-category-tile.art{background:#fbe5d9}.sponti-category-tile.food{background:#e4eee8}.sponti-category-tile.photo{background:#f6ebd8}.sponti-category-tile:hover{transform:translateY(-3px)}.sponti-category-tile[aria-pressed=true]{border-color:#17533e;box-shadow:0 0 0 2px #ffffff inset}
 .sponti-advanced-filters{margin-top:24px;padding:24px;border-radius:24px;background:#fff;border:1px solid #e6e8df}.sponti-advanced-filters[hidden]{display:none!important}.sponti-advanced-filters .course-filters{margin-bottom:18px}
-@media(max-width:700px){.courses-page .sponti-course-discovery{padding:40px 18px 26px!important;border-radius:0}.sponti-course-discovery h1{font-size:clamp(43px,10vw,60px)}.sponti-course-search{padding:15px}.sponti-course-search input{font-size:14px}.sponti-course-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sponti-course-quick label,.sponti-quick-more{padding:11px 8px;border-radius:14px;font-size:12px;gap:5px}.sponti-course-quick svg{width:17px;height:17px}.sponti-course-submit{font-size:17px;margin-bottom:34px}.sponti-category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sponti-category-tile{min-height:125px;padding:16px;border-radius:20px;font-size:15px}.sponti-category-tile svg{width:30px;height:30px}.sponti-category-heading button{font-size:13px}.sponti-advanced-filters{padding:14px}}
+@media(max-width:700px){.courses-page .sponti-course-discovery{padding:40px 18px 26px!important;border-radius:0}.sponti-course-discovery h1{font-size:clamp(43px,10vw,60px)}.sponti-category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sponti-category-tile{min-height:125px;padding:16px;border-radius:20px;font-size:15px}.sponti-category-tile svg{width:30px;height:30px}.sponti-category-heading button{font-size:13px}.sponti-advanced-filters{padding:14px}}
 @media(prefers-reduced-motion:reduce){.sponti-category-tile{transition:none}}
 
 /* Mobile alignment corrections, November 2026 */
 .courses-page .sponti-course-discovery,.courses-page .sponti-course-discovery *{box-sizing:border-box}
-.sponti-course-search label{display:flex;align-items:center;justify-content:center;flex:0 0 26px;margin:0}
-.sponti-course-search input{display:block;flex:1 1 0;min-width:0;max-width:100%;margin:0;padding:0;line-height:1.5}
+
 @media(max-width:700px){
 .courses-page .sponti-course-discovery{width:100%;max-width:100%;overflow:hidden;padding-inline:clamp(16px,5vw,24px)!important}
-.sponti-course-search{width:100%;min-width:0;gap:12px;padding:14px 16px;overflow:hidden}
-.sponti-course-search label{flex-basis:24px}.sponti-course-search svg{width:23px;height:23px}
-.sponti-course-search input{font-size:16px!important;letter-spacing:0;text-overflow:ellipsis}
-.sponti-course-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sponti-course-quick label,.sponti-quick-more{width:100%;min-width:0;min-height:53px;padding:11px 12px;gap:8px;font-size:14px;justify-content:flex-start}
-.sponti-course-quick select{display:block;flex:1;min-width:0;width:100%;font-size:14px;line-height:1.4;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23174536' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center;padding-right:16px;text-overflow:ellipsis}
-.sponti-course-quick svg{width:19px;height:19px}
-.sponti-quick-more{grid-column:1/-1;justify-content:center}
+
 .sponti-category-tiles{width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sponti-category-tile{min-width:0;overflow:hidden;overflow-wrap:anywhere}
 .sponti-category-heading{align-items:baseline}.sponti-category-heading h2{font-size:clamp(18px,5.5vw,25px)}
 }
 
-/* 2026-11-10: search icon and clear, aligned quick filters */
-.sponti-course-search label{flex:0 0 36px!important;width:36px!important;min-width:36px!important;overflow:visible!important;white-space:nowrap!important}
-.sponti-course-search label svg{display:block!important;width:32px!important;height:32px!important;flex-shrink:0!important}
-.sponti-course-search input{min-width:0!important}
-.sponti-course-quick{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch}
-.sponti-course-quick .sponti-quick-category{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px}
-.sponti-quick-category>span{font-size:11px;line-height:1.1;color:#58766a}
-.sponti-course-quick .sponti-quick-today{display:flex;justify-content:center;align-items:center;cursor:pointer;text-align:center;background:#e7f0e1;border-color:#dbe9d5}
-.sponti-quick-today input{width:16px;height:16px;accent-color:#14533e;flex:none}
-.sponti-quick-today span{line-height:1.25}
-@media(max-width:1000px){.sponti-course-quick{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:700px){.sponti-course-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sponti-course-search label{flex-basis:32px!important;width:32px!important;min-width:32px!important}.sponti-course-search label svg{width:29px!important;height:29px!important}.sponti-course-quick .sponti-quick-today{justify-content:flex-start}}
-@media(max-width:390px){.sponti-course-quick{grid-template-columns:1fr!important}}
-
-/* Four balanced quick filters; advanced options as understated secondary link. */
-.sponti-course-quick{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
-.sponti-course-quick .sponti-quick-more{grid-column:1/-1!important;justify-self:end!important;width:auto!important;min-height:0!important;padding:4px 3px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#285d4d!important;font-size:13px!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}
-.sponti-course-quick .sponti-quick-more:hover{color:#ff763e!important}
-.sponti-course-quick .sponti-quick-more span{margin-left:5px}
-@media(max-width:900px){.sponti-course-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:450px){.sponti-course-quick{grid-template-columns:1fr!important}}
-
-/* Visible filters, no extra filter toggle. */
-.sponti-course-quick{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-.sponti-course-quick .sponti-quick-time,.sponti-course-quick .sponti-quick-price{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-width:0}
-.sponti-quick-time>span,.sponti-quick-price>span{font-size:11px;color:#527568;font-weight:700}
-.sponti-quick-time select{width:100%;min-width:0;border:0;background:transparent;color:#164d3d;font:700 14px "DM Sans",sans-serif}
-.sponti-quick-price input{width:100%;accent-color:#165841;cursor:pointer}
-.sponti-quick-price output{font-weight:800;color:#154b3c}
-@media(max-width:900px){.sponti-course-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:450px){.sponti-course-quick{grid-template-columns:1fr!important}}
-
-/* Final explicit six-field layout and no obsolete More Filters control. */
-.sponti-course-quick{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-.sponti-course-quick>.sponti-quick-more{display:none!important}
-.sponti-course-quick>.sponti-quick-time,.sponti-course-quick>.sponti-quick-price,.sponti-course-quick>.sponti-quick-today{display:flex!important;min-width:0;min-height:60px;box-sizing:border-box}
-.sponti-course-quick>.sponti-quick-today{align-items:center!important;justify-content:center!important}
-@media(max-width:850px){.sponti-course-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:480px){.sponti-course-quick{grid-template-columns:1fr!important}}
-
 /* Sponti branded dropdown menus */
-.sponti-course-quick .sponti-dropdown-host{position:relative;overflow:visible!important;min-width:0}
-.sponti-dropdown-host>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
-.sponti-custom-dropdown{flex:1;min-width:0}
-.sponti-dropdown-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 0;border:0;background:transparent;color:#164d3d;font:700 14px "DM Sans",sans-serif;text-align:left;cursor:pointer}
-.sponti-dropdown-arrow{font-size:23px;font-weight:400;line-height:1}
-.sponti-dropdown-host:focus-within,.sponti-dropdown-host.is-open{border-color:#14533e!important;box-shadow:0 0 0 1px #14533e!important}
+
 .sponti-dropdown-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:100;width:max(100%,240px);max-width:min(360px,90vw);padding:12px;border:1px solid #e2e6dd;border-radius:22px;background:#fff;box-shadow:0 18px 40px #153d3029}
 .sponti-custom-dropdown.is-open .sponti-dropdown-menu{display:block}
 .sponti-dropdown-search{width:100%;padding:12px 14px;margin-bottom:8px;border:1px solid #d9dfd5;border-radius:13px;outline-color:#14533e;background:#fff;font:500 14px "DM Sans",sans-serif}
@@ -82,111 +27,7 @@
 .sponti-dropdown-option{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 13px;border:0;border-radius:12px;background:transparent;text-align:left;color:#173f33;font:600 14px "DM Sans",sans-serif;cursor:pointer}
 .sponti-dropdown-option:hover,.sponti-dropdown-option[aria-selected=true]{background:#e6f0df}
 .sponti-dropdown-option span{color:#14533e;font-size:18px}
-@media(max-width:700px){.sponti-dropdown-menu{width:max(100%,210px);max-width:85vw}.sponti-dropdown-trigger{font-size:13px}}
-
-/* Vertically center all dropdown chevrons inside the full filter field. */
-.sponti-course-quick .sponti-dropdown-host{position:relative!important}
-.sponti-course-quick .sponti-custom-dropdown{position:static!important;display:flex!important;align-items:center!important;min-height:100%}
-.sponti-course-quick .sponti-dropdown-trigger{position:static!important;display:flex!important;align-items:center!important;width:100%!important;min-height:40px!important;padding-right:26px!important}
-.sponti-course-quick .sponti-dropdown-arrow{position:absolute!important;right:17px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:18px!important;height:22px!important;line-height:1!important;margin:0!important;font-size:22px!important}
-
-/* Animierte Checkbox für "Heute noch freie Plätze" – Sponti-Dunkelgrün.
-   Das echte Input bleibt per Tastatur und Screenreader zugänglich. */
-.courses-page .sponti-course-quick .sponti-quick-today{
-  position:relative;
-  gap:12px;
-  -webkit-user-select:none;
-  user-select:none;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-input{
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  margin:-1px;
-  opacity:0;
-  overflow:hidden;
-  border:0;
-  clip:rect(0,0,0,0);
-  clip-path:inset(50%);
-  white-space:nowrap;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-mark{
-  position:relative;
-  display:inline-flex;
-  flex:0 0 22px;
-  align-items:center;
-  justify-content:center;
-  width:22px;
-  height:22px;
-  box-sizing:border-box;
-  border:2px solid #8DA99A;
-  border-radius:6px;
-  background:#fff;
-  transition:background .2s ease,border-color .2s ease,transform .2s ease;
-  transform:translate3d(0,0,0);
-}
-.courses-page .sponti-quick-today>.sponti-cbx-mark::before{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  content:"";
-  background:#15574E;
-  border-radius:50%;
-  transform:scale(0);
-  opacity:1;
-  pointer-events:none;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-mark svg{
-  position:relative;
-  z-index:1;
-  flex:none;
-  width:15px;
-  height:15px;
-  fill:none;
-  stroke:#fff;
-  stroke-width:2.4;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  stroke-dasharray:19;
-  stroke-dashoffset:19;
-  transition:stroke-dashoffset .3s ease .1s;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-text{
-  line-height:1.35;
-}
-.courses-page .sponti-quick-today:hover>.sponti-cbx-mark{
-  border-color:#15574E;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-input:focus-visible+.sponti-cbx-mark{
-  outline:3px solid #ed986c;
-  outline-offset:4px;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-input:checked+.sponti-cbx-mark{
-  background:#15574E;
-  border-color:#15574E;
-  animation:sponti-cbx-wave .4s ease;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-input:checked+.sponti-cbx-mark svg{
-  stroke-dashoffset:0;
-}
-.courses-page .sponti-quick-today>.sponti-cbx-input:checked+.sponti-cbx-mark::before{
-  transform:scale(3.5);
-  opacity:0;
-  transition:transform .6s ease,opacity .6s ease;
-}
-@keyframes sponti-cbx-wave{
-  50%{transform:scale(.9)}
-}
-@media(prefers-reduced-motion:reduce){
-  .courses-page .sponti-quick-today>.sponti-cbx-mark,
-  .courses-page .sponti-quick-today>.sponti-cbx-mark::before,
-  .courses-page .sponti-quick-today>.sponti-cbx-mark svg{
-    animation:none!important;
-    transition:none!important;
-  }
-}
-
+@media(max-width:700px){.sponti-dropdown-menu{width:max(100%,210px);max-width:85vw}}
 
 /* Kursanbieter-Entdecken: ruhiger, mittig ausgerichteter Leerzustand. */
 .courses-page .provider-directory [data-provider-directory-status]:empty{
@@ -247,10 +88,6 @@
   }
 }
 
-/* Native Auswahlliste nie anzeigen – eigenes Dropdown übernimmt */
-.sponti-course-quick .sponti-dropdown-host>select{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
-.sponti-course-quick .sponti-dropdown-host{cursor:pointer}
-
 /* FAQ: ruhiger, einheitlicher Karten-Look ohne Kasten im Kasten */
 .course-guide .course-faq-item summary,
 .course-guide .course-faq-item summary:hover{background:transparent!important;padding-left:4px!important;padding-right:4px!important;transform:none!important}
@@ -290,11 +127,6 @@ html body.courses-page:not(.sponti-detail-page) .sponti-course-discovery :is(h1,
 }
 html body.courses-page:not(.sponti-detail-page) .sponti-course-discovery h1{letter-spacing:-.04em}
 html body.courses-page:not(.sponti-detail-page) .sponti-course-discovery h2{letter-spacing:-.02em}
-html body.courses-page:not(.sponti-detail-page) .sponti-course-discovery .sponti-upcoming-caption{
-  font-size:20px;
-  line-height:1.3;
-  text-transform:none;
-}
 
 /* Mehrfachauswahl (24.12.2026): Kästchen pro Eintrag, «Alle …» nur mit Haken */
 .sponti-dropdown-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
