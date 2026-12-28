@@ -43,3 +43,27 @@
 }
 @media(max-width:380px){.sponti-ov-courses{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.sponti-ov-course{transition:none}.sponti-ov-course:hover{transform:none}}
+
+/* Anbieterboard auf dem Handy: ruhige Reihenfolge Menü, Begrüssung, Status, Inhalt. Ab 601px gilt alles wie bisher. */
+@media(max-width:600px){
+  /* Ohne «start» zieht die Mindesthöhe das Menü auf kurzen Seiten in die Länge. */
+  html body .sponti-provider-dashboard{align-content:start;min-height:0;padding:16px 16px 28px}
+  html body.account-page .sponti-provider-dashboard>.board-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0 18px;overflow:visible}
+  html body.account-page .sponti-provider-dashboard>.board-nav button{width:100%;min-height:44px!important;text-align:left}
+  html body .sponti-provider-overview{padding:14px 0 0}
+  html body .sponti-provider-dashboard .sponti-welcome{gap:14px}
+  html body .sponti-provider-dashboard .sponti-welcome h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:34px;overflow-wrap:anywhere}
+  html body .sponti-provider-dashboard .sponti-welcome p{font-size:16px;line-height:1.5;margin:8px 0 0}
+  html body .sponti-provider-dashboard .sponti-status{margin:0}
+  html body .sponti-provider-dashboard .sponti-status-tip .sponti-status-title{font-size:15px;margin:0 0 10px}
+  /* Die vier Karten wiederholen das Menü, das hier direkt darüber steht. */
+  html body .sponti-provider-dashboard .sponti-overview-shortcuts{display:none}
+  html body .sponti-provider-dashboard .sponti-overview-section{margin-top:32px}
+  html body .sponti-provider-dashboard .sponti-section-heading{align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}
+  html body .sponti-provider-dashboard .sponti-section-heading h3{font-size:21px;line-height:1.25;margin:0}
+  html body .sponti-provider-dashboard .sponti-section-heading button{padding:6px 0;font-size:14px;white-space:nowrap}
+  .sponti-ov-empty{padding:18px}
+  .sponti-ov-empty .button{width:100%}
+  .sponti-ov-hint button{flex:0 0 auto;white-space:nowrap}
+  html body.account-page form[data-provider-form="profile"] nav.board-subnav button{padding:10px 4px!important;overflow-wrap:normal;hyphens:manual}
+}
