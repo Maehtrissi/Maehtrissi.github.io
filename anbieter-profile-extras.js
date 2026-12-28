@@ -1,4 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+import {renderProviderProfile} from '/sponti-provider-profile.js?v=20261228';
 
 const root=document.querySelector('[data-provider-account]');
 const form=root?.querySelector('[data-provider-form="profile"]');
@@ -9,13 +10,15 @@ const logoPreview=root?.querySelector('[data-provider-logo-preview]');
 const bannerInput=root?.querySelector('[data-provider-banner]');
 const bannerPreview=root?.querySelector('[data-provider-banner-preview]');
 const message=root?.querySelector('[data-provider-extra-status]');
-const publicPreview=root?.querySelector('[data-provider-preview]');
-const coursesPreview=root?.querySelector('[data-provider-preview-courses]');
+const pagePreview=root?.querySelector('[data-provider-page-preview]');
+const pageLink=root?.querySelector('[data-provider-page-link]');
+const pageState=root?.querySelector('[data-provider-page-state]');
+const choiceNames=['audiences','languages'],detailTexts=['good_to_know','arrival_info'];
 const client=createClient('https://ehifskiigrfpxeiruyxr.supabase.co','sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy',{
  auth:{storageKey:'sponti-provider-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 const bucket='provider-gallery';
-let currentUser=null,logoPath=null,bannerPath=null,loading=false,uploading=false;
+let currentUser=null,logoPath=null,bannerPath=null,loading=false,uploading=false,previewCourses=[],previewReviews=[],previewPhotos=[];
 const text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=value||'';if(className)e.className=className;return e;};
 const notify=value=>{if(message)message.textContent=value;};
 const safeLink=value=>{try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}};
@@ -34,7 +37,6 @@ function row(target,fields,values={}){
  const remove=text('button','Entfernen','button account-secondary');
  remove.type='button';remove.addEventListener('click',()=>{wrap.remove();renderPreviewExtras();});
  wrap.append(remove);target.append(wrap);
- wrap.querySelectorAll('input,textarea').forEach(e=>e.addEventListener('input',renderPreviewExtras));
 }
 function addSpecialty(value={}){if(specialties.children.length>=30){notify('Maximal 30 Angebote.');return;}row(specialties,[['name','Name der Kursart',false]],value);}
 const LINK_TYPES=[['Website',[],'https://www.deine-seite.ch'],['Instagram',['instagram.com'],'https://www.instagram.com/deinname'],['Facebook',['facebook.com','fb.com'],'https://www.facebook.com/deineseite'],['TikTok',['tiktok.com'],'https://www.tiktok.com/@deinname'],['YouTube',['youtube.com','youtu.be'],'https://www.youtube.com/@deinkanal'],['LinkedIn',['linkedin.com'],'https://www.linkedin.com/company/deinname'],['WhatsApp',['wa.me','whatsapp.com'],'https://wa.me/41790000000'],['X',['x.com','twitter.com'],'https://x.com/deinname']];
@@ -62,17 +64,22 @@ function readRows(parent,keys){
   return item;
  }).filter(item=>keys.some(key=>item[key]));
 }
+function readDetails(){
+ const details={};
+ for(const name of choiceNames)details[name]=[...form.querySelectorAll('input[name="'+name+'"]:checked')].map(input=>input.value);
+ for(const name of detailTexts)details[name]=form.elements[name].value.trim();
+ return details;
+}
 function readFields(){
  const specialtiesValue=readRows(specialties,['name','description']).filter(s=>s.name);
  const linkValues=readRows(links,['label','url']).filter(x=>linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)).map(x=>({label:x.label,url:safeLink(x.url)}));
  const badLinks=readRows(links,['label','url']).filter(x=>!(linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)));
  if(badLinks.length)notify('Mindestens ein Link wurde nicht gespeichert: Wähle eine Plattform und gib die passende vollständige Adresse (https://...) ein.');
- return {about_text:form.elements.about_text.value.trim(),specialties:specialtiesValue,social_links:linkValues,logo_path:logoPath,banner_path:bannerPath};
+ return {about_text:form.elements.about_text.value.trim(),specialties:specialtiesValue,social_links:linkValues,logo_path:logoPath,banner_path:bannerPath,...readDetails()};
 }
 window.SpontiProviderExtras={readFields};
-form?.elements.about_text?.addEventListener('input',renderPreviewExtras);
-form?.elements.public_email?.addEventListener('input',renderPreviewExtras);
-form?.elements.public_phone?.addEventListener('input',renderPreviewExtras);
+form?.addEventListener('input',renderPreviewExtras);
+form?.addEventListener('change',renderPreviewExtras);
 function renderLogo(){
  logoPreview.replaceChildren();
  if(!logoPath)return;
@@ -89,71 +96,51 @@ function renderLogo(){
  });
  logoPreview.append(img,remove);
 }
+// Vorschau mit der gleichen Darstellung wie die öffentliche Seite, aus den aktuellen Formularwerten.
 function renderPreviewExtras(){
- const card=publicPreview?.querySelector('.provider-public-card');if(!card)return;
- card.querySelector('[data-provider-banner-display]')?.remove();
- card.querySelector('[data-provider-extra-preview]')?.remove();
- const hero=document.createElement('div');hero.dataset.providerBannerDisplay='';
- hero.className='provider-profile-hero';
- const background=document.createElement('img');background.src=bannerPath?photoUrl(bannerPath):'/sponti-standard-banner.webp?v=20261123b';background.alt='Profilbanner';background.className='provider-profile-hero-image';hero.append(background);
- const identity=document.createElement('div');identity.className='provider-profile-identity';
- if(logoPath){const logo=document.createElement('img');logo.src=photoUrl(logoPath);logo.alt='Firmenlogo';logo.className='provider-profile-round-logo';identity.append(logo);}
- else{const icon=document.createElement('span');icon.className='provider-profile-round-logo provider-profile-logo-placeholder';icon.textContent='S';identity.append(icon);}
- const heading=document.createElement('div');heading.className='provider-profile-heading';
- const name=card.querySelector('h3')||text('h3','Dein Unternehmen');
- const category=Array.from(card.children).find(el=>el.tagName==='P')||text('p','Kategorie ergänzen');
- category.dataset.providerCategory='';
- heading.append(name,category);identity.append(heading);hero.append(identity);card.prepend(hero);
- const box=document.createElement('div');box.dataset.providerExtraPreview='';box.className='provider-profile-sections';
- const about=form?.elements.about_text?.value.trim();
- const aboutSection=document.createElement('section');aboutSection.className='provider-profile-section';
- aboutSection.append(text('h4','Über uns'),text('p',about||'Hier erfährst du mehr über diesen Anbieter.'));box.append(aboutSection);
- const details=document.createElement('section');details.className='provider-profile-section';details.append(text('h4','Weitere Informationen'));
- const location=text('p',form?.elements.location?.value||'Standort ergänzen');location.dataset.liveProviderLocation='';details.append(location);
- const website=form?.elements.website?.value?.trim();if(website&&safeLink(website)){const a=document.createElement('a');a.href=safeLink(website);a.textContent='Website besuchen';a.target='_blank';a.rel='noopener noreferrer';a.dataset.liveProviderWebsite='';details.append(a);}
- const email=form?.elements.public_email?.value.trim();if(email){const a=document.createElement('a');a.href='mailto:'+email;a.textContent=email;a.style.display='block';details.append(a);}
- const phone=form?.elements.public_phone?.value.trim();if(phone){const a=document.createElement('a');a.href='tel:'+phone.replace(/[^+0-9]/g,'');a.textContent=phone;a.style.display='block';details.append(a);}
- box.append(details);
- const specialtiesValue=readRows(specialties,['name','description']).filter(x=>x.name);
- if(specialtiesValue.length){const section=document.createElement('section');section.className='provider-profile-section provider-offers-section';section.append(text('h4','Unsere Angebote'));const list=document.createElement('div');list.className='provider-offer-pills';for(const item of specialtiesValue){list.append(text('span',item.name,'provider-offer-pill'));}section.append(list);box.prepend(section);}
- const linksValue=readRows(links,['label','url']).filter(x=>x.label&&safeLink(x.url));
- if(linksValue.length){const section=document.createElement('section');section.className='provider-profile-section';section.append(text('h4','Links'));for(const item of linksValue){const a=document.createElement('a');a.textContent=item.label;a.href=safeLink(item.url);a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';section.append(a);}box.append(section);}
- // The old generic description and website button are replaced by structured sections.
- Array.from(card.children).filter(el=>el.tagName==='P').forEach(el=>el.remove());
- card.querySelector('a.button.account-secondary')?.remove();
- card.append(box);
+ if(!pagePreview||!currentUser)return;
+ const value=name=>form.elements[name]?.value?.trim()||'';
+ const fields={};for(const name of ['company','category','location','postal_code','city','website','public_email','public_phone','about_text'])fields[name]=value(name);
+ renderProviderProfile(pagePreview,{...fields,...readDetails(),logo_path:logoPath,banner_path:bannerPath,
+  specialties:readRows(specialties,['name']),social_links:readRows(links,['label','url']).filter(x=>x.label&&safeLink(x.url)),
+  photos:previewPhotos,courses:previewCourses,reviews:previewReviews},{preview:true});
 }
-const observer=new MutationObserver(renderPreviewExtras);
-if(publicPreview)observer.observe(publicPreview,{childList:true});
-async function loadCourses(){
- if(!currentUser||!coursesPreview)return;
- const {data,error}=await client.from('provider_courses').select('id,title,description,venue,starts_at,price,seats,active').eq('provider_id',currentUser.id).order('starts_at',{ascending:true});
- coursesPreview.replaceChildren();
- if(error){coursesPreview.append(text('p','Kurse konnten nicht geladen werden.'));return;}
- const active=(data||[]).filter(c=>c.active);
- coursesPreview.append(text('h3','Kurse dieses Anbieters'));
- if(!active.length){coursesPreview.append(text('p','Momentan sind keine Kurse veröffentlicht.'));return;}
- const formatter=new Intl.DateTimeFormat('de-CH',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
- for(const c of active){
-  const article=document.createElement('article');article.className='provider-course-item';
-  article.append(text('h4',c.title),text('p',formatter.format(new Date(c.starts_at))+' · '+(window.SpontiPlaces?.format(c.venue)||c.venue)+' · CHF '+Number(c.price).toFixed(2)));
-  if(c.description)article.append(text('p',c.description));coursesPreview.append(article);
+// Kurse und Bewertungen wie auf der öffentlichen Seite; vor der Freigabe die eigenen aktiven Kurse.
+async function loadPreviewData(){
+ if(!currentUser||!pagePreview)return;
+ const user=currentUser;
+ const [page,photos]=await Promise.all([
+  client.rpc('public_provider_page',{p_id:user.id}),
+  client.from('provider_photos').select('storage_path').eq('provider_id',user.id).order('created_at',{ascending:true})
+ ]);
+ const isPublic=!page.error&&!!page.data;
+ let courses=page.data?.courses||[];
+ if(!isPublic){
+  const own=await client.from('provider_courses').select('id,title,category,venue,starts_at,ends_at,price,seats,image_url').eq('provider_id',user.id).eq('active',true).gt('starts_at',new Date().toISOString()).order('starts_at',{ascending:true});
+  courses=own.data||[];
  }
+ if(currentUser?.id!==user.id)return;
+ previewCourses=courses;previewReviews=page.data?.reviews||[];previewPhotos=(photos.data||[]).map(row=>row.storage_path);
+ if(pageLink){pageLink.hidden=!isPublic;pageLink.href='/anbieterprofil?id='+encodeURIComponent(user.id);}
+ if(pageState&&!page.error)pageState.textContent=isPublic?'So sehen Interessierte deine Seite. Angaben und Bilder änderst du unter «Kontodaten».':'So wird deine Seite aussehen. Öffentlich sichtbar ist sie, sobald Sponti dein Konto freigegeben hat. Angaben und Bilder änderst du unter «Kontodaten».';
+ renderPreviewExtras();
 }
 async function refresh(){
  if(loading)return;loading=true;
  try{
   const {data:{user}}=await client.auth.getUser();currentUser=user;
-  if(!user){logoPath=null;bannerPath=null;specialties?.replaceChildren();links?.replaceChildren();logoPreview?.replaceChildren();bannerPreview?.replaceChildren();coursesPreview?.replaceChildren();return;}
-  const {data,error}=await client.from('provider_profiles').select('about_text,specialties,social_links,logo_path,banner_path').eq('user_id',user.id).maybeSingle();
+  if(!user){logoPath=null;bannerPath=null;specialties?.replaceChildren();links?.replaceChildren();logoPreview?.replaceChildren();bannerPreview?.replaceChildren();pagePreview?.replaceChildren();previewCourses=[];previewReviews=[];previewPhotos=[];return;}
+  const {data,error}=await client.from('provider_profiles').select('about_text,specialties,social_links,logo_path,banner_path,audiences,languages,good_to_know,arrival_info').eq('user_id',user.id).maybeSingle();
   if(error){notify('Weitere Profildaten konnten nicht geladen werden: '+error.message);return;}
   form.elements.about_text.value=data?.about_text||'';
+  for(const name of choiceNames)for(const input of form.querySelectorAll('input[name="'+name+'"]'))input.checked=(data?.[name]||[]).includes(input.value);
+  for(const name of detailTexts)form.elements[name].value=data?.[name]||'';
   logoPath=data?.logo_path||null;
   bannerPath=data?.banner_path||null;
   specialties.replaceChildren();links.replaceChildren();
   for(const item of Array.isArray(data?.specialties)?data.specialties:[])addSpecialty(item);
   for(const item of Array.isArray(data?.social_links)?data.social_links:[])addLink(item);
-  renderLogo();renderBanner();renderPreviewExtras();await loadCourses();
+  renderLogo();renderBanner();renderPreviewExtras();await loadPreviewData();
  }catch(error){notify(error.message||'Profil konnte nicht geladen werden.');}
  finally{loading=false;}
 }
@@ -232,6 +219,5 @@ bannerInput?.addEventListener('change',async()=>{
 });
 
 client.auth.onAuthStateChange(()=>setTimeout(refresh,0));
-root?.querySelector('[data-new-course]')?.addEventListener('click',()=>setTimeout(loadCourses,300));
-root?.querySelector('[data-provider-form="course"]')?.addEventListener('submit',()=>setTimeout(loadCourses,900));
+root?.querySelectorAll('[data-board-tab="preview"]').forEach(button=>button.addEventListener('click',loadPreviewData));
 refresh();
