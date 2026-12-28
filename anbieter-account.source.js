@@ -26,8 +26,8 @@ const resetForm=root.querySelector('[data-provider-reset-form]');
 resetForm.onsubmit=async event=>{
  event.preventDefault();if(busy||!resetForm.reportValidity())return;
  const email=String(new FormData(resetForm).get('email')).trim();busy=true;const button=resetForm.querySelector('button');button.disabled=true;
- try{const result=await c.auth.resetPasswordForEmail(email,{redirectTo:new URL('/anbieter.html',location.origin).href});if(result.error)throw result.error;msg('Falls ein Konto mit dieser E-Mail-Adresse besteht, erhältst du einen Link zum Festlegen eines neuen Passworts.');}
- catch(error){msg(/sending|smtp|username/i.test(error.message)?'Die E-Mail konnte gerade nicht gesendet werden. Bitte kontaktiere Sponti.':error.message,true);}
+ const note=(text,isError=false)=>{const el=resetForm.querySelector("[data-reset-result]");el.textContent=text;el.hidden=!text;el.classList.toggle("is-error",isError);if(text)el.scrollIntoView({behavior:"smooth",block:"center"})};note("");try{const result=await c.auth.resetPasswordForEmail(email,{redirectTo:new URL('/anbieter.html',location.origin).href});if(result.error)throw result.error;note(`Wir haben den Passwort-Link an ${email} geschickt, falls es dazu ein Sponti-Konto gibt. Schau auch im Spam-Ordner nach. Kommt in ein paar Minuten nichts an, hast du dich vermutlich mit einer anderen E-Mail-Adresse registriert. Probiere es dann mit dieser oder schreib an info@sponti-switzerland.ch.`);}
+ catch(error){note(/sending|smtp|username/i.test(error.message)?'Die E-Mail konnte gerade nicht gesendet werden. Bitte kontaktiere Sponti.':error.message,true);}
  finally{busy=false;button.disabled=false;}
 };
 const linkError=new URLSearchParams(location.hash.slice(1)).get('error_description');

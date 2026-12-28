@@ -150,7 +150,7 @@ if(root){
     if(r.error)throw r.error;profile={...profile,interest:values.interest,channel:values.channel};sectionMessage('[data-preferences-status]','Deine Kursinfos-Einstellungen wurden gespeichert.');message('Deine Auswahl wurde gespeichert.');
    }
    if(type==='password'){if(password!==String(data.get('confirm')||''))throw new Error('Die Passwörter stimmen nicht überein.');const r=await client.auth.updateUser({password});if(r.error)throw r.error;form.reset();recovery=false;draw();message('Dein Passwort wurde geändert.');}
-   if(type==='reset'){const r=await client.auth.resetPasswordForEmail(email,{redirectTo});if(r.error)throw r.error;message('Falls ein Konto mit dieser E-Mail-Adresse besteht, bekommst du einen Link zum Zurücksetzen.');}
+   if(type==='reset'){const r=await client.auth.resetPasswordForEmail(email,{redirectTo});if(r.error)throw r.error;message(`Wir haben den Passwort-Link an ${email} geschickt, falls es dazu ein Sponti-Konto gibt. Schau auch im Spam-Ordner nach. Kommt in ein paar Minuten nichts an, hast du dich vermutlich mit einer anderen E-Mail-Adresse registriert. Probiere es dann mit dieser oder schreib an info@sponti-switzerland.ch.`);}
   });
  }));
  function setMode(mode){root.querySelectorAll('[data-account-panel]').forEach(panel=>panel.hidden=panel.dataset.accountPanel!==mode);root.querySelectorAll('[data-account-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.accountMode===mode)));message(status?.textContent||'');}

@@ -137,3 +137,11 @@ body.account-page .provider-choice label:has(input:checked){border-color:#15574e
 body.account-page .provider-choice label:has(input:focus-visible){outline:2px solid #15574e;outline-offset:2px}
 html body.account-page .provider-choice input[type="checkbox"]{margin:0!important}
 body.account-page #provider-application-form .provider-choice{margin:0}
+
+/* Anbieter-Login: Bereich «Passwort vergessen» mit genug Abstand */
+.provider-reset{margin:28px 0 32px}
+.provider-reset summary{padding:6px 0;cursor:pointer}
+.provider-reset form{margin-top:20px}
+.provider-reset form .button{margin-top:8px}
+.provider-reset [data-reset-result]{margin:20px 0 0}
+.provider-reset + .account-legal-info{margin-top:0;padding-top:24px}
