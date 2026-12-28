@@ -43,14 +43,37 @@ test('Erfahrung teilen: Anbieter lässt sich von Hand eingeben', async ({page, b
   expect(backend.callsTo(RPC + 'submit_course_review')[0].body).toMatchObject({p_rating: 5, p_provider: null, p_provider_name: 'Töpferei Muster'});
 });
 
+test('Sponti selbst lässt sich ohne Kurs und Anbieter bewerten', async ({page, backend}) => {
+  backend.handle('POST', RPC + 'list_public_providers', [provider]);
+  backend.handle('POST', RPC + 'submit_sponti_review', {saved: true});
+  await page.goto('/erfahrungen');
+  const form = page.locator('#review-form');
+  await expect(form.locator('[name=provider]')).toBeVisible();
+  await form.getByRole('radio', {name: 'Sponti als Website'}).check();
+  for (const name of ['course', 'provider', 'provider_name']) await expect(form.locator(`[name=${name}]`)).toBeHidden();
+  await form.locator('[name=name]').fill('Anna Test');
+  await form.locator('[name=review]').fill('Schnell gebucht und alles klar erklärt.');
+  await form.getByRole('radio', {name: '5 Sterne'}).check();
+  if (process.env.SHOT_FORM) await form.screenshot({path: `${process.env.SHOT_FORM}-${test.info().project.name}.png`});
+  await form.locator('button[type=submit]').click();
+  await expect(form).toContainText('wurde gespeichert');
+  expect(backend.callsTo(RPC + 'submit_sponti_review')[0].body).toEqual({p_name: 'Anna Test', p_review: 'Schnell gebucht und alles klar erklärt.', p_rating: 5});
+  // Nach dem Absenden steht das Formular wieder auf «Einen Kurs».
+  await expect(form.locator('[name=course]')).toBeVisible();
+  await expect(form.locator('[name=provider]')).toBeVisible();
+});
+
 test('Veröffentlichte Bewertung zeigt Sterne und Kursanbieter', async ({page, backend}) => {
   backend.handle('POST', RPC + 'list_public_providers', []);
   backend.handle('GET', '/rest/v1/course_reviews', [{id: '1', name: 'Anna', course: 'Yoga', review: 'Sehr schöner Kurs.', rating: 4, provider_name: provider.company, course_id: 'c1', reply: ''},
-    {id: '2', name: 'Ben', course: 'Tanz', review: 'Hat Spass gemacht.', rating: 5, provider_name: '', course_id: null, reply: ''}]);
+    {id: '2', name: 'Ben', course: 'Tanz', review: 'Hat Spass gemacht.', rating: 5, provider_name: '', course_id: null, reply: ''},
+    {id: '3', name: 'Cem', course: 'Sponti', review: 'Einfach zu buchen.', rating: 5, provider_name: '', course_id: null, subject: 'sponti', reply: ''}]);
+
   await page.goto('/erfahrungen');
   await expect(page.locator('#story-grid')).toContainText('Yoga · ' + provider.company);
   await expect(page.locator('#story-grid').getByLabel('4 von 5 Sternen')).toBeVisible();
   await expect(page.locator('#story-grid').getByText('Über Sponti gebucht')).toHaveCount(1);
+  await expect(page.locator('#story-grid')).toContainText('Bewertung zu Sponti');
   // Ohne Anbieter in der Liste bleibt das Textfeld.
   await expect(page.locator('[name=provider_name]')).toBeVisible();
 });

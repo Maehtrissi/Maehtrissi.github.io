@@ -31,3 +31,13 @@
 
 /* Bewertung zu einer echten Buchung */
 .testimonial-meta .sponti-review-booked{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:#175b4d}
+
+/* Auswahl: Kurs oder Sponti bewerten */
+.review-subject{display:flex;flex-wrap:wrap;gap:10px;border:0;margin:0;padding:0;min-width:0}
+.review-subject legend{padding:0;margin-bottom:6px;font-size:11px;font-weight:700;color:#19342d}
+.review-form .review-subject label{position:relative;display:block;flex:1 1 150px;cursor:pointer}
+.review-form .review-subject input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.review-subject span{display:block;padding:13px 16px;border:1.5px solid #cfdccf;border-radius:12px;background:#fff;font-size:14px;text-align:center}
+.review-subject label:hover span{border-color:#175b4d}
+.review-subject input:checked+span{border-color:#175b4d;background:#175b4d;color:#fff}
+.review-subject input:focus-visible+span{outline:2px solid #df7c49;outline-offset:2px}
