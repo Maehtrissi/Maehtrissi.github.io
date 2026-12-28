@@ -56,30 +56,8 @@ html body.provider-page{background:#fdf4e7!important}
 .ka-ui-mail img{width:34px;height:34px;object-fit:contain}
 .ka-ui-mail span{display:block;margin-top:6px}
 
-/* Rechner */
-.ka-calc{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;margin-top:104px;padding:52px;border-radius:28px;background:#15473d;color:#fff}
+.ka-page .ka-calc{margin-top:104px}
 .ka-page .ka-calc h2{color:#fff}
-.ka-page .ka-calc h2 em{color:#f9b98f}
-.ka-calc-input>p{margin:0 0 26px}
-.ka-calc label{display:flex;align-items:baseline;justify-content:space-between;font-size:17px;font-weight:600}
-.ka-calc output{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.ka-calc input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:6px 0 22px;background:transparent;cursor:pointer}
-.ka-calc input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,#f3a765 var(--fill,50%),#3b6b5f var(--fill,50%))}
-.ka-calc input::-moz-range-track{height:8px;border-radius:8px;background:#3b6b5f}
-.ka-calc input::-moz-range-progress{height:8px;border-radius:8px;background:#f3a765}
-.ka-calc input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border:0;border-radius:50%;background:#fffdfa;box-shadow:0 3px 10px rgba(0,0,0,.3)}
-.ka-calc input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fffdfa;box-shadow:0 3px 10px rgba(0,0,0,.3)}
-.ka-calc input:focus-visible{outline:2px solid #f3a765;outline-offset:4px;border-radius:8px}
-.ka-receipt{padding:32px;border-radius:20px;background:#fffdfa;color:#19342d}
-.ka-receipt-main{margin:0}
-.ka-receipt-main span{display:block;font-weight:600}
-.ka-receipt-main strong{display:block;color:#15473d;font-size:clamp(38px,4.4vw,56px);font-weight:700;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ka-split{overflow:hidden;height:14px;margin:18px 0 20px;border-radius:14px;background:#ee8a4f}
-.ka-split i{display:block;height:100%;border-right:3px solid #fffdfa;background:#2c6b55;transition:width .3s ease}
-.ka-receipt dl{display:grid;gap:10px;margin:0}
-.ka-receipt dl div{display:flex;justify-content:space-between;gap:16px;font-size:16px}
-.ka-receipt dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ka-page .ka-receipt-note{margin:18px 0 0;padding-top:16px;border-top:1px solid #f0e4d8;font-size:14px;line-height:1.5}
 
 /* Preise */
 .ka-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:32px}
@@ -147,9 +125,8 @@ html body.provider-page{background:#fdf4e7!important}
 .sponti-partner-form:has([data-partner-success]:not([hidden])) :is(.sponti-form-intro,.sponti-form-group,.sponti-form-required-note){display:none!important}
 
 @media(max-width:960px){
-  .ka-hero,.ka-calc,.ka-fit,.ka-faq,.ka-apply{grid-template-columns:minmax(0,1fr)}
+  .ka-hero,.ka-fit,.ka-faq,.ka-apply{grid-template-columns:minmax(0,1fr)}
   .ka-hero{gap:36px}
-  .ka-calc{gap:32px}
   .ka-fit,.ka-faq{gap:24px}
   .ka-apply{gap:40px}
   .ka-apply-copy{position:static}
@@ -158,7 +135,8 @@ html body.provider-page{background:#fdf4e7!important}
 }
 @media(max-width:700px){
   .ka-page{width:calc(100% - 40px);padding:32px 0 60px}
-  .ka-section,.ka-calc{margin-top:68px}
+  .ka-section,.ka-page .ka-calc{margin-top:68px}
+  .ka-page .ka-calc{margin-inline:-8px}
   .ka-hero-copy p{margin:18px 0 24px;font-size:17px}
   .ka-actions .button{flex:1 1 auto;justify-content:center;text-align:center}
   .ka-room{margin:0 -8px;border-radius:24px}
@@ -166,8 +144,6 @@ html body.provider-page{background:#fdf4e7!important}
   .ka-steps,.ka-prices,.ka-commission,.ka-tool-list{grid-template-columns:minmax(0,1fr)}
   .ka-steps{gap:36px}
   .ka-mock{height:auto;min-height:220px}
-  .ka-calc{margin-inline:-8px;padding:32px 20px 20px;border-radius:24px}
-  .ka-receipt{padding:24px 20px}
   .ka-price{padding:28px 24px}
   .ka-commission{gap:18px;padding:26px 24px}
   .ka-tools{gap:14px}
