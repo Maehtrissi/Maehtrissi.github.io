@@ -561,3 +561,16 @@ if (siteMenu && siteMenuTrigger) {
  const run=()=>{scan(document.body);const observer=new MutationObserver(records=>{for(const record of records){for(const n of record.addedNodes){if(n.nodeType===1&& !n.matches(skip))scan(n);else if(n.nodeType===3&&n.parentElement&&!n.parentElement.closest(skip))scan(n.parentElement);}}});observer.observe(document.body,{childList:true,subtree:true});};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
+
+// Kontomenü: Wer als Kursanbieter angemeldet ist, sieht „Mein Anbieterkonto“ statt der Anmeldung.
+(function(){
+ const links=document.querySelectorAll('.account-selector-menu a[href="/anbieter"]');
+ if(!links.length)return;
+ const signedIn=()=>{try{return Boolean(JSON.parse(localStorage.getItem('sponti-provider-auth'))?.refresh_token);}catch{return false;}};
+ const update=()=>{const active=signedIn();links.forEach(link=>{link.textContent=active?'Mein Anbieterkonto':'Als Kursanbieter anmelden';});};
+ update();
+ // An- und Abmelden passiert ohne Neuladen: beim Öffnen des Menüs, bei der Rückkehr und aus anderen Tabs neu prüfen.
+ document.querySelectorAll('details.account-selector>summary').forEach(summary=>summary.addEventListener('click',update));
+ window.addEventListener('pageshow',update);
+ window.addEventListener('storage',update);
+})();
