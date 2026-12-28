@@ -80,6 +80,56 @@ test.describe('Kurse entdecken: Die nächsten Kurse', () => {
     await expect(page.getByRole('switch', {name: 'Heute noch freie Plätze'})).toBeChecked();
     await expect(list).toHaveCount(0);
   });
+
+  test('«Heute noch freie Plätze» auf der Startseite stellt den Filter auf /kurse ein', async ({page, backend}) => {
+    // Feste Uhrzeit, damit «heute» auch bei einem Testlauf am Abend noch buchbare Kurse hat.
+    await page.clock.setFixedTime(new Date('2026-12-28T08:00:00Z'));
+    await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
+    backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
+    backend.handle('GET', '/rest/v1/courses', [
+      course(1, {starts_at: '2026-12-28T17:00:00Z'}), course(2, {starts_at: '2026-12-29T17:00:00Z'})]);
+    await page.goto('/');
+    await page.getByRole('link', {name: 'Heute noch freie Plätze'}).click();
+    await expect(page).toHaveURL(/\/kurse\?heute=1$/);
+    await expect(page.getByRole('switch', {name: 'Heute noch freie Plätze'})).toBeChecked();
+    await expect(page.locator('.kurse-filter-today')).toBeInViewport();
+    await expect(page.locator('.course-card:visible h2')).toHaveText(['Kurs 1']);
+  });
+
+  test('«Alle Filter zurücksetzen» hebt jede Auswahl auf, auch die aus der Adresse', async ({page, backend}) => {
+    await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
+    backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
+    backend.handle('GET', '/rest/v1/courses', [
+      course(1, {price: 20, region: 'zug', category: 'yoga-wellness'}), course(2, {price: 90, region: 'luzern', category: 'tanz-bewegung'})]);
+    const cards = page.locator('.course-card:visible');
+    const reset = page.getByRole('button', {name: 'Alle Filter zurücksetzen'});
+    await page.goto('/kurse');
+    await expect(cards).toHaveCount(2);
+    await expect(reset).toBeDisabled();
+
+    await page.goto('/kurse?ort=zug&filter=yoga-wellness&datum=2030-01-01&heute=1');
+    await expect(page.locator('#course-status')).toContainText('Keine Kurse für diese Auswahl');
+    await page.locator('#sponti-quick-price').fill('10');
+    await page.getByRole('button', {name: 'Wochentag wählen'}).click();
+    await page.getByRole('option', {name: 'Montag'}).click();
+    await page.getByRole('button', {name: 'Uhrzeit wählen'}).click();
+    await page.getByRole('option', {name: 'Abend'}).click();
+    await page.locator('h1').first().click();
+    await reset.click();
+    await expect(cards).toHaveCount(2);
+    await expect(page.locator('.kurse-filter .sponti-dropdown-value')).toHaveText(['Alle Orte', 'Alle Tage', 'Alle Kategorien', 'Alle Uhrzeiten']);
+    await expect(page.getByRole('switch', {name: 'Heute noch freie Plätze'})).not.toBeChecked();
+    await expect(page.locator('#sponti-quick-price-value')).toHaveText('Alle Preise');
+    await expect(page.locator('#sponti-applied-date')).toBeHidden();
+    await expect(page).toHaveURL(/\/kurse$/);
+    await expect(reset).toBeDisabled();
+
+    // Frei eingetippter Ort aus der Adresse
+    await page.goto('/kurse?ort=nirgendwo');
+    await expect(cards).toHaveCount(0);
+    await reset.click();
+    await expect(cards).toHaveCount(2);
+  });
 });
 
 test('Balken zeigt freie Plätze im Verhältnis zu allen Plätzen', async ({page, backend}) => {
