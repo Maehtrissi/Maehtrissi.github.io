@@ -21,13 +21,15 @@
 .pp .pp-facts{display:flex;flex-wrap:wrap;gap:4px 0;margin:8px 0 0;color:#4d5f58;font-size:15px;line-height:1.5}
 .pp-facts span:not(:last-child)::after{content:"·";margin:0 9px;color:#a55d37}
 
-.pp-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;margin-top:20px}
-.pp-layout.is-single{grid-template-columns:minmax(0,1fr)}
-.pp-main,.pp-side{display:grid;gap:20px;min-width:0}
-.pp-card{padding:28px 32px}
-.pp-side .pp-card{padding:24px}
-.pp .pp-title{margin:0 0 16px;color:#19342d;font:600 24px/1.25 "Playfair Display",serif;letter-spacing:-.01em}
-.pp-side .pp-title{font-size:20px}
+.pp-tabs{position:relative;display:flex;gap:6px;margin-top:20px;padding:0 8px;overflow-x:auto;border-bottom:1px solid #dcd6c9;scrollbar-width:none}
+.pp-tabs.has-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.pp-tabs::-webkit-scrollbar{display:none}
+.pp button.pp-tab{flex:none;min-height:48px;padding:12px 18px;border:0;border-bottom:3px solid transparent;border-radius:12px 12px 0 0;background:transparent;color:#4d5f58;font:600 15px/1.3 "DM Sans",sans-serif;white-space:nowrap;cursor:pointer}
+.pp button.pp-tab:hover{color:#155047;background:rgba(255,254,250,.7)}
+.pp button.pp-tab[aria-selected="true"]{border-bottom-color:#e2743c;background:#fffefa;color:#155047}
+.pp button.pp-tab:focus-visible{outline-offset:-3px}
+.pp-card{margin-top:20px;padding:28px 32px}
+.pp-card:focus{outline:none}
 .pp .pp-text{max-width:68ch;margin:0;color:#3f564c;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .pp .pp-hint{font-style:italic}
 .pp a.pp-link{display:inline-block;margin-top:10px;color:#155047;font-weight:700;text-underline-offset:3px}
@@ -51,15 +53,15 @@
 .pp button.pp-more{display:block;width:100%;margin-top:14px;padding:12px;border:1px solid #cadbc9;border-radius:999px;background:transparent;color:#155047;font:700 15px/1.3 "DM Sans",sans-serif;cursor:pointer}
 .pp button.pp-more:hover{background:#edf4e9}
 .pp ul.pp-pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.pp-title+.pp-pills{margin-top:0}
+.pp-pills:first-child{margin-top:0!important}
 .pp-pills li{padding:7px 14px;border-radius:999px;background:#e8f0e2;color:#28523e;font-size:14px;font-weight:600;line-height:1.35}
 
-.pp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.pp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .pp-gallery button{display:block;padding:0;border:0;border-radius:14px;background:#e4ede0;overflow:hidden;cursor:zoom-in}
-.pp-gallery img{display:block;width:100%;height:150px;object-fit:cover}
+.pp-gallery img{display:block;width:100%;height:210px;object-fit:cover}
 
 .pp-review{padding:18px 0;border-top:1px solid #ece4da}
-.pp-title+.pp-review{padding-top:0;border-top:0}
+.pp-review:first-child{padding-top:0;border-top:0}
 .pp-review:last-child{padding-bottom:0}
 .pp-stars{display:block;margin-bottom:6px;color:#c9782f;font-size:16px;letter-spacing:2px}
 .pp .pp-review-meta{margin:8px 0 0;color:#4d5f58;font-size:14px}
@@ -77,24 +79,20 @@
 .pp-contact+.pp-socials{margin-top:18px}
 .pp-socials a{padding:8px 14px;border:1px solid #cadbc9;border-radius:999px;color:#155047;font-size:14px;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
 .pp-socials a:hover{background:#edf4e9}
-.pp-details{display:grid;gap:16px;margin:0}
+.pp-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;margin:0}
 .pp-details dt{color:#4d5f58;font-size:14px}
 .pp-details dd{margin:3px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 
-@container (min-width:901px) and (max-width:1000px){
-  .pp a.pp-course{grid-template-columns:48px minmax(0,1fr) auto auto}
-  .pp-course-media{display:none}
-}
-@container (max-width:900px){
-  .pp-layout{grid-template-columns:minmax(0,1fr)}
-}
 @container (max-width:680px){
   .pp-banner{height:160px}
   .pp-identity{align-items:flex-start;gap:14px;padding:0 18px 20px}
   .pp-logo{width:76px;height:76px;margin-top:-26px}
   .pp-logo-letter{font-size:32px}
   .pp-names{padding-top:14px}
-  .pp-card,.pp-side .pp-card{padding:22px 18px}
+  .pp-tabs{gap:2px;padding:0}
+  .pp button.pp-tab{padding:12px 14px}
+  .pp-card{margin-top:14px;padding:22px 18px}
+  .pp-details{grid-template-columns:minmax(0,1fr);gap:18px}
   .pp a.pp-course{grid-template-columns:44px minmax(0,1fr) 72px;gap:12px 14px;padding:18px 0}
   .pp-course-media{grid-area:1/3;width:72px;height:72px}
   .pp-course-date{grid-area:1/1;align-self:start}

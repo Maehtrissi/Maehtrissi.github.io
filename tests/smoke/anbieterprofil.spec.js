@@ -24,10 +24,23 @@ test.describe('Öffentliche Anbieterseite', () => {
     await expect(page.locator('.pp-course').first()).toContainText('Noch 1 Platz');
     await page.getByRole('button', {name: 'Alle 5 Kurse anzeigen'}).click();
     await expect(page.locator('.pp-course:visible')).toHaveCount(5);
+    const tab = (name) => page.getByRole('tab', {name});
+    await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Über uns', 'Gut zu wissen', 'Bewertungen', 'Kontakt']);
+    await expect(page.locator('.pp-details')).toBeHidden();
+    await tab('Kontakt').click();
+    await expect(page.locator('.pp-course').first()).toBeHidden();
+    await expect(page).toHaveURL(/#kontakt$/);
     await expect(page.getByRole('link', {name: 'Teststrasse 1, 6300 Zug'})).toHaveAttribute('href', /google\.com\/maps/);
     await expect(page.getByRole('link', {name: 'studio-beispiel.ch'})).toBeVisible();
     await expect(page.locator('.pp-socials a')).toHaveCount(1);
+    await tab('Kontakt').press('ArrowLeft');
+    await expect(tab('Bewertungen')).toBeFocused();
+    await expect(page.locator('.pp-review').first()).toBeVisible();
+    await tab('Gut zu wissen').click();
+    await expect(page.locator('.pp-details')).toBeVisible();
     await expect(page.locator('.pp-details')).toContainText('Deutsch, Englisch');
+    await page.reload();
+    await expect(page.locator('.pp-details')).toBeVisible();
     await expect(page.locator('.pp-review').nth(1)).toContainText('<b>Gut</b> erklärt.');
     expect(backend.callsTo('/rest/v1/rpc/public_provider_page')[0].body).toEqual({p_id: ID});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -37,7 +50,7 @@ test.describe('Öffentliche Anbieterseite', () => {
     backend.handle('POST', '/rest/v1/rpc/public_provider_page', provider({about_text: '', description: '', specialties: [], social_links: [], languages: [], audiences: [],
       arrival_info: '', good_to_know: '', courses: [], reviews: []}));
     await page.goto('/anbieterprofil.html?id=' + ID);
-    await expect(page.getByRole('heading', {level: 2})).toHaveText(['Nächste Kurse', 'Kontakt']);
+    await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Kontakt']);
     await expect(page.getByRole('link', {name: 'Andere Kurse entdecken'})).toBeVisible();
   });
 

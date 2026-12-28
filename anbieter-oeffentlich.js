@@ -1,5 +1,5 @@
 // Öffentliche Anbieterseite: lädt alle Angaben mit einem Aufruf (docs/migration-anbieterseite.sql).
-import {renderProviderProfile} from '/sponti-provider-profile.js?v=20261228';
+import {renderProviderProfile} from '/sponti-provider-profile.js?v=reiter-20261228';
 
 const API = 'https://ehifskiigrfpxeiruyxr.supabase.co';
 const KEY = 'sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy';
@@ -22,8 +22,8 @@ async function load() {
   const provider = await response.json();
   if (!provider?.provider_id) throw new Error('Dieses Anbieterprofil ist nicht öffentlich verfügbar.');
   document.title = provider.company + ' | Sponti Schweiz';
-  renderProviderProfile(output, provider);
   status.hidden = true;
   output.hidden = false;
+  renderProviderProfile(output, provider);
 }
 load().catch((error) => { status.textContent = error.message; });
