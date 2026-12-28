@@ -24,12 +24,23 @@
 @media(max-width:960px){.ka-calc{grid-template-columns:minmax(0,1fr);gap:32px}}
 @media(max-width:700px){.ka-calc{padding:32px 20px 20px;border-radius:24px}.ka-receipt{padding:24px 20px}}
 
-/* Im Anbieterkonto ist neben der Navigation weniger Platz. */
-.sponti-provider-dashboard .ka-calc{gap:40px;margin:20px 0 24px;padding:36px;border-radius:24px}
-.sponti-provider-dashboard .ka-calc h3{margin:0 0 12px;color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:clamp(26px,2.6vw,34px);font-weight:600;line-height:1.18}
-.sponti-provider-dashboard .ka-calc-input>p{color:#fff}
-.sponti-provider-dashboard .ka-calc input{min-height:0;margin:6px 0 22px;padding:0;border:0;background:transparent;box-shadow:none}
-.sponti-provider-dashboard .ka-calc :is(.ka-receipt-main,.ka-receipt-note){color:#19342d}
-.sponti-provider-dashboard .ka-receipt-main strong{font-size:clamp(34px,3.4vw,46px)}
-@media(max-width:1180px){.sponti-provider-dashboard .ka-calc{grid-template-columns:minmax(0,1fr);gap:28px}}
-@media(max-width:700px){.sponti-provider-dashboard .ka-calc{padding:26px 18px 18px;border-radius:20px}}
+/* Im Anbieterkonto: gleiche Regler, aber im hellen Stil des Kontos (Wunsch Luca, 28.12.2026). */
+.sponti-provider-dashboard .ka-calc{gap:36px;margin:20px 0 24px;padding:22px;border:1px solid #dbe6db;border-radius:18px;background:#f6f8f2;color:#173e30}
+.sponti-provider-dashboard .ka-calc h3{margin:0 0 10px;font-size:19px}
+.sponti-provider-dashboard .ka-calc-input>p{margin:0 0 20px;line-height:1.6}
+.sponti-provider-dashboard .ka-calc label{font-size:16px}
+.sponti-provider-dashboard .ka-calc output{font-size:19px}
+.sponti-provider-dashboard .ka-calc input{min-height:0;margin:6px 0 16px;padding:0;border:0;background:transparent;box-shadow:none}
+.sponti-provider-dashboard .ka-calc input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#2c6b55 var(--fill,50%),#d3e0d4 var(--fill,50%))}
+.sponti-provider-dashboard .ka-calc input::-moz-range-track{background:#d3e0d4}
+.sponti-provider-dashboard .ka-calc input::-moz-range-progress{background:#2c6b55}
+.sponti-provider-dashboard .ka-calc input::-webkit-slider-thumb{border:3px solid #2c6b55;box-shadow:0 2px 6px rgba(23,62,48,.2)}
+.sponti-provider-dashboard .ka-calc input::-moz-range-thumb{box-sizing:border-box;border:3px solid #2c6b55;box-shadow:0 2px 6px rgba(23,62,48,.2)}
+.sponti-provider-dashboard .ka-receipt{padding:22px;border:1px solid #dbe6db;border-radius:14px;background:#fff}
+.sponti-provider-dashboard .ka-calc :is(.ka-receipt-main,.ka-receipt-note){color:#173e30}
+.sponti-provider-dashboard .ka-receipt-main strong{font-size:34px}
+.sponti-provider-dashboard .ka-split{height:10px;margin:14px 0 16px}
+.sponti-provider-dashboard .ka-split i{border-right-color:#fff}
+.sponti-provider-dashboard .ka-calc .ka-receipt-note{margin-top:14px;padding-top:12px;border-top-color:#dbe6db;font-size:13px}
+@media(max-width:1180px){.sponti-provider-dashboard .ka-calc{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:700px){.sponti-provider-dashboard .ka-calc{padding:20px 16px 16px}.sponti-provider-dashboard .ka-receipt{padding:18px 16px}}
