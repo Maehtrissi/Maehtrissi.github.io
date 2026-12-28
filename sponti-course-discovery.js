@@ -137,12 +137,22 @@
   const advancedPrice = byId('filter-price');
   const quickPrice = byId('sponti-quick-price');
 
+  const resetButton = byId('sponti-reset-filters');
+  const hasFilters = () => {
+    const url = new URLSearchParams(location.search);
+    return ['ort', 'filter', 'datum'].some((key) => url.get(key))
+      || [...advanced.querySelectorAll('.filter.active')].some((button) => !isAll(button.dataset.filter || button.dataset.location || button.dataset.day || button.dataset.time))
+      || !!advancedToday?.checked
+      || (!!advancedPrice && advancedPrice.value !== advancedPrice.max);
+  };
+
   function sync() {
     for (const dropdown of dropdowns) dropdown.update();
     document.querySelectorAll('[data-quick-category]').forEach((tile) => {
       tile.setAttribute('aria-pressed', String(!!advanced.querySelector('.filter.active[data-filter="' + tile.dataset.quickCategory + '"]')));
     });
     if (quickToday && advancedToday) quickToday.checked = advancedToday.checked;
+    if (resetButton) resetButton.disabled = !hasFilters();
     if (quickPrice && advancedPrice) {
       quickPrice.value = advancedPrice.value;
       quickPrice.style.setProperty('--price-progress', (advancedPrice.value - quickPrice.min) / (quickPrice.max - quickPrice.min) * 100 + '%');
@@ -178,6 +188,11 @@
     sync();
     scrollToCourses();
   }));
+  resetButton?.addEventListener('click', () => {
+    close();
+    document.dispatchEvent(new Event('sponti:reset-filters'));
+    sync();
+  });
   byId('sponti-show-courses').addEventListener('click', () => {
     const text = query ? query.value.trim() : '';
     if (text !== (params.get('suche') || '')) {
@@ -201,4 +216,10 @@
     if (active && !active.wrap.contains(event.target) && !advanced.contains(event.target)) close();
   });
   sync();
+
+  // «Heute noch freie Plätze» auf der Startseite: Auf dem Handy liegt der eingeschaltete Filter
+  // sonst unterhalb des Bildschirms und es sieht aus, als wäre nichts passiert.
+  if (params.get('heute') === '1' && quickToday && window.matchMedia('(max-width:700px)').matches) {
+    root.querySelector('.kurse-filter')?.scrollIntoView({block: 'start'});
+  }
 })();

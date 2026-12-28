@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/sponti-course-sharing.css?v=20261117" />  <link rel="stylesheet" href="/sponti-checkboxes.css?v=green-unified-20261117" />
   <link rel="stylesheet" href="/sponti-pill-motion.css?v=20261118-uiverse-hover1" />
   <link rel="stylesheet" href="/sponti-kurse-guide.css?v=20261224-kurz" />
-  <link rel="stylesheet" href="/sponti-kurse-hero.css?v=liste-20261225" />
+  <link rel="stylesheet" href="/sponti-kurse-hero.css?v=reset-20261228" />
 <script src="/sponti-form-errors.js?v=20261130" defer></script>
 </head>
     <body class="courses-page">
@@ -75,6 +75,7 @@
               <label class="kurse-filter-field"><span class="kurse-filter-label">Maximalpreis: <output id="sponti-quick-price-value">Alle Preise</output></span><input type="range" class="kurse-filter-price" id="sponti-quick-price" min="0" max="200" step="5" value="200" aria-label="Maximalpreis in CHF"></label>
               <label class="kurse-filter-today"><span>Heute noch freie Plätze</span><input type="checkbox" role="switch" id="sponti-quick-today" class="sponti-cbx-input"><span class="kurse-switch" aria-hidden="true"></span></label>
               <button class="sponti-course-submit" type="button" id="sponti-show-courses">Kurse entdecken <span aria-hidden="true">→</span></button>
+              <button class="kurse-filter-reset" type="button" id="sponti-reset-filters" disabled>Alle Filter zurücksetzen</button>
             </div>
           </div>
           <aside class="kurse-next" aria-labelledby="kurse-next-title">
@@ -238,9 +239,9 @@
     
     <script src="script.js?v=recht-20261209"></script>
     <script src="/sponti-course-sharing.js?v=20261117"></script>
-    <script src="courses.js?v=liste-20261225"></script>
+    <script src="courses.js?v=reset-20261228"></script>
       <script type="module" src="customer-account.js?v=signoff-20261209"></script>
-<script type="module" src="provider-directory.js?v=region-20261124"></script>  <script src="/sponti-course-discovery.js?v=kategorien-20261225" defer></script>
+<script type="module" src="provider-directory.js?v=region-20261124"></script>  <script src="/sponti-course-discovery.js?v=reset-20261228" defer></script>
 <script src="/sponti-favorites.js?v=auth-fixed-20261116" defer></script><script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>
 </html>
 

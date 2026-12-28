@@ -14,10 +14,10 @@
  const placeSlug=selectedPlace.toLocaleLowerCase('de-CH');
  // Mehrere Werte sind mit Komma getrennt: ?ort=zug,zuerich&filter=…&datum=…
  const list=(value)=>value.split(',').map(part=>part.trim()).filter(Boolean);
- const placeSlugs=list(placeSlug).every(place=>slugPlaces.includes(place))?list(placeSlug):[];
- const customPlace=selectedPlace&&!placeSlugs.length&&placeSlug!=='all'?placeSlug:'';
+ let placeSlugs=list(placeSlug).every(place=>slugPlaces.includes(place))?list(placeSlug):[];
+ let customPlace=selectedPlace&&!placeSlugs.length&&placeSlug!=='all'?placeSlug:'';
  const requestedDate=(queryParams.get('datum')||'').trim();
- const selectedDates=list(requestedDate).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date))).sort();
+ let selectedDates=list(requestedDate).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date))).sort();
  const todayRequested=queryParams.get('heute')==='1';
 
  const todayToggle=document.getElementById('filter-today');
@@ -61,6 +61,20 @@
   }
   applyFilters();
  }));
+ // «Alle Filter zurücksetzen» auf /kurse (Knopf in sponti-course-discovery.js): auch Vorgaben aus der Adresse vergessen.
+ document.addEventListener('sponti:reset-filters',()=>{
+  const url=new URL(location.href);
+  for(const key of ['ort','filter','datum','heute']){queryParams.delete(key);url.searchParams.delete(key);}
+  history.replaceState(history.state,'',url);
+  customPlace='';selectedDates=[];placeSlugs=[];
+  if(dateNotice)dateNotice.hidden=true;
+  buttons.forEach(b=>{const key=['filter','location','day','time'].find(k=>b.dataset[k]);if(key)b.classList.toggle('active',['alle','all'].includes(b.dataset[key]));});
+  if(todayToggle)todayToggle.checked=false;
+  if(priceSlider)priceSlider.value=priceSlider.max;
+  updatePriceLabel();
+  // Vor dem Laden der Kurse steht hier noch «Kurse werden geladen …» oder die Fehlermeldung.
+  if(cards.length)applyFilters();
+ });
  const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!=null)el.textContent=text;return el;};
 
  // ---------- «Die nächsten Kurse»: die nächsten vier Termine untereinander, oben auf /kurse ----------
