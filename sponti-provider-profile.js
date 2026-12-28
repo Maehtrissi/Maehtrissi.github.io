@@ -97,18 +97,21 @@ function stars(rating) {
 
 export function renderProviderProfile(target, p, {preview = false} = {}) {
   // In der Vorschau steht die Seite unter einer bestehenden Überschrift.
-  const H1 = preview ? 'h3' : 'h1', H2 = preview ? 'h4' : 'h2', H3 = preview ? 'h5' : 'h3';
+  const H1 = preview ? 'h3' : 'h1', H2 = preview ? 'h4' : 'h2';
   const company = clean(p.company) || 'Dein Unternehmen';
   const rated = list(p.reviews).filter((r) => Number(r.rating) >= 1 && Number(r.rating) <= 5);
   const root = el('div', 'pp');
-  const layout = el('div', 'pp-layout'), main = el('div', 'pp-main'), side = el('aside', 'pp-side');
-  side.setAttribute('aria-label', 'Kontakt und gut zu wissen');
+  const tabs = [];
 
-  function section(parent, title, className = '') {
-    const node = el('section', ('pp-card ' + className).trim());
-    node.append(el(H2, 'pp-title', title));
-    parent.append(node);
-    return node;
+  // Ein Reiter mit seinem Bereich; leere Bereiche werden gar nicht erst angelegt.
+  function section(key, title) {
+    const tab = el('button', 'pp-tab', title), panel = el('section', 'pp-card');
+    tab.type = 'button'; tab.id = 'reiter-' + key;
+    tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', 'bereich-' + key);
+    panel.id = 'bereich-' + key; panel.tabIndex = -1;
+    panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id);
+    tabs.push({key, tab, panel});
+    return panel;
   }
   function pills(items) {
     const row = el('ul', 'pp-pills');
@@ -152,7 +155,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
 
   // ---------- Kurse ----------
   const courses = list(p.courses).filter((c) => c && c.title && Number.isFinite(new Date(c.starts_at).getTime()));
-  const courseBox = section(main, 'Nächste Kurse');
+  const courseBox = section('kurse', 'Kurse');
   if (courses.length) {
     appendLimited(courseBox, courses.map((c) => {
       const start = new Date(c.starts_at), end = c.ends_at ? new Date(c.ends_at) : null, seats = Math.floor(Number(c.seats) || 0);
@@ -167,7 +170,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
       date.append(el('span', '', noDot(formats.weekday.format(start))), el('strong', '', noDot(formats.day.format(start))), el('span', '', noDot(formats.month.format(start))));
       const info = el('span', 'pp-course-info');
       const until = end && end > start ? ' – ' + formats.time.format(end) : ' Uhr';
-      info.append(el(H3, 'pp-course-title', c.title), el('span', 'pp-course-meta', [formats.time.format(start) + until, place(clean(c.venue))].filter(Boolean).join(' · ')));
+      info.append(el(H2, 'pp-course-title', c.title), el('span', 'pp-course-meta', [formats.time.format(start) + until, place(clean(c.venue))].filter(Boolean).join(' · ')));
       const deal = el('span', 'pp-course-deal');
       deal.append(el('strong', '', priceText(c.price)), el('span', '', seats === 1 ? 'Noch 1 Platz' : 'Noch ' + seats + ' Plätze'));
       const cta = el('span', 'pp-course-cta', 'Platz sichern');
@@ -187,16 +190,34 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
   const about = clean(p.about_text) || clean(p.description);
   const offers = list(p.specialties).map((item) => clean(item?.name)).filter(Boolean).slice(0, 30);
   if (about || offers.length || preview) {
-    const box = section(main, 'Über uns');
+    const box = section('ueber-uns', 'Über uns');
     if (about) box.append(el('p', 'pp-text', about));
     else if (preview) box.append(el('p', 'pp-text pp-hint', 'Hier erscheint deine Beschreibung.'));
     if (offers.length) box.append(pills(offers));
   }
 
+  // ---------- Gut zu wissen ----------
+  const audiences = list(p.audiences).map(clean).filter(Boolean), languages = list(p.languages).map(clean).filter(Boolean);
+  const details = [
+    ['Für wen', audiences.join(', ')],
+    ['Kurssprachen', languages.join(', ')],
+    ['Mitbringen und Ablauf', clean(p.good_to_know)],
+    ['Anreise', clean(p.arrival_info)]
+  ].filter(([, value]) => value);
+  if (details.length) {
+    const box = section('gut-zu-wissen', 'Gut zu wissen'), dl = el('dl', 'pp-details');
+    details.forEach(([label, value]) => {
+      const row = el('div');
+      row.append(el('dt', '', label), el('dd', '', value));
+      dl.append(row);
+    });
+    box.append(dl);
+  }
+
   // ---------- Fotos ----------
   const photos = list(p.photos).filter(safePath).slice(0, 5);
   if (photos.length) {
-    const box = section(main, 'Einblicke'), gallery = el('div', 'pp-gallery');
+    const box = section('fotos', 'Fotos'), gallery = el('div', 'pp-gallery');
     photos.forEach((path, index) => {
       const button = el('button');
       button.type = 'button';
@@ -211,7 +232,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
   // ---------- Bewertungen ----------
   const reviews = list(p.reviews).filter((r) => clean(r?.review));
   if (reviews.length) {
-    const box = section(main, 'Bewertungen');
+    const box = section('bewertungen', 'Bewertungen');
     appendLimited(box, reviews.map((r) => {
       const item = el('article', 'pp-review');
       if (rated.includes(r)) item.append(stars(Number(r.rating)));
@@ -242,7 +263,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
   if (website) contactRow('web', new URL(website).hostname.replace(/^www\./, ''), website, true);
   const socials = list(p.social_links).map((entry) => ({label: clean(entry?.label) || 'Link', url: safeUrl(entry?.url)})).filter((entry) => entry.url).slice(0, 20);
   if (contact.children.length || socials.length) {
-    const box = section(side, 'Kontakt');
+    const box = section('kontakt', 'Kontakt');
     if (contact.children.length) box.append(contact);
     if (socials.length) {
       const row = el('div', 'pp-socials');
@@ -251,28 +272,46 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
     }
   }
 
-  // ---------- Gut zu wissen ----------
-  const audiences = list(p.audiences).map(clean).filter(Boolean), languages = list(p.languages).map(clean).filter(Boolean);
-  const details = [
-    ['Für wen', audiences.join(', ')],
-    ['Kurssprachen', languages.join(', ')],
-    ['Mitbringen und Ablauf', clean(p.good_to_know)],
-    ['Anreise', clean(p.arrival_info)]
-  ].filter(([, value]) => value);
-  if (details.length) {
-    const box = section(side, 'Gut zu wissen'), dl = el('dl', 'pp-details');
-    details.forEach(([label, value]) => {
-      const row = el('div');
-      row.append(el('dt', '', label), el('dd', '', value));
-      dl.append(row);
+  // ---------- Reiter ----------
+  const bar = el('div', 'pp-tabs');
+  bar.setAttribute('role', 'tablist');
+  bar.setAttribute('aria-label', 'Bereiche von ' + company);
+  function show(key) {
+    const active = tabs.find((entry) => entry.key === key) || tabs[0];
+    tabs.forEach((entry) => {
+      const on = entry === active;
+      entry.tab.setAttribute('aria-selected', String(on));
+      entry.tab.tabIndex = on ? 0 : -1;
+      entry.panel.hidden = !on;
     });
-    box.append(dl);
+    // Gewählten Reiter merken, damit die Vorschau beim Tippen nicht zurückspringt.
+    target.dataset.activeTab = active.key;
+    const offset = active.tab.offsetLeft - (bar.clientWidth - active.tab.offsetWidth) / 2;
+    bar.scrollLeft = Math.max(0, offset);
+    return active;
   }
-
-  layout.append(main);
-  if (side.children.length) layout.append(side); else layout.classList.add('is-single');
-  root.append(head, layout);
+  function choose(key) {
+    const active = show(key);
+    if (!preview) history.replaceState(null, '', '#' + active.key);
+    return active;
+  }
+  tabs.forEach(({key, tab}, index) => {
+    tab.addEventListener('click', () => choose(key));
+    tab.addEventListener('keydown', (event) => {
+      const next = {ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      choose(tabs[(next + tabs.length) % tabs.length].key).tab.focus();
+    });
+    bar.append(tab);
+  });
+  // Verlauf am rechten Rand zeigt auf dem Handy, dass weitere Reiter folgen.
+  const hint = () => bar.classList.toggle('has-more', bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4);
+  bar.addEventListener('scroll', hint, {passive: true});
+  new ResizeObserver(hint).observe(bar);
+  root.append(head, bar, ...tabs.map((entry) => entry.panel));
   target.replaceChildren(root);
+  show(target.dataset.activeTab || (preview ? '' : location.hash.slice(1)));
 }
 
 function openPhoto(src, alt) {
