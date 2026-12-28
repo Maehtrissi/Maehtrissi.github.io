@@ -22,7 +22,7 @@ async function openPasswordForm(page, backend, user) {
   const form = page.locator('[data-provider-password-form]');
   await form.locator('[name=password]').fill('ein-sicheres-passwort-1');
   await form.locator('[name=confirm]').fill('ein-sicheres-passwort-1');
-  await form.locator('button').click();
+  await form.getByRole('button', {name: 'Passwort speichern'}).click();
   return form;
 }
 
@@ -43,12 +43,12 @@ test('Passwort ändern mit Zwei-Faktor-Konto: fragt den Code ab und speichert da
   expect(updates()).toHaveLength(0);
 
   await code.fill('000000');
-  await form.locator('button').click();
+  await form.getByRole('button', {name: 'Passwort speichern'}).click();
   await expect(status).toContainText('Der Code stimmt nicht');
   expect(updates()).toHaveLength(0);
 
   await code.fill('123 456');
-  await form.locator('button').click();
+  await form.getByRole('button', {name: 'Passwort speichern'}).click();
   await expect(status).toContainText('Dein Passwort wurde gespeichert');
   expect(updates()).toHaveLength(1);
   await expect(code).toHaveCount(0);
