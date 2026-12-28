@@ -26,6 +26,7 @@ const RULES=[
  [/Signup requires a valid password|missing email or phone|Anonymous sign-ins are disabled/i,()=> 'Bitte gib deine E-Mail-Adresse und ein Passwort ein.'],
  [/Unable to validate email address|email_address_invalid|Email address .* is invalid|invalid format/i,()=> 'Diese E-Mail-Adresse ist ungültig. Bitte prüfe die Schreibweise (z. B. name@beispiel.ch).'],
  [/you can only request this after (\d+) seconds?/i,m=> 'Aus Sicherheitsgründen kannst du das erst in '+m[1]+' Sekunden erneut anfordern.'],
+ [/AAL2 session is required|insufficient_aal/i,()=> 'Dein Konto ist mit einem Zwei-Faktor-Code geschützt. Bitte bestätige zuerst den 6-stelligen Code aus deiner Authenticator-App.'],
  [/rate limit|too many requests|over_email_send_rate_limit|over_request_rate_limit/i,()=> 'Zu viele Versuche in kurzer Zeit. Bitte warte einige Minuten und versuche es dann erneut.'],
  [/captcha|turnstile/i,()=> 'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte bestätige sie erneut.'],
  [/Email link is invalid or has expired|otp_expired|token has expired|invalid.*(token|link)|flow_state/i,()=> 'Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.'],

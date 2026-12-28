@@ -21,7 +21,7 @@ body.account-page form[data-account-form="preferences"] nav.customer-board-subna
 @media(max-width:900px){.sponti-dashboard-layout>.customer-board-nav{padding:8px 0 14px;gap:8px}.sponti-dashboard-layout>.customer-board-nav button{width:auto;flex:0 0 auto;min-height:42px;padding:10px 14px;white-space:nowrap}}
 </style><link rel="stylesheet" href="/sponti-other-options.css?v=20261117" /><script defer src="/sponti-other-options.js?v=20261117-custom-inputs-v2"></script>  <link rel="stylesheet" href="/sponti-checkboxes.css?v=green-unified-20261117" />
   <link rel="stylesheet" href="/sponti-pill-motion.css?v=20261118-uiverse-hover1" />
-<script defer src="/sponti-turnstile.js?v=resend-20261209"></script><script src="/sponti-form-errors.js?v=20261130" defer></script>
+<script defer src="/sponti-turnstile.js?v=resend-20261209"></script><script src="/sponti-form-errors.js?v=mfa-20261228" defer></script>
 </head>
 <body class="account-page">
     <a class="top-announcement" href="https://chat.whatsapp.com/EO0QokxRnht6HreYx9PrBg" target="_blank" rel="noopener noreferrer" aria-label="Sponti WhatsApp Community beitreten">
@@ -119,7 +119,7 @@ root.querySelectorAll('[data-cfilter-tab]').forEach(b=>b.addEventListener('click
 root.querySelectorAll('form').forEach(form=>form.addEventListener('invalid',event=>{const panel=event.target.closest('[data-cboard-view]');const group=event.target.closest('[data-cfilter-view]');if(panel)openBoard(panel.dataset.cboardView);if(group)switchGroup('data-cfilter-tab','data-cfilter-view',group.dataset.cfilterView,'cfilter-inactive');},true));
 const recovery=root.querySelector('[data-account-recovery]');if(recovery){let last=recovery.hidden;new MutationObserver(()=>{if(!recovery.hidden&&last)switchGroup('data-cboard-tab','data-cboard-view','security','cboard-inactive');last=recovery.hidden;}).observe(recovery,{attributes:true,attributeFilter:['hidden']});}
 })();
-</script><script src="script.js?v=recht-20261209"></script><script>window.__spontiAuthHash=location.hash;</script><script defer src="/sponti-existing-account.js?v=b20261209"></script><script src="/sponti-star-rating.js?v=bewertung-20261228" defer></script><script type="module" src="customer-account.js?v=passwortlink-20261228"></script><script defer src="customer-auth-help.js?v=20261126b"></script><script type="module">
+</script><script src="script.js?v=recht-20261209"></script><script>window.__spontiAuthHash=location.hash;</script><script defer src="/sponti-existing-account.js?v=b20261209"></script><script src="/sponti-star-rating.js?v=bewertung-20261228" defer></script><script defer src="/sponti-mfa.js?v=20261228"></script><script type="module" src="customer-account.js?v=mfa-20261228"></script><script defer src="customer-auth-help.js?v=20261126b"></script><script type="module">
   // Resume a course request after successful login or registration.
   const requestedCourse=new URLSearchParams(location.search).get('course');
   if(requestedCourse && /^[0-9a-f-]{36}$/i.test(requestedCourse)){

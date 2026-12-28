@@ -18,7 +18,7 @@ passwordForm.onsubmit=async event=>{
  const data=new FormData(passwordForm),password=String(data.get('password'));
  if(password!==String(data.get('confirm'))){msg('Die Passwörter stimmen nicht überein.',true);return;}
  busy=true;const button=passwordForm.querySelector('button');button.disabled=true;msg('');
- try{const result=await c.auth.updateUser({password});if(result.error)throw result.error;passwordForm.reset();recovery=false;draw();msg('Dein Passwort wurde gespeichert. Dein Anbieterzugang ist bereit.');}
+ try{await window.spontiConfirmMfa(c,passwordForm);const result=await c.auth.updateUser({password});if(result.error)throw result.error;passwordForm.reset();recovery=false;draw();msg('Dein Passwort wurde gespeichert. Dein Anbieterzugang ist bereit.');}
  catch(error){msg(error.message||'Passwort konnte nicht gespeichert werden.',true);}
  finally{busy=false;button.disabled=false;}
 };
