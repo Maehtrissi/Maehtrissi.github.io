@@ -146,3 +146,50 @@ html body.motiv-body .why-closing p{color:#19342d;font-size:17px}
   .motiv-steps li{width:100%;flex-direction:row;justify-content:flex-start;gap:16px;padding:14px 20px;font-size:16px;text-align:left}
   .motiv-steps li+li::before{top:-31px;left:50%;margin:0 0 0 -16px;transform:rotate(90deg)}
 }
+
+/* Hover-Effekte: nur mit Maus und nur, wenn Bewegung nicht reduziert werden soll */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .motiv-page :is(.motiv-card,.motiv-path,.motiv-steps li,.motiv-voices figure,.motiv-formula span,.motiv-card img,.motiv-steps svg,.motiv-icon,.motiv-chat dt,.motiv-chat dd,.motiv-path li){transition:transform .35s cubic-bezier(.2,.72,.22,1),box-shadow .35s ease,background-color .25s ease,color .25s ease}
+
+  .motiv-card:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(90,60,40,.14)}
+  .motiv-card img{transform-origin:100% 100%}
+  .motiv-card:hover img{transform:scale(1.13) rotate(-2deg)}
+
+  .motiv-steps li:hover{transform:translateY(-5px);box-shadow:0 14px 26px rgba(90,60,40,.14)}
+  .motiv-steps li:hover svg{transform:scale(1.18) rotate(-6deg)}
+  .motiv-formula span:hover{transform:scale(1.08) rotate(-2deg)}
+
+  /* Der Himmel zeigt die Uhrzeit, auf der die Maus steht */
+  .motiv-sky::before{content:"";position:absolute;inset:0;background:#fde3b8;opacity:0;transition:opacity .6s ease,background-color .6s ease}
+  .motiv-sun,.motiv-moon{transition:transform .8s cubic-bezier(.2,.72,.22,1),opacity .6s ease}
+  .motiv-stars{transition:opacity .6s ease}
+  .motiv-town g{transition:opacity .6s ease}
+  .motiv-times li{transition:background-color .3s ease}
+  .motiv-times time{transition:transform .35s cubic-bezier(.2,.72,.22,1)}
+  .motiv-times li:hover{background:#fdf4e7}
+  .motiv-times li:hover time{transform:scale(1.1)}
+  .motiv-evening:has(.motiv-times li:hover) .motiv-sky::before{opacity:.86}
+  .motiv-evening:has(.motiv-times li:nth-child(2):hover) .motiv-sky::before{background-color:#f6b27c}
+  .motiv-evening:has(.motiv-times li:nth-child(3):hover) .motiv-sky::before{background-color:#b8707a}
+  .motiv-evening:has(.motiv-times li:nth-child(4):hover) .motiv-sky::before{background-color:#23424f}
+  .motiv-evening:has(.motiv-times li:nth-child(1):hover) .motiv-sun{transform:scale(1.2)}
+  .motiv-evening:has(.motiv-times li:nth-child(2):hover) .motiv-sun{transform:translateY(34px)}
+  .motiv-evening:has(.motiv-times li:nth-child(3):hover) .motiv-sun{transform:translateY(96px)}
+  .motiv-evening:has(.motiv-times li:nth-child(4):hover) .motiv-sun{transform:translateY(190px);opacity:0}
+  .motiv-evening:has(.motiv-times li:nth-child(-n+2):hover) :is(.motiv-moon,.motiv-stars){opacity:0}
+  .motiv-evening:has(.motiv-times li:nth-child(1):hover) .motiv-town g{opacity:.15}
+  .motiv-evening:has(.motiv-times li:nth-child(4):hover) .motiv-moon{transform:scale(1.35) rotate(-12deg)}
+
+  .motiv-path:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(90,60,40,.14)}
+  .motiv-path li:hover{transform:translateX(6px)}
+
+  .motiv-chat>div:hover dt{transform:translateX(6px)}
+  .motiv-chat>div:hover dd{transform:translateX(-6px) scale(1.02);background:#bcd9c3}
+
+  .motiv-values article:hover .motiv-icon{transform:scale(1.14) rotate(-8deg);background:#c4531f;color:#fff}
+  .motiv-values article:nth-child(2):hover .motiv-icon{background:#2c6b55}
+  .motiv-values article:nth-child(3):hover .motiv-icon{background:#c74a2c}
+
+  .motiv-voices figure:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 16px 32px rgba(90,60,40,.16)}
+  .motiv-voices figure:nth-child(2):hover{transform:translateY(-6px) rotate(1deg)}
+}

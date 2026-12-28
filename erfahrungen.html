@@ -25,7 +25,7 @@
     <meta name="twitter:image" content="https://sponti-switzerland.ch/logo.png" />
     <link rel="stylesheet" href="customer-account.css?v=signoff-20261209" />
     <link rel="stylesheet" href="whatsapp-community.css?v=20261007" />
-  <link rel="stylesheet" href="sponti-reviews.css?v=20261031-empty-state" />
+  <link rel="stylesheet" href="sponti-reviews.css?v=bewertung-20261228" />
 <link rel="stylesheet" href="/sponti-mockup-design.css?v=20261107-arrow-svg" />
 <script src="/sponti-form-errors.js?v=20261130" defer></script>
 </head>
@@ -68,7 +68,14 @@
           <label>Welchen Kurs hast du gemacht?
             <input name="course" required minlength="2" maxlength="150" placeholder="Name deines besuchten Kurses" />
           </label>
-          <label>Deine Erfahrung<textarea name="review" rows="3" required placeholder="Wie war dein Kurs?"></textarea></label>
+          <label data-provider-select hidden>Bei welchem Kursanbieter?
+            <select name="provider" disabled required><option value="">Bitte wählen</option></select>
+          </label>
+          <label data-provider-name>Name des Kursanbieters
+            <input name="provider_name" required minlength="2" maxlength="150" placeholder="z. B. Name des Studios oder der Kursleitung" />
+          </label>
+          <div data-star-rating="Deine Bewertung"></div>
+          <label>Deine Erfahrung<textarea name="review" rows="3" required maxlength="1500" placeholder="Wie war dein Kurs?"></textarea></label>
           <button class="button button-primary" type="submit">Erfahrung teilen</button>
         </form>
       </section>
@@ -128,6 +135,7 @@
 
     
     <script src="script.js?v=recht-20261209"></script>
+    <script src="/sponti-star-rating.js?v=bewertung-20261228"></script>
     <script>
       const reviewForm = document.querySelector("#review-form");
       const storyGrid = document.querySelector("#story-grid");
@@ -141,6 +149,34 @@
           .slice(0, 2)
           .toUpperCase();
 
+      // Kursanbieter: Auswahl aus den aktiven Anbietern, sonst Name von Hand eingeben.
+      const providerSelect = reviewForm.elements.provider;
+      const providerName = reviewForm.elements.provider_name;
+      const showProviderName = (show) => {
+        providerName.disabled = !show;
+        providerName.closest("label").hidden = !show;
+      };
+      providerSelect.addEventListener("change", () => showProviderName(providerSelect.value === "other"));
+      reviewForm.addEventListener("reset", () => setTimeout(() => showProviderName(providerSelect.disabled)));
+      fetch("https://ehifskiigrfpxeiruyxr.supabase.co/rest/v1/rpc/list_public_providers", {
+        method: "POST",
+        headers: { apikey: "sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy", "Content-Type": "application/json" },
+        body: "{}"
+      })
+        .then((response) => (response.ok ? response.json() : []))
+        .then((providers) => {
+          // Wer den Namen schon von Hand eingibt, behält das Textfeld.
+          if (!Array.isArray(providers) || !providers.length || providerName.value) return;
+          providers
+            .sort((a, b) => a.company.localeCompare(b.company, "de"))
+            .forEach((p) => providerSelect.add(new Option(p.company, p.provider_id)));
+          providerSelect.add(new Option("Anderer Kursanbieter", "other"));
+          providerSelect.disabled = false;
+          providerSelect.closest("label").hidden = false;
+          showProviderName(false);
+        })
+        .catch(() => {});
+
       const reviewStatus = document.createElement("p");
       reviewStatus.setAttribute("role", "status");
       reviewStatus.setAttribute("aria-live", "polite");
@@ -153,6 +189,8 @@
         const name = String(data.get("name") || "").trim();
         const course = String(data.get("course") || "").trim();
         const review = String(data.get("review") || "").trim();
+        const provider = String(data.get("provider") || "");
+        const providerId = provider && provider !== "other" ? provider : null;
         if (name.length < 2 || review.length < 10) {
           reviewStatus.textContent = "Bitte gib einen Namen und eine Erfahrung mit mindestens 10 Zeichen ein.";
           return;
@@ -166,7 +204,14 @@
               apikey: "sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy",
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ p_name: name, p_course: course, p_review: review })
+            body: JSON.stringify({ 
+              p_name: name,
+              p_course: course,
+              p_review: review,
+              p_rating: Number(data.get("rating")),
+              p_provider: providerId,
+              p_provider_name: providerId ? "" : String(data.get("provider_name") || "").trim()
+            })
           });
           const result = await response.json();
           if (!response.ok || !result.saved) throw new Error(result.message || "Speichern fehlgeschlagen.");
@@ -180,7 +225,7 @@
       });
     </script>
       <script type="module" src="customer-account.js?v=signoff-20261209"></script>
-  <script defer src="sponti-reviews.js?v=sterne-20261124"></script>
+  <script defer src="sponti-reviews.js?v=bewertung-20261228"></script>
 <script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>
 </html>
 
