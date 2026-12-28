@@ -81,3 +81,26 @@ test.describe('Kurse entdecken: Die nächsten Kurse', () => {
     await expect(list).toHaveCount(0);
   });
 });
+
+test('Balken zeigt freie Plätze im Verhältnis zu allen Plätzen', async ({page, backend}) => {
+  backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
+  // Kurs 1: 2 Plätze, 1 gebucht. Kurs 2: 4 Plätze, keiner gebucht. Kurs 3: 10 Plätze, 7 gebucht.
+  backend.handle('POST', '/rest/v1/rpc/list_public_course_taken_seats',
+    [{course_id: course(1).id, taken: 1}, {course_id: course(3).id, taken: 7}]);
+  backend.handle('GET', '/rest/v1/courses', [course(1, {seats: 1}), course(2, {seats: 4}), course(3, {seats: 3})]);
+  await page.goto('/kurse.html');
+  const fill = n => page.locator(`[data-course-id="${course(n).id}"] .course-availability-fill`);
+  await expect(fill(1)).toHaveAttribute('style', /width: 50%/);
+  await expect(fill(2)).toHaveAttribute('style', /width: 100%/);
+  await expect(fill(3)).toHaveAttribute('style', /width: 30%/);
+  await expect(fill(1)).toBeVisible();
+});
+
+test('Balken bleibt weg, wenn die belegten Plätze nicht geladen werden können', async ({page, backend}) => {
+  backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
+  backend.handle('POST', '/rest/v1/rpc/list_public_course_taken_seats', () => ({status: 500}));
+  backend.handle('GET', '/rest/v1/courses', [course(1, {seats: 1})]);
+  await page.goto('/kurse.html');
+  await expect(page.locator('.course-seats-footer-row strong')).toHaveText('1');
+  await expect(page.locator('.course-availability-fill')).toBeHidden();
+});

@@ -131,10 +131,8 @@
   const availability=element('div','course-availability'+(Number(course.seats)===1?' is-last':Number(course.seats)===2?' is-low':''));
   const availabilityTrack=element('div','course-availability-track');availabilityTrack.setAttribute('aria-hidden','true');
   const availabilityFill=element('span','course-availability-fill');
-  const remainingSeats=Math.max(0,Math.floor(Number(course.seats)||0));
-  // Temporary 10-seat comparison scale until the original course capacity is stored.
-  const capacity=10;
-  availabilityFill.style.width=Math.min(100,remainingSeats/capacity*100)+'%';
+  // Unsichtbar, bis loadTakenSeats die belegten Plätze kennt.
+  availabilityTrack.style.visibility='hidden';
   availabilityTrack.append(availabilityFill);availability.append(availabilityTrack);
   const heading=element('h2','');const titleLink=element('a','course-title-link',course.title);titleLink.href='/kurs.html?id='+encodeURIComponent(course.id);heading.append(titleLink);const providerRow=element('p','course-provider');providerRow.hidden=true;body.append(heading,providerRow);
   const details=element('div','course-details');
@@ -165,6 +163,29 @@
   priceInfo.append(element('span','', 'Preis pro Platz'),element('strong','course-price',new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(Number(course.price))));
   priceFooter.append(priceInfo,booking);
   body.append(details,seatsCompact,priceFooter);card.append(image,body);return card;
+ }
+// Balken = freie Plätze im Verhältnis zu allen Plätzen (freie + belegte).
+async function loadTakenSeats(targetCards){
+  try{
+   const response=await fetch('https://ehifskiigrfpxeiruyxr.supabase.co/rest/v1/rpc/list_public_course_taken_seats',{
+    method:'POST',
+    headers:{apikey:'sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy','Content-Type':'application/json'},
+    body:'{}',
+    signal:AbortSignal.timeout(15000)
+   });
+   if(!response.ok)return;
+   const rows=await response.json();
+   if(!Array.isArray(rows))return;
+   const taken=new Map(rows.map(row=>[String(row.course_id),Math.max(0,Number(row.taken)||0)]));
+   for(const card of targetCards){
+    const free=Math.max(0,Math.floor(Number(card.dataset.seats)||0));
+    const total=free+(taken.get(card.dataset.courseId)||0);
+    const track=card.querySelector('.course-availability-track');
+    if(!track||!total)continue;
+    track.firstElementChild.style.width=free/total*100+'%';
+    track.style.visibility='';
+   }
+  }catch{/* Ohne belegte Plätze bleibt der Balken weg, die Zahl der freien Plätze steht trotzdem da. */}
  }
 async function linkCourseProviders(targetCards){
   try{
@@ -220,6 +241,7 @@ async function linkCourseProviders(targetCards){
    applyFilters();
    document.dispatchEvent(new Event('sponti:filters-applied'));
    void linkCourseProviders(cards);
+   void loadTakenSeats(cards);
    const pending=new URLSearchParams(location.search).get('course');
    if(pending && /^[0-9a-f-]{36}$/i.test(pending)){
     const selectedCourse=courses.find(c=>String(c.id)===pending);
