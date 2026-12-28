@@ -55,7 +55,6 @@ test.describe('Startseite: Beliebte Kurse', () => {
     await expect(cards).toHaveCount(3);
     const format = new Intl.DateTimeFormat('de-CH', {timeZone: 'Europe/Zurich', day: 'numeric', month: 'long', year: 'numeric'});
     for (const [date, count] of [[first, 1], [second, 2]]) {
-      // Mit Komma davor, sonst passt «1. Januar» auch auf den 11., 21. und 31.
       const day = section.getByRole('button', {name: ', ' + format.format(new Date(date))});
       await section.getByRole('button', {name: 'Datum wählen'}).click();
       if (!await day.count()) await section.getByRole('button', {name: 'Nächster Monat'}).click();

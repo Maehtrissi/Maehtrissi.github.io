@@ -121,6 +121,8 @@ function renderBookings(rows){
     }
     item.append(actions);
    }
+   // Besuchte Kurse bewerten: sponti-star-rating.js
+   if(key==='past')window.SpontiBookingReview?.(row,item,client);
    list.append(item);
   }
  }
