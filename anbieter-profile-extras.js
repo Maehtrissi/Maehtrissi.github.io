@@ -1,5 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-import {renderProviderProfile} from '/sponti-provider-profile.js?v=reiter-20261228';
+import {renderProviderProfile} from '/sponti-provider-profile.js?v=kontakt-20261228';
 
 const root=document.querySelector('[data-provider-account]');
 const form=root?.querySelector('[data-provider-form="profile"]');

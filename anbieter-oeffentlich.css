@@ -21,7 +21,9 @@
 .pp .pp-facts{display:flex;flex-wrap:wrap;gap:4px 0;margin:8px 0 0;color:#4d5f58;font-size:15px;line-height:1.5}
 .pp-facts span:not(:last-child)::after{content:"·";margin:0 9px;color:#a55d37}
 
-.pp-tabs{position:relative;display:flex;gap:6px;margin-top:20px;padding:0 8px;overflow-x:auto;border-bottom:1px solid #dcd6c9;scrollbar-width:none}
+.pp-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;margin-top:20px}
+.pp-main{min-width:0}
+.pp-tabs{position:relative;display:flex;gap:2px;padding:0 8px;overflow-x:auto;border-bottom:1px solid #dcd6c9;scrollbar-width:none}
 .pp-tabs.has-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 .pp-tabs::-webkit-scrollbar{display:none}
 .pp button.pp-tab{flex:none;min-height:48px;padding:12px 18px;border:0;border-bottom:3px solid transparent;border-radius:12px 12px 0 0;background:transparent;color:#4d5f58;font:600 15px/1.3 "DM Sans",sans-serif;white-space:nowrap;cursor:pointer}
@@ -30,6 +32,8 @@
 .pp button.pp-tab:focus-visible{outline-offset:-3px}
 .pp-card{margin-top:20px;padding:28px 32px}
 .pp-card:focus{outline:none}
+.pp-side{margin-top:0;padding:24px}
+.pp .pp-title{margin:0 0 18px;color:#19342d;font:600 22px/1.25 "Playfair Display",serif;letter-spacing:-.01em}
 .pp .pp-text{max-width:68ch;margin:0;color:#3f564c;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .pp .pp-hint{font-style:italic}
 .pp a.pp-link{display:inline-block;margin-top:10px;color:#155047;font-weight:700;text-underline-offset:3px}
@@ -73,6 +77,9 @@
 .pp-contact li{display:flex;gap:12px;align-items:flex-start;min-width:0}
 .pp-contact a{min-width:0;color:#19342d;font-size:15px;line-height:1.5;text-decoration:underline;text-decoration-color:#b9cdbb;text-underline-offset:3px;overflow-wrap:anywhere}
 .pp-contact a:hover{text-decoration-color:currentColor}
+.pp-contact-value{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pp-contact-label{color:#4d5f58;font-size:13px;line-height:1.4}
+.pp-contact-empty{color:#66756e;font-size:15px;line-height:1.5}
 .pp-icon{flex:none;display:inline-flex;margin-top:2px;color:#a55d37}
 .pp-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pp-socials{display:flex;flex-wrap:wrap;gap:8px}
@@ -83,15 +90,24 @@
 .pp-details dt{color:#4d5f58;font-size:14px}
 .pp-details dd{margin:3px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 
+@container (min-width:841px) and (max-width:1000px){
+  .pp a.pp-course{grid-template-columns:48px minmax(0,1fr) auto auto}
+  .pp-course-media{display:none}
+}
+@container (max-width:840px){
+  .pp-layout{grid-template-columns:minmax(0,1fr)}
+}
 @container (max-width:680px){
   .pp-banner{height:160px}
   .pp-identity{align-items:flex-start;gap:14px;padding:0 18px 20px}
   .pp-logo{width:76px;height:76px;margin-top:-26px}
   .pp-logo-letter{font-size:32px}
   .pp-names{padding-top:14px}
-  .pp-tabs{gap:2px;padding:0}
+  .pp-tabs{padding:0}
+  .pp-layout{gap:14px;margin-top:14px}
   .pp button.pp-tab{padding:12px 14px}
-  .pp-card{margin-top:14px;padding:22px 18px}
+  .pp-main .pp-card{margin-top:14px}
+  .pp-card,.pp-side{padding:22px 18px}
   .pp-details{grid-template-columns:minmax(0,1fr);gap:18px}
   .pp a.pp-course{grid-template-columns:44px minmax(0,1fr) 72px;gap:12px 14px;padding:18px 0}
   .pp-course-media{grid-area:1/3;width:72px;height:72px}

@@ -248,28 +248,34 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
     }), VISIBLE_REVIEWS, 'Alle ' + reviews.length + ' Bewertungen anzeigen');
   }
 
-  // ---------- Kontakt ----------
-  const contact = el('ul', 'pp-contact');
-  function contactRow(name, text, href, isExternal) {
-    const row = el('li'), a = el('a', '', text);
-    if (isExternal) external(a, href); else a.href = href;
-    row.append(icon(name), a);
+  // ---------- Kontakt (immer sichtbar neben den Reitern) ----------
+  const side = el('aside', 'pp-card pp-side'), contact = el('ul', 'pp-contact');
+  side.setAttribute('aria-label', 'Kontakt');
+  function contactRow(name, label, text, href, isExternal) {
+    const row = el('li'), value = el('span', 'pp-contact-value');
+    value.append(el('span', 'pp-contact-label', label));
+    if (href) {
+      const a = el('a', '', text);
+      if (isExternal) external(a, href); else a.href = href;
+      value.append(a);
+    } else {
+      // Fehlende Angaben bleiben sichtbar leer; interne Kontaktdaten werden nie eingesetzt.
+      value.append(el('span', 'pp-contact-empty', 'Nicht angegeben'));
+    }
+    row.append(icon(name), value);
     contact.append(row);
   }
-  const address = fullAddress(p), website = safeUrl(clean(p.website));
-  if (address) contactRow('pin', address, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address), true);
-  if (clean(p.public_phone)) contactRow('phone', clean(p.public_phone), 'tel:' + clean(p.public_phone).replace(/[^+0-9]/g, ''));
-  if (clean(p.public_email)) contactRow('mail', clean(p.public_email), 'mailto:' + clean(p.public_email));
-  if (website) contactRow('web', new URL(website).hostname.replace(/^www\./, ''), website, true);
+  const address = fullAddress(p), website = safeUrl(clean(p.website)), email = clean(p.public_email), phone = clean(p.public_phone);
+  contactRow('pin', 'Adresse', address, address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address), true);
+  contactRow('web', 'Website', website && new URL(website).hostname.replace(/^www\./, ''), website, true);
+  contactRow('mail', 'E-Mail', email, email && 'mailto:' + email);
+  contactRow('phone', 'Telefon', phone, phone && 'tel:' + phone.replace(/[^+0-9]/g, ''));
+  side.append(el(H2, 'pp-title', 'Kontakt'), contact);
   const socials = list(p.social_links).map((entry) => ({label: clean(entry?.label) || 'Link', url: safeUrl(entry?.url)})).filter((entry) => entry.url).slice(0, 20);
-  if (contact.children.length || socials.length) {
-    const box = section('kontakt', 'Kontakt');
-    if (contact.children.length) box.append(contact);
-    if (socials.length) {
-      const row = el('div', 'pp-socials');
-      socials.forEach((entry) => row.append(external(el('a', '', entry.label), entry.url)));
-      box.append(row);
-    }
+  if (socials.length) {
+    const row = el('div', 'pp-socials');
+    socials.forEach((entry) => row.append(external(el('a', '', entry.label), entry.url)));
+    side.append(row);
   }
 
   // ---------- Reiter ----------
@@ -309,7 +315,10 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
   const hint = () => bar.classList.toggle('has-more', bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4);
   bar.addEventListener('scroll', hint, {passive: true});
   new ResizeObserver(hint).observe(bar);
-  root.append(head, bar, ...tabs.map((entry) => entry.panel));
+  const main = el('div', 'pp-main'), layout = el('div', 'pp-layout');
+  main.append(bar, ...tabs.map((entry) => entry.panel));
+  layout.append(main, side);
+  root.append(head, layout);
   target.replaceChildren(root);
   show(target.dataset.activeTab || (preview ? '' : location.hash.slice(1)));
 }

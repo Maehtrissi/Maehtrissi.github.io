@@ -161,6 +161,8 @@
     if (!place) missing.push('Ort');
     if (!kinds.length) missing.push('Kursarten');
     if (!(profile.audiences || []).length) missing.push('Für wen');
+    const contact = [['website', 'Website'], ['public_email', 'öffentliche E-Mail'], ['public_phone', 'öffentliche Telefonnummer']];
+    contact.forEach(([key, label]) => { if (!String(profile[key] || '').trim()) missing.push(label); });
     if (!(profile.languages || []).length) missing.push('Kurssprachen');
     const hint = el('div', 'sponti-ov-hint' + (missing.length ? '' : ' is-done'));
     if (missing.length) {
