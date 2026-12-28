@@ -45,6 +45,7 @@ submit.addEventListener('click',async()=>{
     if(error)throw error;
     box.classList.add('is-done');
     box.innerHTML='<div><strong>Danke! Die AGB sind bestätigt.</strong><p>Fassung vom '+VERSION_LABEL+'.</p></div>';
+    window.SpontiGespeichert?.('Danke! Die AGB sind bestätigt.');
     setTimeout(()=>{box.hidden=true},4000);
   }catch(e){
     check.disabled=false;submit.disabled=!check.checked;

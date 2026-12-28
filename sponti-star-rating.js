@@ -57,6 +57,7 @@ function booking(row,item,client){
     if(error)throw error;
     const done=make('p','booking-reviewed','Danke für deine Bewertung! Wir prüfen sie kurz und veröffentlichen sie dann.');
     done.setAttribute('role','status');actions.replaceWith(done);
+    window.SpontiGespeichert?.('Deine Bewertung wurde gespeichert.');
    }catch(error){
     status.textContent=window.SpontiErrors?.text(error)||error?.message||'Das hat gerade nicht geklappt. Bitte versuche es erneut.';
     status.hidden=false;send.disabled=cancel.disabled=false;send.textContent='Bewertung senden';

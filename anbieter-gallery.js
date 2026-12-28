@@ -24,7 +24,7 @@ function render(){
   remove.onclick=async()=>{remove.disabled=true;const del=await client.from('provider_photos').delete().eq('id',photo.id).eq('provider_id',currentUser.id);
    if(del.error){notify(del.error.message);remove.disabled=false;return;}
    const storage=await client.storage.from(bucket).remove([photo.storage_path]);
-   if(storage.error)notify('Bildzuordnung entfernt, Speicherbereinigung fehlgeschlagen.');
+   notify(storage.error?'Bildzuordnung entfernt, Speicherbereinigung fehlgeschlagen.':'Foto entfernt.');
    await refresh();};
   card.append(image,remove);list.append(card);
  }

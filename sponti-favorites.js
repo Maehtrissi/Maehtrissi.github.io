@@ -225,6 +225,7 @@
       }
       userId=idOfUser;
       updateHearts();
+      window.SpontiGespeichert?.(wasSaved?'Aus deinen Favoriten entfernt.':'In deinen Favoriten gespeichert.');
       await renderBoard();
     }catch(error){
       console.warn('Sponti favorite write error',error?.code||'unknown');
