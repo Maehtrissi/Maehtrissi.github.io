@@ -20,6 +20,7 @@ function updateReview(){
   ['Kategorie',optionLabel('category')||'–'],
   ['Datum & Uhrzeit',formattedDate],
   ['Enduhrzeit',field('ends_at')||'Nicht angegeben'],
+  ...(field('instructor')?[['Kursleitung',field('instructor')]]:[]),
   ['Ort',field('venue')||'–'],
   ['Region',optionLabel('region')||'–'],
   ['Preis pro Platz',Number.isFinite(Number(field('price')))&&field('price')!==''?new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(Number(field('price'))):'–'],
