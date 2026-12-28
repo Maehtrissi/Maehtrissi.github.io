@@ -145,3 +145,13 @@ body.account-page #provider-application-form .provider-choice{margin:0}
 .provider-reset form .button{margin-top:8px}
 .provider-reset [data-reset-result]{margin:20px 0 0}
 .provider-reset + .account-legal-info{margin-top:0;padding-top:24px}
+
+/* Anmelden / Als Kursanbieter beitreten: schmaler, ruhiger Aufbau */
+.provider-guest{max-width:760px;margin-inline:auto}
+.provider-guest .provider-join-intro{max-width:none;margin:0 0 32px;padding:0}
+.provider-guest .provider-join-intro > p{margin:0 0 20px}
+.provider-join-steps{list-style:none;counter-reset:join;margin:0 0 28px;padding:0;display:grid;gap:20px}
+.provider-join-steps li{counter-increment:join;display:grid;grid-template-columns:36px 1fr;column-gap:16px;line-height:1.5}
+.provider-join-steps li::before{content:counter(join);grid-row:1 / span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e6eddd;color:#19342d;font-weight:700}
+.provider-join-steps span{color:#56665e}
+.provider-guest [data-provider-panel="register"] .account-legal-info{margin-top:28px;padding-top:24px}
