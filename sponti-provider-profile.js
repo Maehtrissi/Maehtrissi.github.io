@@ -1,0 +1,293 @@
+/*
+ * Sponti – Anbieterseite
+ * Eine Darstellung für zwei Orte: die öffentliche Seite (/anbieterprofil) und die
+ * «Profilvorschau» im Anbieterkonto. Stile: anbieter-oeffentlich.css.
+ * Angaben von Anbietern werden nur als Text eingesetzt, nie als HTML.
+ */
+const API = 'https://ehifskiigrfpxeiruyxr.supabase.co';
+const COURSE_IMAGES = API + '/storage/v1/object/public/course-images/';
+const VISIBLE_COURSES = 4;
+const VISIBLE_REVIEWS = 3;
+
+const photo = (id) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=480&q=75';
+const CATEGORY_IMAGES = {
+  'yoga-wellness': photo('1544367567-0f2fcb009e0b'),
+  'pilates-barre': photo('1518611012118-696072aa579a'),
+  'fitness-spinning': photo('1534258936925-c58bed479fcb'),
+  'tanz-bewegung': photo('1508700929628-666bc8bd84ea'),
+  'kunst-handwerk': photo('1565193566173-7a0ee3dbe261'),
+  'kochen-geniessen': photo('1556910103-1c02745aae4d'),
+  'fotografie-design': photo('1452587925148-ce544e77e70d'),
+  'natur-draussen': photo('1464822759023-fed622ff2c3b')
+};
+// Im Anbieterkonto stehen Kategorien als Bezeichnung, öffentlich als Schlüssel.
+const CATEGORY_KEYS = {
+  'Yoga & Meditation': 'yoga-wellness', 'Yoga & Wellness': 'yoga-wellness', 'Pilates & Barre': 'pilates-barre',
+  'Fitness & Spinning': 'fitness-spinning', 'Tanz': 'tanz-bewegung', 'Tanz & Bewegung': 'tanz-bewegung',
+  'Töpfern & Kreatives': 'kunst-handwerk', 'Kunst & Handwerk': 'kunst-handwerk'
+};
+const ICONS = {
+  pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  phone: '<path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+};
+
+const zone = {timeZone: 'Europe/Zurich'};
+const formats = {
+  month: new Intl.DateTimeFormat('de-CH', {...zone, month: 'short'}),
+  day: new Intl.DateTimeFormat('de-CH', {...zone, day: 'numeric'}),
+  weekday: new Intl.DateTimeFormat('de-CH', {...zone, weekday: 'short'}),
+  time: new Intl.DateTimeFormat('de-CH', {...zone, hour: '2-digit', minute: '2-digit'}),
+  full: new Intl.DateTimeFormat('de-CH', {...zone, month: 'long', year: 'numeric'})
+};
+const noDot = (value) => value.replace(/\.$/, '');
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = String(text);
+  return node;
+}
+function icon(name) {
+  const span = el('span', 'pp-icon');
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>';
+  return span;
+}
+const clean = (value) => (typeof value === 'string' ? value.trim() : '');
+const list = (value) => (Array.isArray(value) ? value : []);
+const place = (value) => window.SpontiPlaces?.format(value) || value;
+const safePath = (value) => typeof value === 'string' && /^[0-9a-f-]{36}\/[\w.-]+$/.test(value);
+const galleryUrl = (path) => API + '/storage/v1/object/public/provider-gallery/' + path.split('/').map(encodeURIComponent).join('/');
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+function image(src, alt, className) {
+  const img = el('img', className);
+  img.src = src; img.alt = alt; img.loading = 'lazy'; img.decoding = 'async';
+  return img;
+}
+function external(node, href) {
+  node.href = href; node.target = '_blank'; node.rel = 'noopener noreferrer';
+  return node;
+}
+
+// Adresse in einer Zeile; PLZ und Ort nur ergänzen, wenn sie nicht schon darin stehen.
+function fullAddress(p) {
+  const street = clean(p.location), city = clean(p.city), zip = clean(p.postal_code);
+  const has = (part) => part && street.toLowerCase().includes(part.toLowerCase());
+  const town = [has(zip) ? '' : zip, has(city) ? '' : city].filter(Boolean).join(' ');
+  return place([street, town].filter(Boolean).join(', '));
+}
+function priceText(value) {
+  const price = Number(value);
+  if (!Number.isFinite(price) || price <= 0) return 'Kostenlos';
+  return 'CHF ' + (Number.isInteger(price) ? price : price.toFixed(2));
+}
+function stars(rating) {
+  const node = el('span', 'pp-stars', '★★★★★'.slice(0, rating) + '☆☆☆☆☆'.slice(0, 5 - rating));
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', rating + ' von 5 Sternen');
+  return node;
+}
+
+export function renderProviderProfile(target, p, {preview = false} = {}) {
+  // In der Vorschau steht die Seite unter einer bestehenden Überschrift.
+  const H1 = preview ? 'h3' : 'h1', H2 = preview ? 'h4' : 'h2', H3 = preview ? 'h5' : 'h3';
+  const company = clean(p.company) || 'Dein Unternehmen';
+  const rated = list(p.reviews).filter((r) => Number(r.rating) >= 1 && Number(r.rating) <= 5);
+  const root = el('div', 'pp');
+  const layout = el('div', 'pp-layout'), main = el('div', 'pp-main'), side = el('aside', 'pp-side');
+  side.setAttribute('aria-label', 'Kontakt und gut zu wissen');
+
+  function section(parent, title, className = '') {
+    const node = el('section', ('pp-card ' + className).trim());
+    node.append(el(H2, 'pp-title', title));
+    parent.append(node);
+    return node;
+  }
+  function pills(items) {
+    const row = el('ul', 'pp-pills');
+    items.forEach((item) => row.append(el('li', '', item)));
+    return row;
+  }
+  // Lange Listen kürzen; der Rest erscheint auf Klick.
+  function appendLimited(parent, nodes, limit, label) {
+    nodes.forEach((node, index) => { node.hidden = index >= limit; parent.append(node); });
+    if (nodes.length <= limit) return;
+    const more = el('button', 'pp-more', label);
+    more.type = 'button';
+    more.addEventListener('click', () => {
+      nodes.forEach((node) => { node.hidden = false; });
+      more.remove();
+      const first = nodes[limit].matches('a') ? nodes[limit] : nodes[limit].querySelector('a');
+      first?.focus();
+    });
+    parent.append(more);
+  }
+
+  // ---------- Kopf ----------
+  const head = el('header', 'pp-head');
+  head.append(image(safePath(p.banner_path) ? galleryUrl(p.banner_path) : '/sponti-standard-banner.webp?v=20261123b', '', 'pp-banner'));
+  const identity = el('div', 'pp-identity');
+  identity.append(safePath(p.logo_path)
+    ? image(galleryUrl(p.logo_path), 'Logo von ' + company, 'pp-logo')
+    : el('span', 'pp-logo pp-logo-letter', company.slice(0, 1).toLocaleUpperCase('de-CH')));
+  const names = el('div', 'pp-names');
+  names.append(el(H1, 'pp-name', company));
+  const facts = el('p', 'pp-facts');
+  facts.append(el('span', '', clean(p.category) || 'Kursanbieter'));
+  if (clean(p.city)) facts.append(el('span', '', place(clean(p.city))));
+  if (rated.length) {
+    const average = rated.reduce((sum, r) => sum + Number(r.rating), 0) / rated.length;
+    facts.append(el('span', '', '★ ' + average.toFixed(1) + ' (' + rated.length + (rated.length === 1 ? ' Bewertung)' : ' Bewertungen)')));
+  }
+  names.append(facts);
+  identity.append(names);
+  head.append(identity);
+
+  // ---------- Kurse ----------
+  const courses = list(p.courses).filter((c) => c && c.title && Number.isFinite(new Date(c.starts_at).getTime()));
+  const courseBox = section(main, 'Nächste Kurse');
+  if (courses.length) {
+    appendLimited(courseBox, courses.map((c) => {
+      const start = new Date(c.starts_at), end = c.ends_at ? new Date(c.ends_at) : null, seats = Math.floor(Number(c.seats) || 0);
+      const card = el('a', 'pp-course');
+      card.href = '/kurs.html?id=' + encodeURIComponent(String(c.id));
+      if (preview) { card.target = '_blank'; card.rel = 'noopener'; }
+      const own = typeof c.image_url === 'string' && c.image_url.startsWith(COURSE_IMAGES) ? c.image_url : '';
+      const src = own || CATEGORY_IMAGES[CATEGORY_KEYS[c.category] || c.category];
+      const media = el('span', 'pp-course-media');
+      if (src) { const img = image(src, ''); img.addEventListener('error', () => img.remove()); media.append(img); }
+      const date = el('span', 'pp-course-date');
+      date.append(el('span', '', noDot(formats.weekday.format(start))), el('strong', '', noDot(formats.day.format(start))), el('span', '', noDot(formats.month.format(start))));
+      const info = el('span', 'pp-course-info');
+      const until = end && end > start ? ' – ' + formats.time.format(end) : ' Uhr';
+      info.append(el(H3, 'pp-course-title', c.title), el('span', 'pp-course-meta', [formats.time.format(start) + until, place(clean(c.venue))].filter(Boolean).join(' · ')));
+      const deal = el('span', 'pp-course-deal');
+      deal.append(el('strong', '', priceText(c.price)), el('span', '', seats === 1 ? 'Noch 1 Platz' : 'Noch ' + seats + ' Plätze'));
+      const cta = el('span', 'pp-course-cta', 'Platz sichern');
+      card.append(media, date, info, deal, cta);
+      return card;
+    }), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
+  } else {
+    courseBox.append(el('p', 'pp-text', 'Im Moment sind keine freien Plätze ausgeschrieben.'));
+    if (!preview) {
+      const all = el('a', 'pp-link', 'Andere Kurse entdecken');
+      all.href = '/kurse';
+      courseBox.append(all);
+    }
+  }
+
+  // ---------- Über uns ----------
+  const about = clean(p.about_text) || clean(p.description);
+  const offers = list(p.specialties).map((item) => clean(item?.name)).filter(Boolean).slice(0, 30);
+  if (about || offers.length || preview) {
+    const box = section(main, 'Über uns');
+    if (about) box.append(el('p', 'pp-text', about));
+    else if (preview) box.append(el('p', 'pp-text pp-hint', 'Hier erscheint deine Beschreibung.'));
+    if (offers.length) box.append(pills(offers));
+  }
+
+  // ---------- Fotos ----------
+  const photos = list(p.photos).filter(safePath).slice(0, 5);
+  if (photos.length) {
+    const box = section(main, 'Einblicke'), gallery = el('div', 'pp-gallery');
+    photos.forEach((path, index) => {
+      const button = el('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Foto ' + (index + 1) + ' vergrössern');
+      button.append(image(galleryUrl(path), ''));
+      button.addEventListener('click', () => openPhoto(galleryUrl(path), 'Einblick bei ' + company));
+      gallery.append(button);
+    });
+    box.append(gallery);
+  }
+
+  // ---------- Bewertungen ----------
+  const reviews = list(p.reviews).filter((r) => clean(r?.review));
+  if (reviews.length) {
+    const box = section(main, 'Bewertungen');
+    appendLimited(box, reviews.map((r) => {
+      const item = el('article', 'pp-review');
+      if (rated.includes(r)) item.append(stars(Number(r.rating)));
+      item.append(el('p', 'pp-text', clean(r.review)));
+      const when = new Date(r.created_at);
+      item.append(el('p', 'pp-review-meta', [clean(r.name), clean(r.course), Number.isFinite(when.getTime()) ? formats.full.format(when) : ''].filter(Boolean).join(' · ')));
+      if (clean(r.reply)) {
+        const reply = el('div', 'pp-reply');
+        reply.append(el('strong', '', 'Antwort von Sponti'), el('p', 'pp-text', clean(r.reply)));
+        item.append(reply);
+      }
+      return item;
+    }), VISIBLE_REVIEWS, 'Alle ' + reviews.length + ' Bewertungen anzeigen');
+  }
+
+  // ---------- Kontakt ----------
+  const contact = el('ul', 'pp-contact');
+  function contactRow(name, text, href, isExternal) {
+    const row = el('li'), a = el('a', '', text);
+    if (isExternal) external(a, href); else a.href = href;
+    row.append(icon(name), a);
+    contact.append(row);
+  }
+  const address = fullAddress(p), website = safeUrl(clean(p.website));
+  if (address) contactRow('pin', address, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address), true);
+  if (clean(p.public_phone)) contactRow('phone', clean(p.public_phone), 'tel:' + clean(p.public_phone).replace(/[^+0-9]/g, ''));
+  if (clean(p.public_email)) contactRow('mail', clean(p.public_email), 'mailto:' + clean(p.public_email));
+  if (website) contactRow('web', new URL(website).hostname.replace(/^www\./, ''), website, true);
+  const socials = list(p.social_links).map((entry) => ({label: clean(entry?.label) || 'Link', url: safeUrl(entry?.url)})).filter((entry) => entry.url).slice(0, 20);
+  if (contact.children.length || socials.length) {
+    const box = section(side, 'Kontakt');
+    if (contact.children.length) box.append(contact);
+    if (socials.length) {
+      const row = el('div', 'pp-socials');
+      socials.forEach((entry) => row.append(external(el('a', '', entry.label), entry.url)));
+      box.append(row);
+    }
+  }
+
+  // ---------- Gut zu wissen ----------
+  const audiences = list(p.audiences).map(clean).filter(Boolean), languages = list(p.languages).map(clean).filter(Boolean);
+  const details = [
+    ['Für wen', audiences.join(', ')],
+    ['Kurssprachen', languages.join(', ')],
+    ['Mitbringen und Ablauf', clean(p.good_to_know)],
+    ['Anreise', clean(p.arrival_info)]
+  ].filter(([, value]) => value);
+  if (details.length) {
+    const box = section(side, 'Gut zu wissen'), dl = el('dl', 'pp-details');
+    details.forEach(([label, value]) => {
+      const row = el('div');
+      row.append(el('dt', '', label), el('dd', '', value));
+      dl.append(row);
+    });
+    box.append(dl);
+  }
+
+  layout.append(main);
+  if (side.children.length) layout.append(side); else layout.classList.add('is-single');
+  root.append(head, layout);
+  target.replaceChildren(root);
+}
+
+function openPhoto(src, alt) {
+  const dialog = el('dialog', 'pp-dialog');
+  dialog.setAttribute('aria-label', 'Vergrösserte Fotoansicht');
+  const close = el('button', 'pp-dialog-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Foto schliessen');
+  dialog.append(close, image(src, alt));
+  document.body.append(dialog);
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { document.body.style.overflow = previousOverflow; dialog.remove(); }, {once: true});
+  dialog.showModal();
+  close.focus();
+}
