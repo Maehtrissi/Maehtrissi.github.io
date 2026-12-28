@@ -55,24 +55,6 @@
 .provider-live-layout [data-provider-form="profile"] .provider-gallery-manager > h4 { margin: 14px 0 0; font-size: 15px; }
 .provider-live-layout [data-provider-form="profile"] > .button-primary { margin-top: 15px; justify-self: start; }
 
-/* Public provider preview: banner with overlaid identity, then clear info sections. */
-.provider-preview .provider-public-card{padding:0;overflow:hidden;background:#f7f8f4;border:1px solid rgba(25,52,45,.10)}
-.provider-preview .provider-profile-hero{position:relative;min-height:245px;display:flex;align-items:flex-end;isolation:isolate;padding:24px;box-sizing:border-box;color:#fff;background:#1c4033}
-.provider-preview .provider-profile-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,29,23,.02) 25%,rgba(12,29,23,.84) 100%);z-index:-1;pointer-events:none}
-.provider-preview .provider-profile-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.provider-preview .provider-profile-identity{display:flex;align-items:center;gap:16px;min-width:0}
-.provider-preview .provider-profile-round-logo{display:flex;align-items:center;justify-content:center;flex:none;width:76px;height:76px;box-sizing:border-box;border-radius:50%;border:3px solid white;object-fit:cover;background:#fff;box-shadow:0 7px 18px rgba(0,0,0,.2)}
-.provider-preview .provider-profile-logo-placeholder{background:#e4ede0;color:#19342d;font-size:33px;font-weight:800}
-.provider-preview .provider-profile-heading{min-width:0}
-.provider-preview .provider-profile-heading h3{color:white;font-size:clamp(25px,2.6vw,34px);margin:0 0 5px;overflow-wrap:anywhere}
-.provider-preview .provider-profile-heading [data-provider-category]{color:#f0f3e9;font-size:13px;margin:0}
-.provider-preview .provider-profile-sections{padding:24px;display:grid;gap:18px}
-.provider-preview .provider-profile-section{min-width:0}
-.provider-preview .provider-profile-section+.provider-profile-section{padding-top:17px;border-top:1px solid rgba(25,52,45,.12)}
-.provider-preview .provider-profile-section h4{margin:0 0 9px;font-size:17px;color:#19342d}
-.provider-preview .provider-profile-section p{margin:0 0 8px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.provider-preview .provider-profile-section a{color:#1b5b49;overflow-wrap:anywhere}
-@media(max-width:560px){.provider-preview .provider-profile-hero{min-height:215px;padding:18px}.provider-preview .provider-profile-round-logo{width:60px;height:60px}.provider-preview .provider-profile-identity{gap:11px}.provider-preview .provider-profile-sections{padding:18px}}
 
 /* Einheitlicher Abstand zwischen Profilbearbeitung/Vorschau und «Deine Kurse». */
 .provider-live-layout + .provider-courses-card { margin-top: 28px; }
@@ -145,3 +127,13 @@
 .provider-account-shell .provider-extra-row:has(> label:only-of-type){grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
 .provider-account-shell .provider-extra-row:has(> label:only-of-type) button{justify-self:end;align-self:end;width:auto;min-width:120px;white-space:nowrap}
 @media (max-width:760px){.provider-account-shell .provider-extra-row:has(> label:only-of-type){grid-template-columns:minmax(0,1fr)}.provider-account-shell .provider-extra-row:has(> label:only-of-type) button{justify-self:start}}
+
+/* Mehrfachauswahl «Für wen» und «Sprachen» in Registrierung und Profil. */
+body.account-page .provider-choice{min-width:0;margin:22px 0;padding:0;border:0}
+body.account-page .provider-choice legend{padding:0;margin:0 0 10px;color:#19342d;font:700 14px/1.45 "DM Sans",sans-serif}
+body.account-page .provider-choice>div{display:flex;flex-wrap:wrap;gap:8px}
+body.account-page .provider-choice label{display:inline-flex;flex-direction:row;align-items:center;gap:9px;width:auto;margin:0;padding:9px 14px 9px 11px;border:1px solid #c9d9cc;border-radius:999px;background:#fffefa;color:#19342d;font:500 14px/1.35 "DM Sans",sans-serif;cursor:pointer}
+body.account-page .provider-choice label:has(input:checked){border-color:#15574e;background:#ecf4e8}
+body.account-page .provider-choice label:has(input:focus-visible){outline:2px solid #15574e;outline-offset:2px}
+html body.account-page .provider-choice input[type="checkbox"]{margin:0!important}
+body.account-page #provider-application-form .provider-choice{margin:0}

@@ -45,7 +45,7 @@ if(application){
   confirm.setCustomValidity(password.value===confirm.value?'':'Die Passwörter stimmen nicht überein.');
   if(!password.reportValidity()||!confirm.reportValidity())return;
   const d=new FormData(application),email=String(d.get('email')||'').trim();
-  const details={};for(const key of ['company','contact','phone','location','category','offer_type','message'])details[key]=String(d.get(key)||'').trim();
+  const details={};for(const key of ['company','contact','phone','location','category','offer_type','message'])details[key]=String(d.get(key)||'').trim();for(const key of ['audiences','languages'])details[key]=d.getAll(key).map(String);
   const estimate=String(d.get('average_free_seats')||'').trim();if(estimate){details.message+=(details.message?'\n\n':'')+'Durchschnittlich freie Plätze pro Kurs (Schätzung): '+estimate;}
   if(!details.company||!details.contact||!details.location){errorBox.textContent='Bitte prüfe deine Angaben in den vorherigen Schritten.';errorBox.hidden=false;return;}
   submitting=true;submit.disabled=true;application.setAttribute('aria-busy','true');

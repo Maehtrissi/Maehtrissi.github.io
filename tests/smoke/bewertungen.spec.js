@@ -45,10 +45,12 @@ test('Erfahrung teilen: Anbieter lässt sich von Hand eingeben', async ({page, b
 
 test('Veröffentlichte Bewertung zeigt Sterne und Kursanbieter', async ({page, backend}) => {
   backend.handle('POST', RPC + 'list_public_providers', []);
-  backend.handle('GET', '/rest/v1/course_reviews', [{id: '1', name: 'Anna', course: 'Yoga', review: 'Sehr schöner Kurs.', rating: 4, provider_name: provider.company, reply: ''}]);
+  backend.handle('GET', '/rest/v1/course_reviews', [{id: '1', name: 'Anna', course: 'Yoga', review: 'Sehr schöner Kurs.', rating: 4, provider_name: provider.company, course_id: 'c1', reply: ''},
+    {id: '2', name: 'Ben', course: 'Tanz', review: 'Hat Spass gemacht.', rating: 5, provider_name: '', course_id: null, reply: ''}]);
   await page.goto('/erfahrungen');
   await expect(page.locator('#story-grid')).toContainText('Yoga · ' + provider.company);
   await expect(page.locator('#story-grid').getByLabel('4 von 5 Sternen')).toBeVisible();
+  await expect(page.locator('#story-grid').getByText('Über Sponti gebucht')).toHaveCount(1);
   // Ohne Anbieter in der Liste bleibt das Textfeld.
   await expect(page.locator('[name=provider_name]')).toBeVisible();
 });

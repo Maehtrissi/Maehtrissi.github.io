@@ -160,6 +160,8 @@
     if (!String(profile.about_text || '').trim()) missing.push('Beschreibung');
     if (!place) missing.push('Ort');
     if (!kinds.length) missing.push('Kursarten');
+    if (!(profile.audiences || []).length) missing.push('Für wen');
+    if (!(profile.languages || []).length) missing.push('Kurssprachen');
     const hint = el('div', 'sponti-ov-hint' + (missing.length ? '' : ' is-done'));
     if (missing.length) {
       hint.append(el('span', '', 'Noch offen: ' + missing.join(', ')));

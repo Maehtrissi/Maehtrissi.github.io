@@ -23,6 +23,8 @@ async function fillVisibleStep(form) {
     if (tag === 'SELECT') await field.selectOption({label: value});
     else if (!(await field.inputValue())) await field.fill(value);
   }
+  const beginners = form.locator('[name=audiences][value="Ohne Vorkenntnisse"]'), german = form.locator('[name=languages][value="Deutsch"]');
+  if (await beginners.isVisible()) { await beginners.check(); await german.check(); }
   const terms = form.locator('[name=provider_terms_accepted]');
   if (await terms.isVisible()) await terms.check();
 }
@@ -54,6 +56,7 @@ test.describe('Anbieter-Registrierung', () => {
     expect(call.body.data.provider_application).toMatchObject({
       company: values.company, contact: values.contact, location: values.location,
       phone: values.phone, offer_type: values.offer_type,
+      audiences: ['Ohne Vorkenntnisse'], languages: ['Deutsch'],
     });
     expect(call.body.gotrue_meta_security?.captcha_token).toBe('smoke-test-turnstile-token');
   });
