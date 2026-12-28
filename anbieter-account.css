@@ -155,3 +155,16 @@ body.account-page #provider-application-form .provider-choice{margin:0}
 .provider-join-steps li::before{content:counter(join);grid-row:1 / span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e6eddd;color:#19342d;font-weight:700}
 .provider-join-steps span{color:#56665e}
 .provider-guest [data-provider-panel="register"] .account-legal-info{margin-top:28px;padding-top:24px}
+
+/* Neuen Link anfordern (anbieter-auth-help.js) */
+.account-resend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.account-resend[hidden]{display:none}
+.account-resend input{flex:1 1 220px;min-width:0}
+.account-resend p{flex:1 1 100%;margin:0;font-size:.95em}
+.account-resend p:empty{display:none}
+@media(max-width:600px){
+  .account-resend{flex-direction:column;align-items:stretch;gap:12px;margin:12px 0 28px;padding:18px;background:#fffefa;border:1px solid #e1e8dc;border-radius:18px}
+  .account-resend input{flex:none;width:100%;min-height:50px;box-sizing:border-box;padding:12px 14px;border:1px solid #cfd9cf;border-radius:12px;background:#fff;color:#19342d;font:400 16px "DM Sans",sans-serif}
+  .account-resend .button{width:100%}
+  .account-resend p{flex:none;line-height:1.5}
+}
