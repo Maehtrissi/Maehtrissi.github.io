@@ -75,7 +75,9 @@ body.sponti-detail-page {
 .sponti-detail-page .detail-category{left:20px;bottom:20px;background:rgba(255,254,250,.93);box-shadow:0 3px 18px rgba(28,57,45,.06);padding:12px 18px;}
 .sponti-detail-page .detail-media-caption{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 9px 3px;color:#355d53;font-size:13px;font-weight:600;}
 .sponti-detail-page .detail-media-caption strong{color:#154f47;}
-.sponti-detail-page .detail-block {margin:0 0 18px;padding:26px 30px;background:rgba(255,255,255,.8);border:1px solid rgba(25,67,56,.095);border-radius:22px;box-shadow:0 11px 34px rgba(41,62,45,.045);}
+/* Links eine einzige Karte: Bild und Abschnitte sind nur durch Linien getrennt. */
+.sponti-detail-page .detail-block {margin:0 13px;padding:28px 0;border:0;border-top:1px solid #d9e3d7;}
+.sponti-detail-page .detail-media-caption + .detail-block {margin-top:16px;}
 .sponti-detail-page .detail-block h2 {font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.025em;line-height:1.25;color:#154f47;}
 .sponti-detail-page .detail-block p {color:#586e63;line-height:1.75;margin-bottom:0;overflow-wrap:anywhere;}
 .sponti-detail-page .detail-facts {gap:19px;}
@@ -118,7 +120,7 @@ body.sponti-detail-page {
   .sponti-detail-page .booking-summary{position:static;}
   .sponti-detail-page .detail-media-card{padding:12px;border-radius:23px;}
   .sponti-detail-page .detail-visual{aspect-ratio:16 / 9;height:auto;max-height:255px;border-radius:17px;}
-  .sponti-detail-page .detail-block{padding:22px;}
+  .sponti-detail-page .detail-block{margin-inline:10px;padding:24px 0;}
   .sponti-detail-page .detail-left h1{font-size:clamp(34px,8vw,48px);}
 }
 @media (max-width:460px){
@@ -193,22 +195,20 @@ body.sponti-detail-page {
 @media(max-width:800px){.sponti-detail-page .detail-sidebar{gap:18px}}
 @media(max-width:460px){.sponti-detail-page .detail-sidebar .detail-provider-card{padding:24px 20px}.sponti-detail-page .detail-provider-card-avatar{width:106px;height:106px;flex-basis:106px}.sponti-detail-page .detail-provider-contact{grid-template-columns:1fr}}
 
-/* Vier wesentliche Kursinformationen links; rechts bleibt die kompakte Buchungsbox. */
-.sponti-detail-page .detail-overview-block{padding:25px 28px 28px}
-.sponti-detail-page .detail-overview-block h2{margin:0 0 19px;font-size:22px}
-.sponti-detail-page .detail-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.sponti-detail-page .detail-overview-item{display:flex;align-items:flex-start;gap:13px;min-width:0;padding:17px 16px;background:#f5f9f3;border:1px solid #e0eadd;border-radius:15px}
+/* Kursdetails links als Zeilen mit Trennlinien; freie Plätze stehen rechts in der Buchungsbox. */
+.sponti-detail-page .detail-overview-block{padding-bottom:12px}
+.sponti-detail-page .detail-overview-block h2{margin:0 0 6px}
+.sponti-detail-page .detail-overview-item{display:flex;align-items:center;gap:14px;min-width:0;padding:15px 0}
+.sponti-detail-page .detail-overview-item + .detail-overview-item{border-top:1px solid #e6ede3}
 .sponti-detail-page .detail-overview-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#e5f0e5;color:#17584b}
 .sponti-detail-page .detail-overview-icon svg{width:20px;height:20px}
-.sponti-detail-page .detail-overview-text{display:grid;gap:5px;min-width:0}
+.sponti-detail-page .detail-overview-text{display:grid;gap:3px;min-width:0}
 .sponti-detail-page .detail-overview-label{font:600 12px/1.4 "DM Sans",sans-serif;color:#678073}
 .sponti-detail-page .detail-overview-value{font:700 14px/1.5 "DM Sans",sans-serif;color:#174e43;overflow-wrap:anywhere;word-break:normal}
-.sponti-detail-page .booking-summary .summary-total{margin-top:18px;border-top:1px solid #d9e3d7;padding:22px 0}
+.sponti-detail-page .booking-summary .summary-seats{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:16px 0;border-top:1px solid #d9e3d7;font-weight:700}
+.sponti-detail-page .booking-summary .summary-seats strong{font-size:18px;color:#154f47}
+.sponti-detail-page .booking-summary .summary-total{border-top:1px solid #d9e3d7;padding:18px 0 22px}
 .sponti-detail-page .booking-summary h2{margin-bottom:16px}
-@media(max-width:1050px){.sponti-detail-page .detail-overview-grid{grid-template-columns:1fr}.sponti-detail-page .detail-overview-item{padding:14px 16px}}
-@media(min-width:801px) and (max-width:1050px){.sponti-detail-page .detail-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sponti-detail-page .detail-overview-item{flex-direction:column;gap:9px}}
-@media(max-width:800px){.sponti-detail-page .detail-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.sponti-detail-page .detail-overview-block{padding:22px 18px}.sponti-detail-page .detail-overview-grid{grid-template-columns:1fr;gap:10px}.sponti-detail-page .detail-overview-item{align-items:center;padding:13px 14px}.sponti-detail-page .detail-overview-icon{flex-basis:38px;width:38px;height:38px}}
 /* Single full-width title above independent 2-column image/booking layout. */
 .sponti-detail-page .booking-main>.detail-intro {
   padding:9px 2px 4px;
@@ -241,7 +241,7 @@ body.sponti-detail-page {
   grid-row:1;
   min-width:0;
 }
-.sponti-detail-page .detail-left>.detail-media-card {margin-top:0;}
+.sponti-detail-page .detail-left>.detail-media-card {margin-top:0;padding-bottom:0;}
 @media(min-width:801px) {
   .sponti-detail-page .detail-shell {overflow:visible;}
   .sponti-detail-page .detail-shell>.detail-sidebar {
