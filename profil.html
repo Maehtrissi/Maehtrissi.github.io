@@ -119,7 +119,7 @@ root.querySelectorAll('[data-cfilter-tab]').forEach(b=>b.addEventListener('click
 root.querySelectorAll('form').forEach(form=>form.addEventListener('invalid',event=>{const panel=event.target.closest('[data-cboard-view]');const group=event.target.closest('[data-cfilter-view]');if(panel)openBoard(panel.dataset.cboardView);if(group)switchGroup('data-cfilter-tab','data-cfilter-view',group.dataset.cfilterView,'cfilter-inactive');},true));
 const recovery=root.querySelector('[data-account-recovery]');if(recovery){let last=recovery.hidden;new MutationObserver(()=>{if(!recovery.hidden&&last)switchGroup('data-cboard-tab','data-cboard-view','security','cboard-inactive');last=recovery.hidden;}).observe(recovery,{attributes:true,attributeFilter:['hidden']});}
 })();
-</script><script src="script.js?v=recht-20261209"></script><script>window.__spontiAuthHash=location.hash;</script><script defer src="/sponti-existing-account.js?v=b20261209"></script><script src="/sponti-star-rating.js?v=bewertung-20261228" defer></script><script defer src="/sponti-mfa.js?v=20261228"></script><script type="module" src="customer-account.js?v=mfa-20261228"></script><script defer src="customer-auth-help.js?v=20261126b"></script><script type="module">
+</script><script src="script.js?v=recht-20261209"></script><script>window.__spontiAuthHash=location.hash;</script><script defer src="/sponti-existing-account.js?v=b20261209"></script><script src="/sponti-star-rating.js?v=gespeichert-20261228" defer></script><script defer src="/sponti-mfa.js?v=20261228"></script><script type="module" src="customer-account.js?v=mfa-20261228"></script><script defer src="customer-auth-help.js?v=20261126b"></script><script type="module">
   // Resume a course request after successful login or registration.
   const requestedCourse=new URLSearchParams(location.search).get('course');
   if(requestedCourse && /^[0-9a-f-]{36}$/i.test(requestedCourse)){
@@ -167,7 +167,8 @@ const recovery=root.querySelector('[data-account-recovery]');if(recovery){let la
   setTimeout(sync,5000);
  }
 })();
-</script><script src="/sponti-favorites.js?v=auth-fixed-20261116" defer></script><script src="/sponti-dashboard.js?v=favorites-sync-20261116" defer></script><script src="/sponti-account-deletion.js?v=direkt-20261124" defer></script><script src="/sponti-notify-banner.js?v=20261127" defer></script><script type="module" src="/sponti-marketing-preferences.js?v=20261114"></script><script src="/sponti-keyboard-safe.js?v=20261202" defer></script><script src="/sponti-mail-choice.js?v=20261224" defer></script></body></html>
+</script><script defer src="/sponti-gespeichert.js?v=20261228"></script>
+<script src="/sponti-favorites.js?v=gespeichert-20261228" defer></script><script src="/sponti-dashboard.js?v=favorites-sync-20261116" defer></script><script src="/sponti-account-deletion.js?v=direkt-20261124" defer></script><script src="/sponti-notify-banner.js?v=20261127" defer></script><script type="module" src="/sponti-marketing-preferences.js?v=20261114"></script><script src="/sponti-keyboard-safe.js?v=20261202" defer></script><script src="/sponti-mail-choice.js?v=20261224" defer></script></body></html>
 
 
 
