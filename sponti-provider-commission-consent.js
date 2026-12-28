@@ -25,7 +25,7 @@ checkbox.addEventListener('change',()=>{button.disabled=!checkbox.checked||busy}
 button.addEventListener('click',async()=>{
  if(busy||!checkbox.checked||!client)return;
  busy=true;button.disabled=true;checkbox.disabled=true;setMessage('Zustimmung wird gespeichert …');
- try{const {data,error}=await client.rpc('sponti_provider_accept_commission_terms',{p_confirm:true,p_policy_version:POLICY});if(error)throw error;if(!data)throw Error('Keine Bestätigung erhalten');await refresh()}
+ try{const {data,error}=await client.rpc('sponti_provider_accept_commission_terms',{p_confirm:true,p_policy_version:POLICY});if(error)throw error;if(!data)throw Error('Keine Bestätigung erhalten');await refresh();window.SpontiGespeichert?.('Deine Zustimmung wurde gespeichert.')}
  catch(e){checkbox.disabled=false;button.disabled=!checkbox.checked;setMessage('Speichern fehlgeschlagen. Bitte erneut versuchen oder Sponti kontaktieren.',true)}
  finally{busy=false}
 });

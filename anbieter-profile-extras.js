@@ -74,7 +74,7 @@ function readFields(){
  const specialtiesValue=readRows(specialties,['name','description']).filter(s=>s.name);
  const linkValues=readRows(links,['label','url']).filter(x=>linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)).map(x=>({label:x.label,url:safeLink(x.url)}));
  const badLinks=readRows(links,['label','url']).filter(x=>!(linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)));
- if(badLinks.length)notify('Mindestens ein Link wurde nicht gespeichert: Wähle eine Plattform und gib die passende vollständige Adresse (https://...) ein.');
+ notify(badLinks.length?'Mindestens ein Link wurde nicht gespeichert: Wähle eine Plattform und gib die passende vollständige Adresse (https://...) ein.':'');
  return {about_text:form.elements.about_text.value.trim(),specialties:specialtiesValue,social_links:linkValues,logo_path:logoPath,banner_path:bannerPath,...readDetails()};
 }
 window.SpontiProviderExtras={readFields};
