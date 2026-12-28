@@ -1,0 +1,71 @@
+/*
+ * Kunden- und Anbieterkonto auf dem Handy (bis 600px). Grössere Bildschirme sind nicht betroffen.
+ * Menü und Reiter sind je eine wischbare Zeile; sponti-konto-handy.js holt den aktiven Eintrag
+ * in die Mitte und setzt .has-more, solange rechts noch etwas kommt.
+ */
+@media(max-width:600px){
+  /* Rahmen: ohne «start» zieht die Mindesthöhe kurze Seiten in die Länge. */
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard){align-content:start;min-height:0;row-gap:14px;padding:14px 14px 26px}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard)>nav{order:-1}
+
+  /* Wischbare Zeilen */
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) nav:is(.customer-board-nav,.board-nav,.customer-board-subnav,.board-subnav){
+    display:flex!important;flex-flow:row nowrap!important;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:none!important;-webkit-mask-image:none;mask-image:none}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) nav:is(.customer-board-nav,.board-nav,.customer-board-subnav,.board-subnav)::-webkit-scrollbar{display:none}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) nav.has-more{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)!important;mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)!important}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) form nav:is(.customer-board-subnav,.board-subnav){gap:4px;margin:4px 0 20px;padding:5px}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard)>nav:is(.customer-board-nav,.board-nav){gap:8px!important;padding:6px 2px 14px!important}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) nav:is(.customer-board-nav,.board-nav,.customer-board-subnav,.board-subnav) button{
+    flex:0 0 auto!important;width:auto!important;max-width:none!important;min-height:44px!important;margin:0!important;white-space:nowrap!important;overflow-wrap:normal!important}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard)>nav:is(.customer-board-nav,.board-nav) button{padding:10px 15px!important;font-size:13px!important}
+  html body.account-page :is(.sponti-dashboard-layout,.sponti-provider-dashboard) form nav:is(.customer-board-subnav,.board-subnav) button{padding:10px 14px!important;font-size:13px!important}
+
+  /* Hinweise: Titel und Knopf genügen, die Erklärung steht auf der Zielseite. */
+  html body .sponti-notify-banner{align-items:center;margin:0;padding:14px 16px}
+  html body .sponti-notify-banner strong{font-size:15px;margin:0}
+  html body .sponti-notify-banner p{display:none}
+
+  /* Übersicht */
+  html body .sponti-overview,html body .sponti-provider-overview{padding:8px 0 0}
+  html body .sponti-provider-dashboard .sponti-welcome{gap:14px}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-welcome h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:34px;overflow-wrap:anywhere}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-welcome p{font-size:16px;line-height:1.5;margin:8px 0 0}
+  html body .sponti-provider-dashboard .sponti-status{margin:0}
+  html body .sponti-provider-dashboard .sponti-status-tip .sponti-status-title{font-size:15px;margin:0 0 10px}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-overview-shortcuts{gap:10px;margin-top:20px}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-overview-shortcuts button{align-items:flex-start;justify-content:center;gap:7px;min-height:78px;padding:12px 11px}
+  html body .sponti-overview-shortcuts button>.sponti-shortcut-icon{width:22px;height:22px;margin:0}
+  html body .sponti-overview-shortcuts button>.sponti-shortcut-label{font-size:13px}
+  html body .sponti-overview-shortcuts button>.sponti-shortcut-arrow{display:none}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-overview-section{margin-top:30px}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-section-heading{align-items:center;flex-wrap:wrap;gap:0 12px;margin-bottom:8px}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-section-heading h3{font-size:20px;line-height:1.25;margin:0}
+  html body :is(.sponti-dashboard-layout,.sponti-provider-dashboard) .sponti-section-heading button{min-height:44px;padding:6px 0;font-size:14px;white-space:nowrap}
+  .sponti-ov-empty{padding:18px}
+  .sponti-ov-empty .button{width:100%}
+  .sponti-ov-hint button{flex:0 0 auto;min-height:44px;white-space:nowrap}
+  html body .cboard-help-strip{flex-wrap:wrap}
+  html body .cboard-help-strip p{flex:1 1 calc(100% - 50px)}
+  html body .cboard-help-strip :is(button,a){margin-left:50px;min-height:44px}
+
+  /* Profil: «Abmelden» ans Ende statt vor die Angaben */
+  html body .account-shell :is([data-board-view="profile"],[data-cboard-view="profile"])>.account-card{display:flex;flex-direction:column;align-items:stretch}
+  html body .account-shell :is([data-board-view="profile"],[data-cboard-view="profile"])>.account-card>.account-card-heading{display:contents}
+  html body .account-shell :is([data-provider-logout],[data-account-logout]){order:9;margin-top:14px}
+
+  /* Formulare: weniger Leerraum, Knöpfe über die ganze Breite */
+  html body.account-page form[data-provider-form="profile"] :is([data-profile-view],.provider-extra-fields){margin-top:0;padding-top:0}
+  html body.account-page form[data-provider-form="profile"] [data-profile-view]>h3:first-child{margin-top:0}
+  html body.account-page form[data-provider-form="profile"] .provider-extra-fields{padding:0;border:0;background:none;box-shadow:none}
+  html body.account-page .account-shell form :is(button[type="submit"],.button-primary,.button:not([type])){width:100%}
+  html body.account-page .account-shell form[data-account-form] .account-text-button{min-height:44px}
+  html body.account-page [data-course-editor]>.account-card-heading{flex-wrap:nowrap;align-items:center;justify-content:space-between}
+  html body.account-page [data-course-editor]>.account-card-heading .account-text-button{flex:0 0 auto;min-height:44px;padding:0}
+  html body .account-bookings li .booking-state{display:table;margin:8px 0 0}
+  html body .provider-account-shell .provider-course-actions{align-items:center}
+}
+@media(max-width:380px){
+  html body .sponti-overview-shortcuts button>.sponti-shortcut-label{font-size:12px}
+}
