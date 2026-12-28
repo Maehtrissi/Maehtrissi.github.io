@@ -19,3 +19,15 @@ for (const [name, url, open, formSelector, status] of [
     if (process.env.SHOT) { await page.locator('button', {hasText: 'Verstanden'}).click(); await page.waitForTimeout(800); await page.screenshot({path: `/tmp/${name}-${page.viewportSize().width}.png`}); }
   });
 }
+
+test('Abgelaufener Passwort-Link im Anbieterkonto: der Knopf fordert einen neuen Passwort-Link an', async ({page, backend}) => {
+  backend.handle('POST', '/auth/v1/recover', {});
+  backend.handle('POST', /^\/rest\/v1\/rpc\//, []);
+  await page.goto('/anbieter.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+  const box = page.locator('.account-resend');
+  await box.locator('input').fill('smoke@example.com');
+  await box.getByRole('button', {name: 'Neuen Passwort-Link senden'}).click();
+  await expect(box).toContainText('Passwort-Link an smoke@example.com');
+  expect(backend.callsTo('/auth/v1/recover')[0].body.email).toBe('smoke@example.com');
+  expect(backend.callsTo('/auth/v1/resend')).toHaveLength(0);
+});
