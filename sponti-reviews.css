@@ -28,3 +28,6 @@
 .booking-review-form p{margin:0}.booking-review-error{color:#813b22;font-weight:600}
 .booking-review-buttons{display:flex;flex-wrap:wrap;gap:10px}
 .account-bookings p.booking-reviewed{margin-top:12px;font-weight:600;color:#175b4d}
+
+/* Bewertung zu einer echten Buchung */
+.testimonial-meta .sponti-review-booked{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:#175b4d}
