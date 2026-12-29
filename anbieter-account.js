@@ -53,7 +53,7 @@ async function askCourseCancel(course,verb,always){
  return {ok:confirm("Kurs «"+course.title+"» wirklich "+verb+"? Falls es Buchungen gibt, werden sie abgesagt und bezahlte Buchungen voll zurückerstattet.")};
 }
 function checkCourseWrite(n){
- if(n.error&&n.error.code==="42501")return {error:{message:"Das geht gerade nicht, weil dein Stripe-Konto noch Angaben braucht. Bitte prüfe es unter «Stripe». An deinem Kurs wurde nichts geändert. Absagen und löschen kannst du ihn weiterhin."}};
+ if(n.error&&n.error.code==="42501")return {error:{message:"Das geht gerade nicht, weil dein Stripe-Konto noch Angaben braucht. Bitte prüfe es unter «Auszahlungen». An deinem Kurs wurde nichts geändert. Absagen und löschen kannst du ihn weiterhin."}};
  if(!n.error&&Array.isArray(n.data)&&!n.data.length)return {error:{message:"Das wurde nicht gespeichert. Bitte lade die Seite neu und versuche es nochmals."}};
  return n;
 }
