@@ -142,6 +142,7 @@
     const url = new URLSearchParams(location.search);
     return ['ort', 'filter', 'datum'].some((key) => url.get(key))
       || [...advanced.querySelectorAll('.filter.active')].some((button) => !isAll(button.dataset.filter || button.dataset.location || button.dataset.day || button.dataset.time))
+      || !!document.querySelector('[data-quick-filter][aria-pressed="true"]')
       || !!advancedToday?.checked
       || (!!advancedPrice && advancedPrice.value !== advancedPrice.max);
   };
@@ -187,6 +188,10 @@
     advanced.querySelector('[data-filter="' + tile.dataset.quickCategory + '"]')?.click();
     sync();
     scrollToCourses();
+  }));
+  // «Dieses Wochenende» usw. schaltet courses.js um; hier nur zu den Treffern springen.
+  document.querySelectorAll('[data-quick-filter]').forEach((chip) => chip.addEventListener('click', () => {
+    if (chip.getAttribute('aria-pressed') === 'true') scrollToCourses();
   }));
   resetButton?.addEventListener('click', () => {
     close();

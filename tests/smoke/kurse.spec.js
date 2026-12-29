@@ -96,6 +96,41 @@ test.describe('Kurse entdecken: Die nächsten Kurse', () => {
     await expect(page.locator('.course-card:visible h2')).toHaveText(['Kurs 1']);
   });
 
+  test('Schnellfilter: Wochenende, Kinder und zu zweit', async ({page, backend}) => {
+    await page.clock.setFixedTime(new Date('2026-12-29T08:00:00Z')); // Dienstag
+    await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
+    backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);
+    backend.handle('GET', '/rest/v1/courses', [
+      course(1, {starts_at: '2027-01-01T17:00:00Z', for_kids: true}),
+      course(2, {starts_at: '2027-01-01T23:30:00Z', for_kids: true}), // Samstag 00.30 Uhr in Zürich
+      course(3, {starts_at: '2027-01-03T10:00:00Z', for_two: true}),
+      course(4, {starts_at: '2027-01-03T11:00:00Z', for_two: true, seats: 1}), // nur ein Platz frei
+      course(5, {starts_at: '2027-01-09T10:00:00Z'})]);
+    const titles = page.locator('.course-card:visible h2');
+    const chip = (name) => page.getByRole('button', {name, exact: true});
+    const reset = page.getByRole('button', {name: 'Alle Filter zurücksetzen'});
+    await page.goto('/kurse');
+    await expect(titles).toHaveCount(5);
+    await chip('Dieses Wochenende').click();
+    await expect(titles).toHaveText(['Kurs 2', 'Kurs 3', 'Kurs 4']);
+    await expect(page.locator('#course-status')).toBeInViewport();
+    await chip('Für Kinder').click();
+    await expect(titles).toHaveText(['Kurs 2']);
+    await reset.click();
+    await expect(titles).toHaveCount(5);
+    await expect(chip('Für Kinder')).toHaveAttribute('aria-pressed', 'false');
+    await chip('Zu zweit').click();
+    await expect(titles).toHaveText(['Kurs 3']);
+    await chip('Zu zweit').click();
+    await expect(titles).toHaveCount(5);
+
+    await page.clock.setFixedTime(new Date('2027-01-03T07:00:00Z')); // Sonntag: nur noch heute
+    await page.goto('/kurse?schnell=wochenende');
+    await expect(titles).toHaveText(['Kurs 3', 'Kurs 4']);
+    await reset.click();
+    await expect(page).toHaveURL(/\/kurse$/);
+  });
+
   test('«Alle Filter zurücksetzen» hebt jede Auswahl auf, auch die aus der Adresse', async ({page, backend}) => {
     await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
     backend.handle('POST', /^\/rest\/v1\/rpc\/list_public_/, []);

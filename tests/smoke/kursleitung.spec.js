@@ -29,7 +29,7 @@ test.describe('Kursleitung', () => {
     backend.handle('POST', '/functions/v1/sponti-connect-onboarding-live', {});
     backend.handle('GET', '/auth/v1/user', user);
     backend.handle('GET', '/rest/v1/provider_profiles', {user_id: ID, company: 'Studio Beispiel', contact_name: 'Test Person', category: 'Yoga & Meditation', location: 'Teststrasse 1', postal_code: '6300', city: 'Zug', phone: ''});
-    backend.handle('GET', '/rest/v1/provider_courses', [{...makeCourse({category: 'Yoga & Meditation', instructor: 'Anna Muster'}), provider_id: ID, active: false, ends_at: null, image_url: null}]);
+    backend.handle('GET', '/rest/v1/provider_courses', [{...makeCourse({category: 'Yoga & Meditation', instructor: 'Anna Muster', for_kids: true, for_two: false}), provider_id: ID, active: false, ends_at: null, image_url: null}]);
     backend.handle('PATCH', '/rest/v1/provider_courses', () => ({status: 200, json: null}));
 
     await page.goto('/anbieter.html');
@@ -38,11 +38,16 @@ test.describe('Kursleitung', () => {
     await page.getByRole('button', {name: /Weiter zu den Kursdetails/}).click();
     const field = page.getByRole('textbox', {name: /Kursleitung/});
     await expect(field).toHaveValue('Anna Muster');
+    await expect(page.getByLabel('Für Kinder geeignet')).toBeChecked();
+    await expect(page.getByLabel('Passt gut zu zweit')).not.toBeChecked();
+    await page.getByLabel('Passt gut zu zweit').check();
     await field.fill(' Anna Muster, Ben Beispiel ');
     await page.getByRole('button', {name: /Weiter zur Veröffentlichung/}).click();
     await expect(page.locator('[data-course-review-list]')).toContainText('KursleitungAnna Muster, Ben Beispiel');
+    await expect(page.locator('[data-course-review-list]')).toContainText('Geeignetfür Kinder, zu zweit');
     await page.locator('[data-provider-form="course"] button[type="submit"]').click();
     await expect.poll(() => backend.calls.filter((call) => call.method === 'PATCH').length).toBe(1);
-    expect(backend.calls.find((call) => call.method === 'PATCH').body).toMatchObject({instructor: 'Anna Muster, Ben Beispiel'});
+    expect(backend.calls.find((call) => call.method === 'PATCH').body).toMatchObject({instructor: 'Anna Muster, Ben Beispiel', for_two: true});
+    expect(backend.calls.find((call) => call.method === 'PATCH').body).not.toHaveProperty('for_kids');
   });
 });
