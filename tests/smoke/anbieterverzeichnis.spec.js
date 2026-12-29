@@ -2,7 +2,7 @@ import {test, expect, makeCourse, futureDate} from './fixtures.js';
 
 const row = (n, company, extra = {}) => ({provider_id: `99999999-2222-4333-8444-00000000000${n}`, company, category: 'Kreatives',
   location: 'Teststrasse 1', city: 'Baar', website: '', description: '', photos: [], courses: [], ...extra});
-const course = makeCourse({title: 'Kranz binden', starts_at: futureDate(5)});
+const course = makeCourse({title: 'Kranz binden', venue: 'Luzern', starts_at: futureDate(5)});
 const rows = [row(1, 'Atelier Ohne Kurs'), row(2, 'Studio Mit Kurs', {city: 'Luzern', courses: [{...course, booking_url: '/kurs.html?id=' + course.id}]})];
 
 test.describe('Anbieterverzeichnis', () => {
