@@ -134,3 +134,17 @@
   }
 }
 .detail-visual.detail-pilates-barre{background:linear-gradient(130deg,#f3d2b5,#efd9bf,#c0d8c6)}.detail-visual.detail-fitness-spinning{background:linear-gradient(130deg,#cfe0e8,#e8eacf,#f3d2b5)}
+
+/* Ladebalken zwischen «Stripe-Zahlung öffnen» und der Zahlungsseite von Stripe. */
+.booking-stripe-loading{box-sizing:border-box;width:min(440px,calc(100vw - 32px));margin:auto;padding:32px 28px;border:0;border-radius:22px;background:#fff;color:#193b30;text-align:center;box-shadow:0 24px 70px #0f281f4d}
+.booking-stripe-loading::backdrop{background:#0f281f99}
+.booking-stripe-loading h2{margin:0;font:600 25px/1.3 "Playfair Display",Georgia,serif;color:#193b30;outline:0}
+.booking-stripe-loading p{margin:0;font-size:15px;line-height:1.6;color:#4e6758}
+.booking-stripe-loading .booking-primary{box-sizing:border-box;margin-top:20px}
+.booking-stripe-loading .booking-primary[hidden]{display:none}
+.booking-stripe-loading-bar{height:10px;margin:24px 0 20px;border-radius:10px;background:#e1eadf;overflow:hidden}
+.booking-stripe-loading-bar span{position:relative;display:block;height:100%;border-radius:10px;background:#277451;overflow:hidden;transform:translateX(-100%);animation:booking-stripe-progress 14s linear forwards}
+.booking-stripe-loading-bar span::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff73,transparent);animation:booking-stripe-shimmer 1.4s linear infinite}
+@keyframes booking-stripe-progress{0%{transform:translateX(-96%)}8%{transform:translateX(-70%)}22%{transform:translateX(-42%)}45%{transform:translateX(-20%)}100%{transform:translateX(-5%)}}
+@keyframes booking-stripe-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.booking-stripe-loading-bar span::after{animation:none;content:none}}

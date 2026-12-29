@@ -89,6 +89,30 @@ test.describe('Buchung', () => {
     });
   });
 
+  test('Ladebalken erscheint bis Stripe öffnet und verschwindet bei einem Fehler', async ({page, backend}) => {
+    const course = makeCourse({price: 25});
+    let answer;
+    const waiting = new Promise(resolve => { answer = resolve; });
+    backend.handle('GET', '/rest/v1/courses', [course]);
+    backend.handle('POST', '/functions/v1/sponti-public-checkout', async () => {
+      await waiting;
+      return {status: 503, json: {error: 'Zahlungsseite konnte nicht erstellt werden.'}};
+    });
+
+    await page.goto('/buchung.html?id=' + course.id);
+    await chooseGuestAndFillContact(page);
+    await page.locator('#activity-next').click();
+    await page.locator('[name=accept_terms]').first().check();
+    await expect(page.locator('.booking-stripe-loading')).toBeHidden();
+    await page.locator('#paid-checkout-button').click();
+    await expect(page.locator('.booking-stripe-loading')).toBeVisible();
+    await expect(page.getByRole('progressbar')).toBeVisible();
+
+    answer();
+    await expect(page.locator('.booking-stripe-loading')).toBeHidden();
+    await expect(page.locator('#paid-checkout-error')).toContainText('Zahlungsseite konnte nicht erstellt werden.');
+  });
+
   test('Ausgebuchter Kurs kann nicht gebucht werden', async ({page, backend}) => {
     const course = makeCourse({seats: 0});
     backend.handle('GET', '/rest/v1/courses', [course]);
