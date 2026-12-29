@@ -89,7 +89,7 @@ test.describe('Buchung', () => {
     });
   });
 
-  test('Ladeanimation erscheint bis Stripe öffnet und verschwindet bei einem Fehler', async ({page, backend}) => {
+  test('Ladebalken erscheint bis Stripe öffnet und verschwindet bei einem Fehler', async ({page, backend}) => {
     const course = makeCourse({price: 25});
     let answer;
     const waiting = new Promise(resolve => { answer = resolve; });
