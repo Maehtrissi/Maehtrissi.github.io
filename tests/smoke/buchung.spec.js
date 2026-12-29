@@ -105,6 +105,36 @@ test.describe('Buchung', () => {
       await expect(note).toContainText(text);
     });
   }
+  test('Einwilligungen vor der Zahlung stehen bündig untereinander', async ({page, backend}) => {
+    const course = makeCourse({price: 25});
+    backend.handle('GET', '/rest/v1/courses', [course]);
+    await page.goto('/buchung.html?id=' + course.id);
+    await chooseGuestAndFillContact(page);
+    await page.locator('#activity-next').click();
+    await expect(page.locator('#paid-checkout-button')).toBeVisible();
+    const rows = await page.locator('.booking-consents .booking-check').evaluateAll(labels => labels.map(label => {
+      const box = label.querySelector('input').getBoundingClientRect();
+      const text = label.querySelector('span');
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const line = range.getClientRects()[0];
+      return {box: box.left, text: text.getBoundingClientRect().left, offset: (box.top + box.height / 2) - (line.top + line.height / 2)};
+    }));
+    expect(rows).toHaveLength(2);
+    expect(Math.abs(rows[0].box - rows[1].box)).toBeLessThan(1);
+    expect(Math.abs(rows[0].text - rows[1].text)).toBeLessThan(1);
+    for (const row of rows) expect(Math.abs(row.offset)).toBeLessThan(1.5);
+
+    // Alle Kästen im Zahlungsschritt haben dieselben Aussenkanten.
+    const boxes = await page.locator('#refund-policy-note, .booking-consents, .payment-pending').evaluateAll(els =>
+      els.map(el => el.getBoundingClientRect()).map(({left, right}) => ({left, right})));
+    expect(boxes).toHaveLength(3);
+    for (const box of boxes) {
+      expect(Math.abs(box.left - boxes[0].left)).toBeLessThan(1);
+      expect(Math.abs(box.right - boxes[0].right)).toBeLessThan(1);
+    }
+  });
+
   test('Ladebalken erscheint bis Stripe öffnet und verschwindet bei einem Fehler', async ({page, backend}) => {
     const course = makeCourse({price: 25});
     let answer;

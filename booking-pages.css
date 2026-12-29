@@ -34,7 +34,7 @@
 @media(prefers-reduced-motion:reduce){.booking-identity-option{transition:none}}
 
 /* Fehlende AGB-Zustimmung: gezielte, barrierearme Validierung. */
-.booking-consents .booking-terms{padding:13px 15px;border:2px solid transparent;border-radius:12px;transition:background-color .18s,border-color .18s;}
+.booking-consents .booking-check{padding:9px 11px;border:2px solid transparent;border-radius:12px;transition:background-color .18s,border-color .18s;}
 .booking-consents .booking-terms.is-invalid{border-color:#ca3b36;background:#fff0ee;color:#9d2421;}
 .booking-consents .booking-terms.is-invalid input[type="checkbox"]{outline:2px solid #ca3b36;outline-offset:3px;accent-color:#ca3b36;}
 .booking-consents .booking-terms.is-invalid span{color:#9d2421;}
@@ -69,13 +69,13 @@
 @media(prefers-reduced-motion:reduce){.booking-step.is-revealing{animation:none}}
 
 /* Schritt 3: Pflicht-AGB und freiwillige Werbeeinwilligung erst vor Abschluss zeigen. */
-.booking-consents{display:grid;gap:13px;margin:24px 0 20px;padding:18px;background:#f7f6f0;border:1px solid #d9e4d6;border-radius:13px}
-.booking-consents .booking-check{align-items:flex-start;line-height:1.6}
-.booking-consents .booking-check input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;margin:2px 0 0;accent-color:#215943}
-.booking-consents .booking-terms-error{margin:-8px 0 2px 15px}
+.booking-consents{display:grid;gap:2px;margin:24px 0 20px;padding:8px;background:#f7f6f0;border:1px solid #d9e4d6;border-radius:13px}
+.booking-consents .booking-check{align-items:flex-start;gap:12px;line-height:22px}
+.booking-consents .booking-check input[type="checkbox"]{flex:0 0 auto;margin:0!important;accent-color:#215943}
+.booking-consents .booking-terms-error{margin:4px 13px 6px}
 .booking-step button[hidden],.booking-consents [hidden]{display:none!important}
 .booking-free-confirm{margin-top:18px}
-@media(max-width:520px){.booking-consents{padding:14px 12px}}
+@media(max-width:520px){.booking-consents{padding:6px 4px}}
 
 /* Aufklappbarer Checkout: alle drei Titel bleiben sichtbar, nur der aktive Inhalt öffnet sich. */
 .booking-step-heading{width:100%;margin:0}
@@ -120,23 +120,10 @@
 .booking-return-notice[data-state="warning"]{background:#fff5e7;border-color:#e4c89f;color:#774f28}
 .booking-return-notice[data-state="success"]{background:#eaf2ea;border-color:#a2c6ad;color:#18583b}
 
-/* AGB- und Werbe-Box bündig zur darunterliegenden Stripe-Zahlungsbox. */
-#step-payment .booking-step-body > .booking-consents{
-  box-sizing:border-box;
-  margin-left:-10px;
-  width:calc(100% + 10px);
-  max-width:none;
-}
-@media(max-width:600px){
-  #step-payment .booking-step-body > .booking-consents{
-    margin-left:-6px;
-    width:calc(100% + 6px);
-  }
-}
 .detail-visual.detail-pilates-barre{background:linear-gradient(130deg,#f3d2b5,#efd9bf,#c0d8c6)}.detail-visual.detail-fitness-spinning{background:linear-gradient(130deg,#cfe0e8,#e8eacf,#f3d2b5)}
 
 /* Stornobedingungen direkt vor der Zahlung */
-.booking-cancellation{margin:3px 0 16px -10px;padding:16px 18px;border:1px solid #bfd3bd;border-radius:13px;background:#eff3ea;color:#2f4639;font-size:14px;line-height:1.6}
+.booking-cancellation{margin:3px 0 16px;padding:16px 18px;border:1px solid #bfd3bd;border-radius:13px;background:#eff3ea;color:#2f4639;font-size:14px;line-height:1.6}
 .booking-cancellation[hidden]{display:none}
 .booking-cancellation h3{margin:0 0 6px;font:700 15px/1.4 'DM Sans',sans-serif;color:#173f30}
 .booking-cancellation p{margin:0;color:inherit}
