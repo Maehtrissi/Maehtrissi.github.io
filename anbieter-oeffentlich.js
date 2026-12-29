@@ -22,6 +22,10 @@ async function load() {
   const provider = await response.json();
   if (!provider?.provider_id) throw new Error('Dieses Anbieterprofil ist nicht öffentlich verfügbar.');
   document.title = provider.company + ' | Sponti Schweiz';
+  if (provider.hidden) {
+    const robots = document.head.querySelector('meta[name="robots"]') || document.head.appendChild(Object.assign(document.createElement('meta'), {name: 'robots'}));
+    robots.content = 'noindex';
+  }
   status.hidden = true;
   output.hidden = false;
   renderProviderProfile(output, provider);

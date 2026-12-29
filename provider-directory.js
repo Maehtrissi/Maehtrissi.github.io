@@ -71,9 +71,9 @@ async function load(){
   const REGION_WORDS={zug:['zug','baar','cham','steinhausen','rotkreuz','risch','hünenberg','huenenberg','ägeri','aegeri','menzingen','neuheim','walchwil'],luzern:['luzern','kriens','emmen','horw','ebikon','sursee','meggen','littau'],zuerich:['zürich','zuerich','winterthur','uster','dübendorf','wädenswil','horgen','kloten'],aargau:['aargau','aarau','baden','wettingen','wohlen','lenzburg','brugg','zofingen','muri','rheinfelden'],solothurn:['solothurn','olten','grenchen']};
   const region=list?.dataset.region||'';const words=REGION_WORDS[region]||[];
   const inRegion=p=>!words.length||[p.location,p.city,...(Array.isArray(p.courses)?p.courses.map(c=>c.venue):[])].some(v=>words.some(w=>String(v||'').toLowerCase().includes(w)));
-  // Alle Anbieter, die im CRM live sind. Wer kommende Kurse hat, steht zuerst.
+  // Alle Anbieter, die im CRM live und nicht versteckt sind. Wer kommende Kurse hat, steht zuerst.
   const hasCourses=p=>Array.isArray(p.courses)&&p.courses.some(c=>c.starts_at&&new Date(c.starts_at).getTime()>Date.now());
-  const activeProviders=providers.filter(inRegion).sort((a,b)=>hasCourses(b)-hasCourses(a)||String(a.company).localeCompare(String(b.company),'de'));
+  const activeProviders=providers.filter(p=>!p.hidden&&inRegion(p)).sort((a,b)=>hasCourses(b)-hasCourses(a)||String(a.company).localeCompare(String(b.company),'de'));
   for(const p of (compact?activeProviders.slice(0,2):activeProviders)){list.append(card({...(extraById.get(String(p.provider_id))||{}),...p}));}
   status.classList.toggle('is-empty',activeProviders.length===0);
   if(activeProviders.length){
