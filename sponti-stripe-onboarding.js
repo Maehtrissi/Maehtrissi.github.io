@@ -48,7 +48,7 @@ function render(kind){
  const map={
   start:['Noch nicht eingerichtet','Richte dein Stripe-Konto mit dem Link aus der E-Mail einmal ein. Sponti schickt diese E-Mail von Hand. Ist sie noch nicht da, hab etwas Geduld und schau auch im Spam-Ordner nach. Danach können Kunden bei dir bezahlen, und du erhältst deinen Anteil direkt auf dein Bankkonto.'],
   review:['Unvollständig','Bei Stripe fehlen noch Angaben, oder Stripe prüft sie noch. Mache mit dem Link aus der E-Mail dort weiter, wo du aufgehört hast.'],
-  done:['Bereit','Dein Stripe-Konto ist eingerichtet. Im Stripe-Dashboard siehst du Auszahlungen, Zahlungen und deine Kontodaten.'],
+  done:['Bereit','Bei Stripe siehst du dein Guthaben, deine Auszahlungen und dein Bankkonto. Zum Anmelden schickt dir Stripe einen Code.'],
   locked:['Noch nicht verfügbar','Das Stripe-Konto steht nach der Freischaltung durch Sponti zur Verfügung. Den Link zum Onboarding erhältst du dann per E-Mail.']
  };
  const m=map[kind]||map.locked;
@@ -75,16 +75,18 @@ async function check(){
 }
 async function openDashboard(){
  if(busy||!v.dash)return;busy=true;v.dash.disabled=true;setNote(v.note,'');
- const label=v.dash.textContent;v.dash.textContent='Dashboard wird geöffnet …';
+ const label=v.dash.textContent;v.dash.textContent='Stripe wird geöffnet …';
  const tab=window.open('','_blank');
+ // Der neue Tab bleibt sonst weiss, bis der Link von Stripe da ist.
+ try{if(tab){tab.opener=null;tab.document.title='Stripe wird geöffnet …';tab.document.body.style.cssText='font:18px sans-serif;padding:48px 24px;text-align:center;color:#193b30';tab.document.body.textContent='Stripe wird geöffnet …';}}catch(e){}
  try{
   const {status,data}=await call('dashboard');
   if(status===200&&typeof data.dashboard_url==='string'&&/^https:\/\/(connect|dashboard)\.stripe\.com\//.test(data.dashboard_url)){
-   if(tab){tab.location.href=data.dashboard_url;tab.opener=null;}else window.location.assign(data.dashboard_url);
+   if(tab){tab.location.href=data.dashboard_url;}else window.location.assign(data.dashboard_url);
    busy=false;v.dash.disabled=false;v.dash.textContent=label;return;
   }
   if(tab)tab.close();
-  setNote(v.note,data.error||'Das Dashboard konnte nicht geöffnet werden.');
+  setNote(v.note,data.error||'Stripe konnte nicht geöffnet werden. Bitte versuche es nochmals.');
  }catch(e){if(tab)tab.close();setNote(v.note,'Keine Verbindung zu Stripe. Bitte versuche es gleich nochmals.');}
  busy=false;v.dash.disabled=false;v.dash.textContent=label;
 }

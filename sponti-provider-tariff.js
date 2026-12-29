@@ -3,7 +3,7 @@
 // Standard-Tarif nach der Gratisphase (AGB Ziffer 7.5):
 // Die Gratisphase endet automatisch nach 2 Monaten, ausser Sponti verlängert sie im CRM (free_open = ohne Enddatum).
 // 14 Tage vor dem Ende erscheint oben im Board ein Hinweis, danach steht dort, dass kein Abo mehr läuft.
-// In der Übersicht steht der Abo-Status, im Bereich «Abo» der ganze Stand samt Link zum Stripe-Kundenportal. Die Zustimmung wird mit Datum gespeichert und erscheint im CRM.
+// In der Übersicht steht der Abo-Status, im Bereich «Abo & Rechnungen» der ganze Stand samt Link zum Stripe-Kundenportal. Die Zustimmung wird mit Datum gespeichert und erscheint im CRM.
 const banner=document.getElementById('sponti-tariff-banner');
 const card=document.getElementById('sponti-tariff-card');
 if(!banner&&!card)return;
@@ -20,7 +20,7 @@ const ABO_NAMES={
   gekuendigt:'Endet am {datum}',
   kein:'Kein Abo'
 };
-const NO_PORTAL='Du hast noch kein Abo, darum gibt es im Kundenportal noch nichts zu sehen. Sobald du den Standard-Tarif abschliesst, findest du dort deine Rechnungen, deine Karte und dein Abo.';
+const NO_PORTAL='Du hast noch kein Abo, darum gibt es noch keine Rechnungen.';
 let client=null,busy=false,current=null;
 const fmt=v=>v?new Date(v).toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'}):'';
 const daysLeft=v=>Math.ceil((new Date(v).getTime()-Date.now())/86400000);
@@ -33,10 +33,10 @@ style.textContent='#sponti-tariff-banner .sponti-tariff-actions{display:flex;fle
 +'@media(max-width:700px){#sponti-tariff-banner .sponti-tariff-actions{width:100%}#sponti-tariff-banner .sponti-tariff-actions .button{flex:1}}';
 document.head.appendChild(style);
 
-const PRICE='Mit dem Standard-Tarif für <b>CHF 15 pro Monat</b> bewerben wir deine Kurse zusätzlich. Ohne ihn zahlst du keine Monatsgebühr, und deine Kurse bleiben sichtbar und buchbar. Die Provision pro Buchung bleibt in beiden Fällen gleich. Mit Standard-Tarif bekommst du monatlich eine Rechnung per E-Mail oder hinterlegst freiwillig eine Karte. Keine Mindestlaufzeit, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.7</a>).';
+const PRICE='Mit dem Standard-Tarif für <b>CHF 15 pro Monat</b> bewerben wir deine Kurse zusätzlich. Ohne ihn zahlst du keine Monatsgebühr, und deine Kurse bleiben sichtbar und buchbar. Zahlbar per Rechnung oder Karte, jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.7</a>).';
 const SHORT='Deine Kurse bleiben in jedem Fall sichtbar und buchbar. Mit dem Standard-Tarif für <b>CHF 15 pro Monat</b> bewerben wir sie zusätzlich, ohne Mindestlaufzeit und jederzeit auf Ende des Monats kündbar (<a href="/agb#ziffer-7" target="_blank" rel="noopener noreferrer">AGB Ziffer 7.5 und 7.7</a>).';
 if(banner)banner.innerHTML='<div><strong data-tariff-title>Deine Gratisphase endet bald</strong><p><span data-tariff-text></span> '+SHORT+'</p><p class="sponti-stripe-note" data-tariff-msg role="status" hidden></p></div><div class="sponti-tariff-actions"><button type="button" class="button button-primary" data-tariff-yes>Standard-Tarif abschliessen</button></div>';
-if(card)card.innerHTML='<div class="account-card-heading"><div><h2>Dein Abo.</h2></div></div><div class="tariff-row"><p data-tariff-card-text>Wird geladen …</p><div class="tariff-actions"><span class="consent-state off" data-tariff-state>–</span><button type="button" class="button button-primary" data-tariff-yes hidden>Zustimmen</button></div></div><div class="tariff-row" data-billing-row hidden style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p data-billing-text></p><div class="tariff-actions"><button type="button" class="button account-secondary" data-card-add hidden>Karte hinterlegen</button><button type="button" class="button account-secondary" data-card-remove hidden>Karte entfernen</button></div></div><div class="tariff-row" data-portal-row style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p><b>Stripe-Kundenportal:</b> Rechnungen herunterladen, Abo ansehen, Karte ändern oder kündigen.</p><div class="tariff-actions"><button type="button" class="button account-secondary" data-portal>Zum Kundenportal</button></div></div><p class="consent-msg" data-tariff-card-msg role="status" style="margin:10px 0 0;font-size:13px;color:#56665e"></p>';
+if(card)card.innerHTML='<div class="account-card-heading"><div><h2>Abo &amp; Rechnungen.</h2><p>Deine Monatsgebühr an Sponti.</p></div></div><div class="tariff-row"><p data-tariff-card-text>Wird geladen …</p><div class="tariff-actions"><span class="consent-state off" data-tariff-state>–</span><button type="button" class="button button-primary" data-tariff-yes hidden>Zustimmen</button></div></div><div class="tariff-row" data-billing-row hidden style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p data-billing-text></p><div class="tariff-actions"><button type="button" class="button account-secondary" data-card-add hidden>Karte hinterlegen</button><button type="button" class="button account-secondary" data-card-remove hidden>Karte entfernen</button></div></div><div class="tariff-row" data-portal-row style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ece3"><p>Rechnungen herunterladen, Karte ändern oder kündigen.</p><div class="tariff-actions"><button type="button" class="button account-secondary" data-portal>Rechnungen bei Stripe ansehen</button></div></div><p class="consent-msg" data-tariff-card-msg role="status" style="margin:10px 0 0;font-size:13px;color:#56665e"></p>';
 
 // Abo-Status für die Übersicht: [Name, Farbe]
 function aboStatus(r){
@@ -82,7 +82,7 @@ function render(){
     st.textContent=accepted&&r.billing_cancel_at?'Gekündigt':accepted&&r.billing_paused_at?'Pausiert':accepted?'Abgeschlossen':open||left>0?'Gratisphase':'Kein Abo';
     card.querySelector('[data-tariff-card-text]').innerHTML=accepted&&r.billing_cancel_at
       ?'Dein Standard-Tarif endet am '+fmt(r.billing_cancel_at)+'. Danach zahlst du keine Monatsgebühr mehr. Deine Kurse bleiben sichtbar und buchbar, nur die zusätzliche Werbung entfällt.'
-      :accepted?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit im Kundenportal oder per E-Mail an info@sponti-switzerland.ch.'
+      :accepted?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit unten bei den Rechnungen oder per E-Mail an info@sponti-switzerland.ch.'
       :open?'Deine Gratisphase läuft weiter, bis wir dir das Ende mitteilen. Du erfährst es mindestens 14 Tage im Voraus per E-Mail und musst jetzt nichts tun. Möchtest du, dass wir deine Kurse zusätzlich bewerben, kannst du den Standard-Tarif für CHF 15 pro Monat schon jetzt abschliessen. '+firstInvoice(r)
       :(left>0?'Deine Gratisphase läuft bis '+fmt(r.free_until)+' und endet dann automatisch. ':r.billing_status==='cancelled'?'Dein Abo ist beendet. ':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen. ')+PRICE;
     const yes=card.querySelector('[data-tariff-yes]');yes.hidden=accepted;
@@ -182,7 +182,7 @@ if(card){card.querySelector('[data-tariff-yes]').addEventListener('click',()=>ac
  card.querySelector('[data-card-remove]').addEventListener('click',()=>cardAction('card_remove'));}
 const showTab=()=>{const tab=document.querySelector('[data-board-tab="tariff"]');if(tab)tab.click();};
 const shortcut=document.querySelector('[data-portal-shortcut]');
-// Kachel in der Übersicht: direkt ins Kundenportal. Der Bereich «Abo» zeigt dabei den Stand oder den Hinweis.
+// Kachel in der Übersicht: direkt ins Kundenportal. Der Bereich «Abo & Rechnungen» zeigt dabei den Stand oder den Hinweis.
 if(shortcut)shortcut.addEventListener('click',()=>{showTab();openPortal();});
 // Rückkehr von Stripe nach dem Hinterlegen der Karte und Links aus E-Mails (?bereich=abo)
 (function(){const q=new URLSearchParams(location.search),k=q.get('karte');if(!k&&!q.get('portal')&&q.get('bereich')!=='abo')return;

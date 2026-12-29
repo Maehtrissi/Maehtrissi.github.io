@@ -31,7 +31,7 @@ for (const [name, row, state, text, status, notice] of cases) {
     backend.handle('POST', '/rest/v1/rpc/sponti_provider_tariff_status', [{...base, ...row}]);
     backend.handle('POST', '/rest/v1/rpc/sponti_provider_accept_tariff', '2026-12-29T12:00:00Z');
     backend.handle('POST', '/functions/v1/sponti-billing', {ok: true, url: 'https://billing.stripe.com/p/session/test'});
-    backend.handle('POST', '/functions/v1/sponti-connect-onboarding-live', {});
+    backend.handle('POST', '/functions/v1/sponti-connect-onboarding-live', {onboarding_complete: true, transfers_enabled: true, requirements_due: 0, dashboard_url: 'https://connect.stripe.com/express/test'});
     backend.handle('GET', '/auth/v1/user', user);
     backend.handle('GET', '/rest/v1/provider_profiles', {user_id: ID, company: 'Studio Beispiel', contact_name: 'Test Person', category: 'Yoga & Meditation', location: 'Teststrasse 1', postal_code: '6300', city: 'Zug', phone: ''});
 
@@ -57,6 +57,21 @@ for (const [name, row, state, text, status, notice] of cases) {
     await page.locator('[data-portal-shortcut]').click();
     if (row.billing_status === null) await expect(card.locator('[data-tariff-card-msg]')).toContainText('Du hast noch kein Abo');
     else await expect(page).toHaveURL('https://billing.stripe.com/p/session/test');
+    if (name === 'gratis') {
+      // Auszahlungen: eigener Bereich, öffnet das Auszahlungskonto bei Stripe in einem neuen Tab und führt zum Abo.
+      await page.context().route('https://connect.stripe.com/**', (route) => route.fulfill({contentType: 'text/html', body: 'Auszahlungskonto'}));
+      await page.locator('[data-board-tab="stripe"]').click();
+      const payouts = page.locator('[data-stripe-view]');
+      await expect(payouts.locator('[data-stripe-state]')).toHaveText('Bereit');
+      if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/${info.project.name}-auszahlungen.png`});
+      const popup = page.waitForEvent('popup');
+      await payouts.locator('[data-stripe-dashboard]').click();
+      const stripe = await popup;
+      await expect(stripe).toHaveURL('https://connect.stripe.com/express/test');
+      await stripe.close();
+      await payouts.getByRole('button', {name: 'Zu Abo & Rechnungen'}).click();
+      await expect(card).toBeVisible();
+    }
     if (name === 'gratis' || name === 'abgelaufen') {
       let question = '';
       page.once('dialog', (dialog) => { question = dialog.message(); return dialog.accept(); });
