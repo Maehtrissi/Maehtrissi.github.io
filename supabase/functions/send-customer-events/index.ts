@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout,p,hello,button,buttons,details,callout,list,small,link,heading,esc,toText,MAIL} from "./sponti-mail.ts";
+// Version 12: Verschiebungsmail nennt altes und neues Datum (und den alten Ort), danach kostenlos stornierbar bis Kursbeginn; Absagemail auch bei wieder veröffentlichtem Kurs, wenn die Buchung schon storniert ist.
 // Version 10: Erinnerungen und Kursänderung mit persönlichem Link zur Online-Storno-Seite statt «gib uns Bescheid».
 // Version 6: alle Kundenmails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
 // Version 5: account_deleted mit Anbieter-Variante (event_key provider:...).
@@ -79,14 +80,34 @@ function cancellationMail(b:any,c:any){
   p("Hast du Fragen dazu? Antworte einfach auf diese E-Mail."),
   {eyebrow:"Storniert",title:"Deine Buchung ist storniert",preheader:"Stornierung weniger als 24 Stunden vor Kursbeginn."})};
 }
-function courseChangedMail(b:any,c:any,cancelUrl=""){
+function courseChangedMail(b:any,c:any,cancelUrl="",before:{starts_at?:string|null,venue?:string|null}={}){
  const title=String(c.title||"Kurs");
- return {subject:"Änderung bei deinem Kurs «"+title.slice(0,80)+"»",html:layout(
-  hello(first(b.guest_name))+p(`Bei deinem gebuchten Kurs <strong>${esc(title)}</strong> hat sich etwas geändert. Bitte prüfe die neuen Angaben:`)+
-  details([["Neues Datum",dateTime(c.starts_at)],["Ort",String(c.venue||"Wird bekanntgegeben")],["Treffpunkt",String(c.meeting_point||c.venue||"Siehe Kursbeschreibung")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]])+
-  callout(cancelUrl?"Du kannst deine Buchung online stornieren. Klick dafür auf «Online stornieren». Wenn du wegen der Änderung nicht teilnehmen kannst und online keine Rückerstattung angeboten wird, antworte auf diese E-Mail. Dann bekommst du den vollen Betrag trotzdem zurück.":"Antworte einfach auf diese E-Mail. Du bekommst den vollen Betrag zurück.",{tone:"info",title:"Passt dir der neue Termin oder Ort nicht?"})+
-  buttons(button(courseUrl(c.id),"Kurs ansehen"),...(cancelUrl?[button(cancelUrl,"Online stornieren","secondary")]:[])),
-  {eyebrow:"Kurs geändert",title:"Neue Angaben zu deinem Kurs",intro:esc(title),preheader:"Neu: "+dateTime(c.starts_at)})};
+ const venue=String(c.venue||"Wird bekanntgegeben");
+ const start=new Date(c.starts_at).getTime();
+ const known=Boolean(before.starts_at);
+ const moved=known&&new Date(before.starts_at!).getTime()!==start;
+ const oldVenue=String(before.venue||"").trim();
+ const newPlace=known&&oldVenue!==""&&oldVenue!==String(c.venue||"").trim();
+ const free=Number(b.total_chf||0)<=0;
+ // Nach einer Verschiebung gilt volle Rückerstattung bis Kursbeginn (AGB 4.4). Wurde nur der Ort geändert, gibt es unter 24 Stunden online keine.
+ const late=!moved&&!free&&start-Date.now()<24*3600000;
+ const online=late?"":cancelUrl;
+ const rows:Array<[string,string]>=[
+  ...(moved?[["Bisheriges Datum",dateTime(before.starts_at!)] as [string,string]]:[]),
+  [moved||!known?"Neues Datum":"Datum (unverändert)",dateTime(c.starts_at)],
+  ...(newPlace?[["Bisheriger Ort",oldVenue] as [string,string]]:[]),
+  [newPlace?"Neuer Ort":"Ort",venue],["Treffpunkt",String(c.meeting_point||c.venue||"Siehe Kursbeschreibung")],["Plätze",places(Number(b.quantity||1))],["Buchungsnummer",String(b.id)]];
+ const amount=money(b.total_chf);
+ const help=moved?"<strong>Der neue Termin passt:</strong> Du musst nichts tun, dein Platz ist reserviert.<br><strong>Er passt nicht:</strong> "+(online?"Storniere online bis zum Kursbeginn. ":"Antworte einfach auf diese E-Mail. ")+(free?"Der Kurs ist gratis, es entstehen keine Kosten.":"Du bekommst den vollen Betrag von "+esc(amount)+" automatisch zurück.")
+  :free?(online?"Du kannst deine Buchung online stornieren. Der Kurs ist kostenlos, es entstehen keine Kosten.":"Antworte einfach auf diese E-Mail, dann stornieren wir deine Buchung.")
+  :online?"Du kannst deine Buchung online stornieren. Klick dafür auf «Online stornieren». Wenn du wegen der Änderung nicht teilnehmen kannst und online keine Rückerstattung angeboten wird, antworte auf diese E-Mail. Dann bekommst du den vollen Betrag trotzdem zurück."
+  :"Antworte einfach auf diese E-Mail. Du bekommst den vollen Betrag zurück.";
+ return {subject:(moved?"Dein Kurs wurde verschoben: «":"Änderung bei deinem Kurs «")+title.slice(0,80)+"»",html:layout(
+  hello(first(b.guest_name))+p(moved?`Dein gebuchter Kurs <strong>${esc(title)}</strong> wurde verschoben. Deine Buchung bleibt gültig und gilt automatisch für den neuen Termin.`:`Bei deinem gebuchten Kurs <strong>${esc(title)}</strong> hat sich etwas geändert. Bitte prüfe die neuen Angaben:`)+
+  details(rows)+
+  callout(help,{tone:"info",title:moved?"Du entscheidest":"Passt dir der neue Termin oder Ort nicht?"})+
+  buttons(button(courseUrl(c.id),"Kurs ansehen"),...(online?[button(online,moved?"Kostenlos stornieren":"Online stornieren","secondary")]:[])),
+  {eyebrow:moved?"Kurs verschoben":"Kurs geändert",title:moved?"Dein Kurs hat ein neues Datum":"Neue Angaben zu deinem Kurs",intro:esc(title),preheader:"Neu: "+dateTime(c.starts_at)+(newPlace?", "+venue:"")})};
 }
 function waitlistExpiredMail(w:any,c:any){
  const title=String(c.title||"Kurs");
@@ -128,8 +149,8 @@ function bookingEventMail(kind:string,b:any,c:any,v:Record<string,string>){
    hello(v.CUSTOMER_NAME)+p(h24?"Kleine Erinnerung: Dein Kurs findet <strong>morgen</strong> statt. Hier nochmals alles Wichtige auf einen Blick:":"Nur noch wenige Stunden bis zu deinem Kurs! Hier nochmals alles Wichtige auf einen Blick:")+
    details(rows)+info+
    heading("Gut vorbereitet")+
-   list(["Plane etwas Zeit ein, damit du entspannt und pünktlich vor Ort bist.","Ob eine verspätete Teilnahme noch möglich ist, entscheidet die Kursleitung.",(h24?"Kostenlos stornieren ist jetzt nicht mehr möglich. Kannst du trotzdem nicht? ":"Kannst du nicht teilnehmen? ")+(v.CANCEL_URL?"Melde dich "+link(v.CANCEL_URL,"hier online ab")+", damit jemand anderes deinen Platz bekommt.":"Gib uns kurz Bescheid, damit jemand anderes deinen Platz bekommt.")])+
-   buttons(button(courseUrl(c.id),"Kursdetails ansehen"),button("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(c.venue||"")),"Route planen","secondary"),...(v.CANCEL_URL?[button(v.CANCEL_URL,"Online abmelden","secondary")]:[]))+
+   list(["Plane etwas Zeit ein, damit du entspannt und pünktlich vor Ort bist.","Ob eine verspätete Teilnahme noch möglich ist, entscheidet die Kursleitung.",(h24?(v.MOVED?"Der Kurs wurde verschoben, darum kannst du bis zum Kursbeginn kostenlos stornieren. ":"Kostenlos stornieren ist jetzt nicht mehr möglich. Kannst du trotzdem nicht? "):v.MOVED?"":"Kannst du nicht teilnehmen? ")+(v.CANCEL_URL&&v.MOVED?"Storniere "+link(v.CANCEL_URL,"hier online")+", wenn dir der neue Termin nicht passt.":v.CANCEL_URL?"Melde dich "+link(v.CANCEL_URL,"hier online ab")+", damit jemand anderes deinen Platz bekommt.":"Gib uns kurz Bescheid, damit jemand anderes deinen Platz bekommt.")])+
+   buttons(button(courseUrl(c.id),"Kursdetails ansehen"),button("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(c.venue||"")),"Route planen","secondary"),...(v.CANCEL_URL?[button(v.CANCEL_URL,v.MOVED?"Kostenlos stornieren":"Online abmelden","secondary")]:[]))+
    p("Wir wünschen dir viel Spass!"),
    {eyebrow:h24?"Morgen":"Heute",title:h24?"Morgen ist es so weit":"Gleich geht’s los",intro:esc(title)+" · "+esc(v.COURSE_DATETIME),preheader:title+" – "+v.COURSE_DATETIME+", "+v.COURSE_VENUE})};
  }
@@ -211,11 +232,12 @@ Deno.serve(async(req:Request)=>{
      if(job.kind==="booking_cancelled")ok=ok&&["cancelled","refunded"].includes(b.booking_status);
      else{
       const key2=":"+Math.floor(new Date(c.starts_at).getTime()/1000)+":";
-      ok=ok&&b.booking_status==="confirmed"&&["paid","not_required"].includes(b.payment_status)
+      // event_key «test:…» (nur von Hand in der Datenbank): Testversand auch für eine stornierte Buchung.
+      ok=ok&&(String(job.event_key||"").startsWith("test:")||b.booking_status==="confirmed"&&["paid","not_required"].includes(b.payment_status))
         &&new Date(c.starts_at).getTime()>Date.now()&&String(job.event_key||"").includes(key2);
      }
      if(!ok){state="cancelled";reason="Booking no longer eligible";skipped++;}
-     else{const mail=job.kind==="booking_cancelled"?cancellationMail(b,c):courseChangedMail(b,c,await cancelLink(db,b.id));
+     else{const mail=job.kind==="booking_cancelled"?cancellationMail(b,c):courseChangedMail(b,c,await cancelLink(db,b.id),{starts_at:job.previous_starts_at,venue:job.previous_venue});
       const res=await sendHtml(key,job.id,job.recipient_email,mail);state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;}
     }else if(job.kind==="waitlist_joined"||job.kind==="waitlist_offer"){
      const {data:w,error:wErr}=await db.from("course_waitlist")
@@ -261,7 +283,7 @@ Deno.serve(async(req:Request)=>{
       allowed=allowed&&Boolean(active)&&c.archived_at===null&&c.status==="published"
        &&end+24*3600000<=current&&current<end+48*3600000;
     } else if(job.kind==="course_cancelled"){
-      allowed=allowed&&Boolean(c)&&(c.archived_at!==null||c.status!=="published");
+      allowed=allowed&&Boolean(c)&&(c.archived_at!==null||c.status!=="published"||["cancelled","refunded"].includes(b.booking_status));
     } else allowed=false;
     if(!allowed){state="cancelled";reason="Booking no longer eligible or schedule changed";skipped++;}
     else{
@@ -289,7 +311,8 @@ Deno.serve(async(req:Request)=>{
        TOTAL_PRICE:money(b.total_chf),PAYMENT_LABEL:b.payment_status==="paid"?"Zahlung bestätigt":"Keine Zahlung erforderlich",
        CANCEL_DEADLINE:dateTime(deadline),REFUND_MESSAGE:refund,CANCELLED_AT:dateTime(job.created_at),
        REVIEW_URL:reviewUrl,
-       CANCEL_URL:(job.kind==="reminder_24h"||job.kind==="reminder_12h")?await cancelLink(db,b.id):""
+       CANCEL_URL:(job.kind==="reminder_24h"||job.kind==="reminder_12h")?await cancelLink(db,b.id):"",
+       MOVED:(job.kind==="reminder_24h"||job.kind==="reminder_12h")&&(await db.rpc("sponti_booking_moved",{p_booking_id:b.id})).data===true?"1":""
      };
      const mail=bookingEventMail(job.kind,b,c,vars);
      const res=await sendHtml(key,job.id,job.recipient_email,mail);state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;
