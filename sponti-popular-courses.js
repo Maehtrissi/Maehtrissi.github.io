@@ -140,6 +140,7 @@
     const query = new URLSearchParams({
       select: '*', // '*' statt fester Spaltenliste, damit image_url optional bleibt
       status: 'eq.published',
+      provider_hidden: 'is.false', // im CRM versteckte Anbieter
       archived_at: 'is.null',
       seats: 'gt.0',
       starts_at: 'gt.' + new Date(Date.now() + SALE_LEAD_MS).toISOString(),
