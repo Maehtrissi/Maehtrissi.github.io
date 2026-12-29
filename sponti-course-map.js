@@ -103,7 +103,7 @@
   setRegion('zug', false);
 
   async function loadCourses() {
-    const query = new URLSearchParams({select: 'id,title,region,venue,starts_at,price,seats', order: 'starts_at.asc', limit: '1000'});
+    const query = new URLSearchParams({select: 'id,title,region,venue,starts_at,price,seats', provider_hidden: 'is.false', order: 'starts_at.asc', limit: '1000'});
     const response = await fetch(SUPABASE + '?' + query, {headers: {apikey: KEY}, signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error('Kurse nicht geladen');
     const rows = await response.json();

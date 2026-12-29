@@ -184,6 +184,7 @@
           // Wer den Namen schon von Hand eingibt, behält das Textfeld.
           if (!Array.isArray(providers) || !providers.length || providerName.value) return;
           providers
+            .filter((p) => !p.hidden)
             .sort((a, b) => a.company.localeCompare(b.company, "de"))
             .forEach((p) => providerSelect.add(new Option(p.company, p.provider_id)));
           providerSelect.add(new Option("Anderer Kursanbieter", "other"));

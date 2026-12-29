@@ -18,6 +18,7 @@ test.describe('Startseite: Beliebte Kurse', () => {
     await expect(cards.first()).toHaveAttribute('href', '/kurs.html?id=11111111-2222-4333-8444-000000000002');
     const call = backend.callsTo('/rest/v1/courses')[0];
     expect(call.search).toContain('status=eq.published');
+    expect(call.search).toContain('provider_hidden=is.false');
   });
 
   test('bleibt mit Filtern sichtbar und zeigt eine Meldung, wenn keine Kurse verfügbar sind', async ({page, backend}) => {
