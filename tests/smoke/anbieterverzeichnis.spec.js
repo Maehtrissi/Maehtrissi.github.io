@@ -24,6 +24,7 @@ test.describe('Anbieterverzeichnis', () => {
   test('Regionsseite findet Anbieter über den Ort', async ({page, backend}) => {
     backend.handle('POST', '/rest/v1/rpc/list_public_course_providers', rows);
     backend.handle('POST', '/rest/v1/rpc/list_public_provider_extras_v2', []);
+    backend.handle('POST', '/rest/v1/rpc/list_public_course_taken_seats', []);
     await page.goto('/zug.html');
     await expect(page.locator('.provider-directory-card h3')).toHaveText(['Atelier Ohne Kurs']);
   });
