@@ -29,7 +29,9 @@ function card(p){
  const providerName=text('h3');const nameLink=text('a',p.company);nameLink.href='/anbieterprofil?id='+encodeURIComponent(String(p.provider_id));providerName.append(nameLink);heading.append(providerName,text('p',p.category||'Kursanbieter','provider-directory-meta'));identity.append(heading);banner.append(identity);
  el.append(banner);
  const body=document.createElement('div');body.className='provider-directory-content';
- if(p.location)body.append(text('p',window.SpontiPlaces?.format(p.location)||p.location,'provider-directory-location'));
+ const city=String(p.city||'').trim();
+ const place=[p.location,city&&!String(p.location||'').toLowerCase().includes(city.toLowerCase())?city:''].filter(Boolean).join(', ');
+ if(place)body.append(text('p',window.SpontiPlaces?.format(place)||place,'provider-directory-location'));
  const profileLink=text('a','Anbieterprofil ansehen','provider-directory-profile-link');profileLink.href='/anbieterprofil?id='+encodeURIComponent(String(p.provider_id));body.append(profileLink);
  const details=document.createElement('details');details.className='provider-directory-details';details.append(text('summary','Mehr über den Anbieter'));
  const about=String(p.about_text||'').trim();
@@ -50,7 +52,7 @@ function card(p){
    const date=course.starts_at?new Date(course.starts_at):null;
    if(date&&!Number.isNaN(date.getTime()))item.append(text('p',[format.format(date),window.SpontiPlaces?.format(course.venue)||course.venue,'CHF '+Number(course.price||0).toFixed(2)].filter(Boolean).join(' · ')));
    if(course.description)item.append(text('p',course.description));
-   const booking=link('Zur Buchung',course.booking_url);if(booking)item.append(booking);
+   const booking=link('Zur Buchung',String(course.booking_url||'').startsWith('/')?location.origin+course.booking_url:course.booking_url);if(booking)item.append(booking);
    details.append(item);
   }
  }
@@ -68,9 +70,11 @@ async function load(){
   list.replaceChildren();
   const REGION_WORDS={zug:['zug','baar','cham','steinhausen','rotkreuz','risch','hünenberg','huenenberg','ägeri','aegeri','menzingen','neuheim','walchwil'],luzern:['luzern','kriens','emmen','horw','ebikon','sursee','meggen','littau'],zuerich:['zürich','zuerich','winterthur','uster','dübendorf','wädenswil','horgen','kloten'],aargau:['aargau','aarau','baden','wettingen','wohlen','lenzburg','brugg','zofingen','muri','rheinfelden'],solothurn:['solothurn','olten','grenchen']};
   const region=list?.dataset.region||'';const words=REGION_WORDS[region]||[];
-  const inRegion=p=>!words.length||[p.location,...(Array.isArray(p.courses)?p.courses.map(c=>c.venue):[])].some(v=>words.some(w=>String(v||'').toLowerCase().includes(w)));
-  const activeProviders=providers.filter(p=>Array.isArray(p.courses)&&p.courses.some(c=>c.starts_at&&new Date(c.starts_at).getTime()>Date.now())&&inRegion(p));
-  for(const p of (compact?activeProviders.slice(0,2):activeProviders)){list.append(card({...p,...(extraById.get(String(p.provider_id))||{})}));}
+  const inRegion=p=>!words.length||[p.location,p.city,...(Array.isArray(p.courses)?p.courses.map(c=>c.venue):[])].some(v=>words.some(w=>String(v||'').toLowerCase().includes(w)));
+  // Alle Anbieter, die im CRM live sind. Wer kommende Kurse hat, steht zuerst.
+  const hasCourses=p=>Array.isArray(p.courses)&&p.courses.some(c=>c.starts_at&&new Date(c.starts_at).getTime()>Date.now());
+  const activeProviders=providers.filter(inRegion).sort((a,b)=>hasCourses(b)-hasCourses(a)||String(a.company).localeCompare(String(b.company),'de'));
+  for(const p of (compact?activeProviders.slice(0,2):activeProviders)){list.append(card({...(extraById.get(String(p.provider_id))||{}),...p}));}
   status.classList.toggle('is-empty',activeProviders.length===0);
   if(activeProviders.length){
    status.replaceChildren();
@@ -79,8 +83,8 @@ async function load(){
    icon.className='provider-directory-empty-icon';
    icon.setAttribute('aria-hidden','true');
    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9.5 15 1.7 1.7 3.6-3.6"/></svg>';
-   const title=text('strong','Noch keine Anbieter mit aktuellen Kursen verfügbar.','provider-directory-empty-title');
-   const hint=text('span','Sobald neue Kursanbieter ihre Angebote veröffentlichen, findest du sie hier.','provider-directory-empty-subtitle');
+   const title=text('strong','Noch keine Kursanbieter verfügbar.','provider-directory-empty-title');
+   const hint=text('span','Sobald neue Kursanbieter dabei sind, findest du sie hier.','provider-directory-empty-subtitle');
    status.replaceChildren(icon,title,hint);
   }
  }catch{status.classList.remove('is-empty');status.textContent='Anbieterprofile sind momentan nicht verfügbar.';}
