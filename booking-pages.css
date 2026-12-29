@@ -135,6 +135,16 @@
 }
 .detail-visual.detail-pilates-barre{background:linear-gradient(130deg,#f3d2b5,#efd9bf,#c0d8c6)}.detail-visual.detail-fitness-spinning{background:linear-gradient(130deg,#cfe0e8,#e8eacf,#f3d2b5)}
 
+/* Stornobedingungen direkt vor der Zahlung */
+.booking-cancellation{margin:3px 0 16px -10px;padding:16px 18px;border:1px solid #bfd3bd;border-radius:13px;background:#eff3ea;color:#2f4639;font-size:14px;line-height:1.6}
+.booking-cancellation[hidden]{display:none}
+.booking-cancellation h3{margin:0 0 6px;font:700 15px/1.4 'DM Sans',sans-serif;color:#173f30}
+.booking-cancellation p{margin:0;color:inherit}
+.booking-cancellation p+p{margin-top:6px}
+.booking-cancellation a{color:#215943;font-weight:700;text-decoration:underline}
+.booking-cancellation.is-late{border-color:#e0a06a;background:#fff4e8;color:#5b3414}
+.booking-cancellation.is-late h3,.booking-cancellation.is-late a{color:#7a3d0c}
+.booking-cancellation+.booking-consents{margin-top:0}
 /* Ladebalken zwischen «Stripe-Zahlung öffnen» und der Zahlungsseite von Stripe. */
 .booking-stripe-loading{box-sizing:border-box;width:min(440px,calc(100vw - 32px));margin:auto;padding:32px 28px;border:0;border-radius:22px;background:#fff;color:#193b30;text-align:center;box-shadow:0 24px 70px #0f281f4d}
 .booking-stripe-loading::backdrop{background:#0f281f99}
