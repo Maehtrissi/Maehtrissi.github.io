@@ -5,8 +5,9 @@
  * Teilnehmer (Name, Plätze, Telefon, E-Mail) mit Druck- und CSV-Export.
  * Zusätzlich: "Termin absagen" für veröffentlichte Termine. Absagen = Kurs
  * deaktivieren; die Datenbank verschickt dann automatisch die Absage-E-Mail an
- * alle Gebuchten (customer_course_change_email_events). Deaktivieren/Löschen
- * von Terminen mit Buchungen fragt vorher nach.
+ * alle Gebuchten (customer_course_change_email_events). Vor dem Absagen,
+ * Deaktivieren (Knopf oder Häkchen im Formular) und Löschen fragt
+ * window.SpontiCourseCancel.ask nach.
  * Daten kommen aus der RPC public.provider_course_participants(), die nur
  * bestätigte Buchungen der eigenen Kurse zurückgibt.
  * anbieter-account.js stellt den Supabase-Client als window.SpontiProviderDb
@@ -155,7 +156,7 @@ function decorate(){
    w.title='Kunden auf der Warteliste. Wird ein Platz frei oder erhöhst du die Platzzahl, bekommen sie automatisch einen reservierten Buchungslink.';
    info?.append(' ',w);
   }
-  addCancel(item,booked);
+  addCancel(item);
   if(!booked)continue;
   const panel=buildPanel(item,rows);
   const btn=document.createElement('button');
@@ -168,33 +169,38 @@ function decorate(){
  }
 }
 
-function cancelMessage(item,booked,verb){
- const {title,when}=courseInfo(item);
- return 'Termin «'+title+'» am '+when+' '+verb+'?\n\n'+
-  (booked?seatsText(booked)+' gebucht: Alle Teilnehmenden erhalten automatisch eine Absage-E-Mail von Sponti.\nBezahlte Buchungen werden sofort automatisch voll zurückerstattet. Dein Anteil wird dir dabei bei Stripe wieder abgezogen.':'Für diesen Termin gibt es noch keine Buchungen.')+
-  '\n\nDer Termin ist danach nicht mehr buchbar.';
-}
-function addCancel(item,booked){
+// Fragt vor dem Absagen, Deaktivieren oder Löschen nach, immer mit den aktuellen Buchungen.
+// Ergebnis: {ok, message}; message ist die Bestätigung, wenn Teilnehmende betroffen sind.
+const whenFormat=new Intl.DateTimeFormat('de-CH',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
+window.SpontiCourseCancel={async ask(course,verb,always){
+ const past=new Date(course.starts_at).getTime()<=Date.now();
+ let booked=0,known=true;
+ if(course.active&&!past){
+  try{
+   const {data,error}=await window.SpontiProviderDb.rpc('provider_course_participants');
+   if(error)throw error;
+   booked=(data||[]).filter(r=>String(r.course_id)===String(course.id)).reduce((s,r)=>s+(r.quantity||0),0);
+  }catch{known=false;}
+ }
+ if(known&&!booked&&!always)return {ok:true};
+ const effect=past?'Der Termin ist schon vorbei. Es wird niemand benachrichtigt und nichts zurückerstattet.'
+  :!course.active?'Der Kurs ist nicht online.'
+  :!known?'Falls es Buchungen gibt: Alle Teilnehmenden erhalten automatisch eine Absage-E-Mail von Sponti, und bezahlte Buchungen werden sofort voll zurückerstattet.'
+  :booked?seatsText(booked)+' gebucht: Alle Teilnehmenden erhalten automatisch eine Absage-E-Mail von Sponti.\nBezahlte Buchungen werden sofort automatisch voll zurückerstattet. Dein Anteil wird dir dabei bei Stripe wieder abgezogen.'
+  :'Für diesen Termin gibt es noch keine Buchungen.';
+ const action=booked&&verb!=='absagen'?verb+' und absagen':verb;
+ const ok=window.confirm('Termin «'+course.title+'» am '+whenFormat.format(new Date(course.starts_at))+' '+action+'?\n\n'+effect+
+  (past||!course.active?'':'\n\nDer Termin ist danach nicht mehr buchbar.')+(booked?' Das lässt sich nicht rückgängig machen.':''));
+ return {ok,message:booked?'Termin abgesagt. Alle Teilnehmenden werden per E-Mail informiert, bezahlte Buchungen werden voll zurückerstattet.':verb==='absagen'?'Termin abgesagt.':''};
+}};
+function addCancel(item){
  const actions=item.querySelector('.provider-course-actions');
- if(!actions)return;
- const buttons=[...actions.querySelectorAll('button')];
- const deactivate=buttons.find(b=>b.textContent.trim()==='Deaktivieren');
- const remove=actions.querySelector('.provider-delete');
- let bypass=false;
- // Nachfragen, bevor ein gebuchter Termin deaktiviert oder gelöscht wird.
- item.addEventListener('click',e=>{
-  if(bypass||!booked)return;
-  const btn=e.target.closest&&e.target.closest('button');
-  if(!btn||(btn!==deactivate&&btn!==remove))return;
-  if(!window.confirm(cancelMessage(item,booked,btn===remove?'löschen und absagen':'deaktivieren und absagen'))){e.preventDefault();e.stopImmediatePropagation();}
- },true);
+ if(!actions||new Date(item.dataset.startsAt).getTime()<=Date.now())return;
+ const deactivate=[...actions.querySelectorAll('button')].find(b=>b.textContent.trim()==='Deaktivieren');
  if(!deactivate)return;
  const cancel=document.createElement('button');
  cancel.type='button';cancel.className='account-text-button sponti-cancel-course';cancel.textContent='Termin absagen';
- cancel.onclick=()=>{
-  if(!window.confirm(cancelMessage(item,booked,'absagen')))return;
-  bypass=true;deactivate.click();bypass=false;
- };
+ cancel.onclick=()=>{deactivate.dataset.always='1';deactivate.click();delete deactivate.dataset.always;};
  deactivate.before(cancel);
 }
 
