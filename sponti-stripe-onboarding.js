@@ -48,7 +48,7 @@ function render(kind){
  const map={
   start:['Noch nicht eingerichtet','Richte dein Stripe-Konto mit dem Link aus der E-Mail einmal ein. Sponti schickt diese E-Mail von Hand. Ist sie noch nicht da, hab etwas Geduld und schau auch im Spam-Ordner nach. Danach können Kunden bei dir bezahlen, und du erhältst deinen Anteil direkt auf dein Bankkonto.'],
   review:['Unvollständig','Bei Stripe fehlen noch Angaben, oder Stripe prüft sie noch. Mache mit dem Link aus der E-Mail dort weiter, wo du aufgehört hast.'],
-  done:['Bereit','Bei Stripe siehst du dein Guthaben, deine Auszahlungen und dein Bankkonto. Zum Anmelden schickt dir Stripe einen Code.'],
+  done:['Bereit','Bei Stripe siehst du dein Guthaben, deine Auszahlungen und dein Bankkonto. Melde dich dort mit der Telefonnummer an, die du bei der Einrichtung angegeben hast. Stripe schickt dir einen Code.'],
   locked:['Noch nicht verfügbar','Das Stripe-Konto steht nach der Freischaltung durch Sponti zur Verfügung. Den Link zum Onboarding erhältst du dann per E-Mail.']
  };
  const m=map[kind]||map.locked;
