@@ -20,6 +20,7 @@ button.submit{width:100%;border:0;border-radius:28px;padding:15px 22px;backgroun
 .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}.actions a{display:inline-block;background:#175b4d;color:#fff;text-decoration:none;padding:13px 22px;border-radius:28px;font-weight:700}
 @media(max-width:500px){.panel{padding:30px 20px}.stars button{width:44px;height:44px}}
 </style><style>
+[hidden]{display:none!important}
 .btn{display:block;width:100%;border:0;border-radius:28px;padding:15px 22px;font:700 16px "DM Sans",Arial,sans-serif;cursor:pointer;background:#15574e;color:#fff;margin:0 0 12px}
 .btn.secondary{background:#fff;color:#15574e;border:1.5px solid #15574e}.btn[disabled]{opacity:.6;cursor:wait}
 .note{border-radius:16px;padding:14px 18px;margin:0 0 20px;line-height:1.55;font-size:15px}.note.ok{background:#f1f7e4;border:1px solid #d3e6b0}.note.warn{background:#fdf1e9;border:1px solid #f2cdb2}
@@ -39,7 +40,7 @@ button.submit{width:100%;border:0;border-radius:28px;padding:15px 22px;backgroun
   <label class="check" id="accept-row" hidden><input type="checkbox" id="accept"><span>Ich habe verstanden, dass ich bei dieser Stornierung <strong>kein Geld zurückbekomme</strong> (AGB Ziffer 4.3).</span></label>
   <p class="error" id="error" role="alert" hidden></p>
   <button class="btn" type="button" id="submit">Jetzt stornieren</button>
-  <a class="btn secondary" href="/" style="text-align:center;text-decoration:none;box-sizing:border-box">Doch nicht stornieren</a>
+  <a class="btn secondary" href="/" style="text-align:center;text-decoration:none;box-sizing:border-box" id="keep">Doch nicht stornieren</a>
   <p class="small">Es wird die ganze Buchung storniert. Möchtest du nur einzelne Plätze stornieren, schreib uns an <a href="mailto:info@sponti-switzerland.ch">info@sponti-switzerland.ch</a>. Es gelten die <a href="/agb#ziffer-4">AGB von Sponti</a>, Ziffer 4.</p>
  </div>
 </section></main>
@@ -79,9 +80,10 @@ button.submit{width:100%;border:0;border-radius:28px;padding:15px 22px;backgroun
    if(showState(row.state))return;
    $('greeting').textContent=(row.first_name?'Hallo '+row.first_name+'! ':'')+'Hier kannst du deine Buchung selbst stornieren.';
    $('course-title').textContent=row.course_title||'Dein Kurs';
-   $('course-meta').textContent=when(row.starts_at)+' · '+(row.quantity===1?'1 Platz':row.quantity+' Plätze')+' · '+(Number(row.total_chf)>0?chf(row.total_chf):'kostenlos')+' · Buchung '+String(row.booking_number).slice(0,8);
+   $('course-meta').textContent=(row.moved?'Neuer Termin: ':'')+when(row.starts_at)+' · '+(row.quantity===1?'1 Platz':row.quantity+' Plätze')+' · '+(Number(row.total_chf)>0?chf(row.total_chf):'kostenlos')+' · Buchung '+String(row.booking_number).slice(0,8);
+   if(row.moved)$('keep').textContent='Buchung behalten';
    const rule=$('rule');
-   if(row.state==='refund'){rule.className='note ok';rule.innerHTML='<strong>Kostenlos stornieren</strong><br>Du stornierst rechtzeitig. Wir erstatten dir den <strong>vollen Betrag von '+chf(row.total_chf)+'</strong> automatisch auf dein Zahlungsmittel zurück.';$('submit').textContent='Stornieren und '+chf(row.total_chf)+' zurückerhalten';}
+   if(row.state==='refund'){rule.className='note ok';rule.innerHTML='<strong>Kostenlos stornieren</strong><br>'+(row.moved?'Dein Kurs wurde verschoben. Passt dir der neue Termin, musst du nichts tun. Sonst kannst du bis zum Kursbeginn kostenlos stornieren.':'Du stornierst rechtzeitig.')+' Wir erstatten dir den <strong>vollen Betrag von '+chf(row.total_chf)+'</strong> automatisch auf dein Zahlungsmittel zurück.';$('submit').textContent='Stornieren und '+chf(row.total_chf)+' zurückerhalten';}
    else if(row.state==='free'){rule.className='note ok';rule.innerHTML='<strong>Kostenlos</strong><br>Der Kurs ist gratis. Dein Platz wird nach der Stornierung wieder frei.';}
    else{rule.className='note warn';rule.innerHTML='<strong>Keine Rückerstattung</strong><br>'+(row.free_until?'Die kostenlose Stornierung war bis '+when(row.free_until)+' möglich.':'Du hast weniger als 24 Stunden vor Kursbeginn gebucht, darum ist keine kostenlose Stornierung möglich.')+' Du kannst trotzdem stornieren, damit jemand anderes deinen Platz bekommt, erhältst aber kein Geld zurück.';$('accept-row').hidden=false;$('submit').textContent='Ohne Rückerstattung stornieren';}
    $('loading').hidden=true;$('form').hidden=false;
