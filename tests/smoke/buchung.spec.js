@@ -125,10 +125,11 @@ test.describe('Buchung', () => {
     expect(Math.abs(rows[0].text - rows[1].text)).toBeLessThan(1);
     for (const row of rows) expect(Math.abs(row.offset)).toBeLessThan(1.5);
 
-    // Alle Kästen im Zahlungsschritt haben dieselben Aussenkanten.
-    const boxes = await page.locator('#refund-policy-note, .booking-consents, .payment-pending').evaluateAll(els =>
+    // Storno-Hinweis und Zahlungsfeld haben dieselben Aussenkanten.
+    const boxes = await page.locator('#refund-policy-note, .booking-pay-box').evaluateAll(els =>
       els.map(el => el.getBoundingClientRect()).map(({left, right}) => ({left, right})));
-    expect(boxes).toHaveLength(3);
+    expect(boxes).toHaveLength(2);
+    await expect(page.locator('.booking-pay-box [name=accept_terms], .booking-pay-box [name=marketing], .booking-pay-box #paid-checkout-button')).toHaveCount(3);
     for (const box of boxes) {
       expect(Math.abs(box.left - boxes[0].left)).toBeLessThan(1);
       expect(Math.abs(box.right - boxes[0].right)).toBeLessThan(1);

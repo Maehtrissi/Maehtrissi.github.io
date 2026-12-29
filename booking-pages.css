@@ -145,3 +145,9 @@
 @keyframes booking-stripe-progress{0%{transform:translateX(-96%)}8%{transform:translateX(-70%)}22%{transform:translateX(-42%)}45%{transform:translateX(-20%)}100%{transform:translateX(-5%)}}
 @keyframes booking-stripe-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.booking-stripe-loading-bar span::after{animation:none;content:none}}
+
+/* Zahlungsschritt: AGB, Kursangebote und Zahlung stehen zusammen in einem Feld. */
+.booking-pay-box{padding:16px 22px 22px;border:1px solid #d9e4d6;border-radius:13px;background:#eff3ea}
+.booking-pay-box .booking-consents{margin:0 -13px;padding:0;border:0;border-radius:0;background:transparent}
+.booking-pay-box .payment-pending{margin:14px 0 0;padding:18px 0 0;border-top:1px solid #cfdccd;border-radius:0;background:transparent}
+@media(max-width:520px){.booking-pay-box{padding:12px 18px 18px}}
