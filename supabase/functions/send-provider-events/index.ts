@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout as frame,p,hello,button,buttons,details,callout,list,small,heading,esc,toText,courseCard,type MailOptions} from "./sponti-mail.ts";
 // Version 3: alle Anbietermails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
+// Version 4: free_phase_ended, die Gratisphase endet automatisch.
 // Version 2: zusätzlich account_live, free_phase_ending, course_online, course_changed, waitlist_joined (eigenes HTML).
 
 const tokenHash="75d5d822f75aaefe45cd34b1f119fbae8d8f35a3cd0c7fcb49e67f0a460021ed";
@@ -16,6 +17,8 @@ async function digest(token:string):Promise<string>{
 }
 const layout=(body:string,o:MailOptions)=>frame(body,{...o,audience:"anbieter"});
 const board=(label="Zum Anbieterboard")=>buttons(button(BOARD,label));
+// Fester Link in den Bereich «Abo»: Direkte Links ins Stripe-Kundenportal laufen nach kurzer Zeit ab.
+const aboBoard=(label:string)=>buttons(button(BOARD+"?bereich=abo",label));
 const seats=(n:unknown)=>{const q=Number(n||0);return q===1?"1 Platz":q+" Plätze";};
 
 export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}|null{
@@ -77,7 +80,7 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
  if(kind==="account_live"){
   return {subject:"Du bist live auf Sponti",html:layout(
    hi+p(`Super Neuigkeiten: <strong>${esc(v.COMPANY)}</strong> ist ab sofort auf Sponti sichtbar. Dein Profil ist öffentlich, und deine Kurse können jetzt gebucht werden.`)+
-   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % unter CHF 20 pro Platz, 15 % ab CHF 20"]],"Deine Konditionen")+
+   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Die Gratisphase endet automatisch, wir erinnern dich 14 Tage vorher. Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % unter CHF 20 pro Platz, 15 % ab CHF 20"]],"Deine Konditionen")+
    heading("So holst du das Meiste heraus")+
    list(["Veröffentliche Kurse mit freien Plätzen – gerne auch kurzfristig.","Lade schöne Bilder hoch und beschreibe, was die Teilnehmenden erwartet.","Halte Datum, Ort und freie Plätze immer aktuell."])+
    board(),
@@ -85,13 +88,22 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
  }
  if(kind==="free_phase_ending"){
   return {subject:"Deine Gratisphase bei Sponti endet am "+String(v.FREE_UNTIL||""),html:layout(
-   hi+p(`Deine kostenlose Startphase bei Sponti endet am <strong>${esc(v.FREE_UNTIL)}</strong>. Wenn du möchtest, bewerben wir deine Kurse danach mit dem <strong>Standard-Tarif für CHF 15 pro Monat</strong> zusätzlich. Die Provision pro Buchung bleibt gleich.`)+
+   hi+p(`Deine Gratisphase bei Sponti endet am <strong>${esc(v.FREE_UNTIL)}</strong> automatisch. Wenn du möchtest, bewerben wir deine Kurse danach mit dem <strong>Standard-Tarif für CHF 15 pro Monat</strong> zusätzlich. Die Provision pro Buchung bleibt gleich.`)+
    callout("Der Standard-Tarif startet nur, wenn du ausdrücklich zustimmst. Ohne ihn zahlst du keine Monatsgebühr, nur die zusätzliche Werbung entfällt.",{tone:"info",title:"Deine Kurse bleiben in jedem Fall sichtbar und buchbar"})+
    heading("So einfach geht’s")+
-   list(["Im Anbieterboard auf «Ja, Standard-Tarif starten» klicken.","Wähle, ob du monatlich eine Rechnung per E-Mail möchtest oder eine Karte hinterlegst.","Keine Mindestlaufzeit – jederzeit auf Ende des Monats kündbar."])+
-   board("Standard-Tarif ansehen")+
+   list(["Im Anbieterkonto unter «Abo» auf «Standard-Tarif abschliessen» klicken.","Wähle, ob du monatlich eine Rechnung per E-Mail möchtest oder eine Karte hinterlegst.","Keine Mindestlaufzeit – jederzeit auf Ende des Monats kündbar."])+
+   aboBoard("Standard-Tarif ansehen")+
    small(`Details findest du in unseren <a href="${SITE}/agb#ziffer-7" style="color:#155047;font-weight:bold">AGB (Ziffer 7)</a>.`),
    {eyebrow:"Gratisphase",title:"Deine Gratisphase endet bald",intro:"Am "+esc(v.FREE_UNTIL)+" – deine Kurse bleiben buchbar.",preheader:"Deine Kurse bleiben buchbar. Mit dem Standard-Tarif bewerben wir sie zusätzlich."})};
+ }
+ if(kind==="free_phase_ended"){
+  return {subject:"Deine Gratisphase bei Sponti ist abgelaufen",html:layout(
+   hi+p(`Deine Gratisphase bei Sponti ist am <strong>${esc(v.FREE_UNTIL)}</strong> abgelaufen. Dein Konto hat damit zurzeit kein Abo.`)+
+   callout("Du zahlst keine Monatsgebühr, und es startet nichts von selbst. Es entfällt nur die zusätzliche Werbung.",{tone:"info",title:"Deine Kurse bleiben online und buchbar"})+
+   p("Möchtest du, dass wir deine Kurse weiterhin zusätzlich bewerben? Dann kannst du dein Abo gerne in deinem Anbieterkonto verlängern: mit dem <strong>Standard-Tarif für CHF 15 pro Monat</strong>, ohne Mindestlaufzeit und jederzeit auf Ende des Monats kündbar.")+
+   aboBoard("Abo verlängern")+
+   p("Wir melden uns in den nächsten Tagen bei dir. Bei Fragen antworte einfach auf diese E-Mail."),
+   {eyebrow:"Gratisphase",title:"Deine Gratisphase ist abgelaufen",intro:"Deine Kurse bleiben online und buchbar.",preheader:"Deine Kurse bleiben online und buchbar. Dein Abo kannst du im Anbieterkonto verlängern."})};
  }
  if(kind==="course_online"){
   const items:Array<any>=Array.isArray(v.COURSES)?v.COURSES:[];

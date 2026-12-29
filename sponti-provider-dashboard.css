@@ -55,3 +55,13 @@ body:has(.sponti-provider-dashboard) .provider-account-shell{max-width:1440px;wi
 .sponti-stripe-help{margin:16px 0 0;font-size:13.5px;color:#56665e}
 .sponti-stripe-banner .sponti-stripe-actions{flex-direction:column;align-items:flex-start;gap:10px}
 @media(max-width:720px){.sponti-stripe-banner .sponti-stripe-actions{align-items:stretch}}
+
+/* Kontostatus und Abo-Status nebeneinander, Kachel «Rechnungen & Abo» */
+.sponti-status-group{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;flex:0 1 auto}
+.sponti-abo-status{margin-top:6px;text-align:left}
+.sponti-abo-status[hidden]{display:none}
+.sponti-abo-status[data-tone="ok"] .sponti-status-dot{background:#2f9e5b}
+.sponti-abo-status[data-tone="off"] .sponti-status-dot{background:#9aa79f}
+@media(min-width:901px){.sponti-provider-overview .sponti-overview-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:900px){.sponti-provider-overview .sponti-overview-shortcuts [data-portal-shortcut]{grid-column:1/-1}}
+@media(max-width:720px){.sponti-status-group{justify-content:flex-start}.sponti-abo-status{margin-top:0}}
