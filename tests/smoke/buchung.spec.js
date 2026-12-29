@@ -89,6 +89,23 @@ test.describe('Buchung', () => {
     });
   });
 
+  for (const [name, hours, title, text] of [
+    ['mit genauer Frist', 72, 'Kostenlos stornieren bis 24 Stunden', 'stornierst du kostenlos'],
+    ['weniger als 24 Stunden vorher', 10, 'Keine kostenlose Stornierung', 'gibt es keine Rückerstattung'],
+  ]) {
+    test('Stornobedingungen stehen vor der Zahlung: ' + name, async ({page, backend}) => {
+      const course = makeCourse({price: 25, starts_at: new Date(Date.now() + hours * 3600e3).toISOString()});
+      backend.handle('GET', '/rest/v1/courses', [course]);
+      await page.goto('/buchung.html?id=' + course.id);
+      await chooseGuestAndFillContact(page);
+      await page.locator('#activity-next').click();
+      const note = page.locator('#refund-policy-note');
+      await expect(note).toBeVisible();
+      await expect(note).toContainText(title);
+      await expect(note).toContainText(text);
+    });
+  }
+
   test('Ausgebuchter Kurs kann nicht gebucht werden', async ({page, backend}) => {
     const course = makeCourse({seats: 0});
     backend.handle('GET', '/rest/v1/courses', [course]);
