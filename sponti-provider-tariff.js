@@ -39,19 +39,23 @@ function render(){
     card.hidden=false;
     const st=card.querySelector('[data-tariff-state]');
     st.className='consent-state '+(accepted?'ok':!open&&left<=NOTICE_DAYS?'warn':'off');
-    st.textContent=accepted?'Zugestimmt':open||left>0?'Gratisphase':'Offen';
-    card.querySelector('[data-tariff-card-text]').innerHTML=accepted
-      ?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
+    st.textContent=accepted&&r.billing_cancel_at?'Gekündigt':accepted&&r.billing_paused_at?'Pausiert':accepted?'Zugestimmt':open||left>0?'Gratisphase':'Offen';
+    card.querySelector('[data-tariff-card-text]').innerHTML=accepted&&r.billing_cancel_at
+      ?'Dein Standard-Tarif endet am '+fmt(r.billing_cancel_at)+'. Danach zahlst du keine Monatsgebühr mehr. Deine Kurse bleiben sichtbar und buchbar, nur die zusätzliche Werbung entfällt.'
+      :accepted?'Du hast dem Standard-Tarif am '+fmt(r.tariff_accepted_at)+' zugestimmt: Ab '+fmt(r.free_until)+' bewerben wir deine Kurse zusätzlich für CHF 15 pro Monat. Die Provision bleibt gleich. Kündigen kannst du jederzeit per E-Mail an info@sponti-switzerland.ch.'
       :open?'Deine Gratisphase läuft'+(left>0?' mindestens bis '+fmt(r.free_until)+' und danach weiter':' weiter')+', bis wir dir das Ende mitteilen. Du erfährst es mindestens 14 Tage im Voraus per E-Mail und musst jetzt nichts tun.'
       :(left>0?'Deine Gratisphase läuft bis '+fmt(r.free_until)+'. ':'Deine Gratisphase ist am '+fmt(r.free_until)+' abgelaufen. ')+PRICE;
     card.querySelector('[data-tariff-yes]').hidden=accepted||open;
-    const br=card.querySelector('[data-billing-row]');br.hidden=!accepted;
+    const br=card.querySelector('[data-billing-row]');br.hidden=!accepted||!!r.billing_cancel_at&&!['payment_failed','overdue'].includes(r.billing_status);
     if(accepted){
       const cardOn=!!r.billing_card_on_file;
       card.querySelector('[data-billing-text]').innerHTML=!r.billing_active?'Die Abrechnung wird eingerichtet …':
         r.billing_status==='payment_failed'?'<b>Die letzte Kartenzahlung hat nicht geklappt.</b> Du hast die Rechnung mit Zahlungslink per E-Mail erhalten. Die nächsten Monate kommen wieder per Rechnung, ausser du hinterlegst erneut eine Karte.':
+        r.billing_status==='overdue'?'<b>Eine Rechnung ist noch offen.</b> Den Zahlungslink findest du in der Rechnung, die du per E-Mail erhalten hast.':
+        r.billing_paused_at?'<b>Pausiert:</b> Dein Standard-Tarif ist zurzeit pausiert. Du bekommst keine neue Rechnung, bis wir ihn fortsetzen. Deine Kurse bleiben sichtbar und buchbar.':
+        (r.billing_next_at&&new Date(r.billing_next_at)>new Date()?'<b>Nächste Rechnung am '+fmt(r.billing_next_at)+'.</b> ':'')+(
         cardOn?'<b>Zahlung per Karte:</b> Die CHF 15 werden jeden Monat automatisch abgebucht, den Beleg bekommst du per E-Mail. Klappt eine Zahlung nicht, schicken wir dir eine Rechnung.':
-        '<b>Zahlung per Rechnung:</b> Du bekommst jeden Monat eine Rechnung per E-Mail mit Zahlungslink, zahlbar innert 10 Tagen. Wenn du möchtest, kannst du eine Karte hinterlegen; dann wird automatisch abgebucht.';
+        '<b>Zahlung per Rechnung:</b> Du bekommst jeden Monat eine Rechnung per E-Mail mit Zahlungslink, zahlbar innert 10 Tagen. Wenn du möchtest, kannst du eine Karte hinterlegen; dann wird automatisch abgebucht.');
       card.querySelector('[data-card-add]').hidden=!r.billing_active||cardOn;
       card.querySelector('[data-card-remove]').hidden=!r.billing_active||!cardOn;
     }
