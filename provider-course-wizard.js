@@ -15,12 +15,14 @@ function updateReview(){
  const optionLabel=name=>String(form.elements.namedItem(name)?.selectedOptions?.[0]?.textContent||field(name)).trim();
  const date=field('starts_at');
  const formattedDate=date?new Intl.DateTimeFormat('de-CH',{dateStyle:'full',timeStyle:'short'}).format(new Date(date)):'–';
+ const audience=[['for_kids','für Kinder'],['for_two','zu zweit']].filter(([name])=>form.elements.namedItem(name)?.checked).map(([,label])=>label);
  const rows=[
   ['Kurs',field('title')||'–'],
   ['Kategorie',optionLabel('category')||'–'],
   ['Datum & Uhrzeit',formattedDate],
   ['Enduhrzeit',field('ends_at')||'Nicht angegeben'],
   ...(field('instructor')?[['Kursleitung',field('instructor')]]:[]),
+  ...(audience.length?[['Geeignet',audience.join(', ')]]:[]),
   ['Ort',field('venue')||'–'],
   ['Region',optionLabel('region')||'–'],
   ['Preis pro Platz',Number.isFinite(Number(field('price')))&&field('price')!==''?new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(Number(field('price'))):'–'],
