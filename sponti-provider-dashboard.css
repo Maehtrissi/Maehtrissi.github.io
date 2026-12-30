@@ -77,7 +77,7 @@ html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button[ari
 html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button:focus-visible{outline:3px solid #f98b4a;outline-offset:-3px}
 @media(max-width:600px){
   html body.account-page .sponti-provider-dashboard>nav.board-area-tabs{gap:20px!important;margin:0}
-  html body.account-page .sponti-provider-dashboard>nav.board-nav{gap:6px!important}
-  html body.account-page .sponti-provider-dashboard>nav.board-nav button{flex:1 0 auto!important;justify-content:center;padding:10px 7px!important}
-  html body.account-page .sponti-provider-dashboard>nav.board-nav button svg{display:none}
+  html body.account-page .sponti-provider-dashboard[data-provider-member]>nav.board-nav{gap:6px!important}
+  html body.account-page .sponti-provider-dashboard[data-provider-member]>nav.board-nav button{flex:1 0 auto!important;justify-content:center;padding:10px 7px!important}
+  html body.account-page .sponti-provider-dashboard[data-provider-member]>nav.board-nav button svg{display:none}
 }
