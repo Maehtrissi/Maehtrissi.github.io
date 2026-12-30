@@ -206,3 +206,11 @@ body:has(.sponti-course-hero):has(.sponti-popular-section) .sponti-course-hero.s
 /* script.js ersetzt «✓» durch ein SVG: Farbe vom Kästchen übernehmen */
 .sponti-popular-section .sponti-popular-option svg{width:16px;height:16px;stroke:currentColor}
 .sponti-popular-cal-day[aria-pressed=true]:hover:not(:disabled){background:#14533e}
+
+/* Kategorien gleich breit über die ganze Zeile (30.12.2026): 6 nebeneinander, auf Tablet 2 × 3.
+   Auf dem Handy bleibt die wischbare Reihe. */
+@media(min-width:601px){
+ .sponti-popular-section .sponti-popular-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .sponti-popular-section .sponti-popular-chips button{justify-content:center;min-width:0;padding:7px 12px 7px 7px;white-space:nowrap}
+}
+@media(min-width:1224px){.sponti-popular-section .sponti-popular-chips{gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}}
