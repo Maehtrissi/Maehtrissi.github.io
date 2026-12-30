@@ -710,118 +710,79 @@ html body .site-footer .footer-bottom span {color:inherit!important;}
   html body .site-footer .footer-column:last-child{grid-column:auto;}
 }
 
-/* Compact WhatsApp announcement, aligned with the refined Sponti visual language.
-   The full bar remains a single accessible link to the existing community. */
+/* WhatsApp announcement: dark green bar, WhatsApp icon and one light green button.
+   The full bar is a single link to the community. */
 html body > a.top-announcement {
-  display:flex!important;
+  display:flex;
   box-sizing:border-box;
-  min-height:44px!important;
   width:100%;
+  min-height:48px;
   margin:0;
-  padding:7px 18px!important;
+  padding:8px 18px;
   align-items:center;
   justify-content:center;
-  gap:9px;
-  border:0!important;
-  border-bottom:1px solid rgba(30,82,67,.10)!important;
-  background:linear-gradient(95deg,#e7eedc 0%,#f8f2e7 53%,#f4e6d8 100%)!important;
-  color:#215447!important;
+  background:#18483e;
+  color:#fffaf1;
   font-family:'DM Sans',sans-serif;
-  font-size:12.5px!important;
+  font-size:14px;
   font-weight:600;
-  letter-spacing:.004em!important;
+  letter-spacing:.004em;
   line-height:1.4;
-  text-decoration:none!important;
+  text-decoration:none;
   transition:background .2s ease;
 }
-html body > a.top-announcement::before {
-  content:"";
-  display:inline-block;
-  width:8px;
-  height:8px;
-  flex:0 0 8px;
-  background:#3c8b68;
-  border-radius:50%;
-  box-shadow:0 0 0 4px rgba(60,139,104,.10);
-  margin-right:5px;
-}
-html body > a.top-announcement :is(.top-announcement-desktop,.top-announcement-mobile){
-  color:inherit!important;
-  line-height:1.4;
+html body > a.top-announcement .top-announcement-desktop {display:inline-flex;align-items:center;gap:14px;}
+html body > a.top-announcement .top-announcement-mobile {display:none;align-items:center;gap:10px;}
+html body > a.top-announcement span {color:inherit;line-height:1.4;}
+html body > a.top-announcement .top-announcement-icon {
+  width:20px;
+  height:20px;
+  flex:none;
+  fill:#d9f57a;
 }
 html body > a.top-announcement strong {
   display:inline-flex;
   align-items:center;
-  min-height:28px;
-  margin-left:6px;
-  padding:5px 13px;
-  border:1px solid rgba(30,82,67,.14);
+  gap:7px;
+  min-height:32px;
+  box-sizing:border-box;
+  padding:6px 15px;
   border-radius:999px;
-  background:#1a5948;
-  color:#fffaf1!important;
-  font-size:12px;
+  background:#d9f57a;
+  color:#143f35;
+  font-size:13px;
   font-weight:700;
   white-space:nowrap;
-  box-shadow:0 3px 9px rgba(24,75,58,.10);
-  transition:transform .2s ease,background .2s ease;
+  transition:background .2s ease;
 }
-html body > a.top-announcement:hover {
-  background:linear-gradient(95deg,#dfead2 0%,#f5eddf 53%,#f1e0d0 100%)!important;
+html body > a.top-announcement .sponti-banner-arrow {
+  width:15px;
+  height:15px;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .2s ease;
 }
-html body > a.top-announcement:hover strong,
-html body > a.top-announcement:focus-visible strong {
-  background:#124b3b;
-  transform:translateY(-1px);
-}
-html body > a.top-announcement:focus-visible {
-  outline:2px solid #ef8c5d;
-  outline-offset:-3px;
-}
+html body > a.top-announcement:hover {background:#205b4c;}
+html body > a.top-announcement:is(:hover,:focus-visible) strong {background:#e6fa9f;}
+html body > a.top-announcement:is(:hover,:focus-visible) .sponti-banner-arrow {transform:translateX(3px);}
+html body > a.top-announcement:focus-visible {outline:3px solid #ef8c5d;outline-offset:-3px;}
 @media(max-width:620px) {
-  html body > a.top-announcement{
-    min-height:42px!important;
-    padding:6px 10px!important;
-    font-size:11.5px!important;
-  }
-  html body > a.top-announcement::before {width:7px;height:7px;flex-basis:7px;margin-right:0;}
-  html body > a.top-announcement strong{
-    min-height:26px;
-    padding:4px 11px;
-    font-size:11px;
-    margin-left:5px;
-  }
+  html body > a.top-announcement {padding:8px 10px;font-size:13px;}
+  html body > a.top-announcement .top-announcement-desktop {display:none;}
+  html body > a.top-announcement .top-announcement-mobile {display:inline-flex;}
+}
+@media(max-width:350px) {
+  html body > a.top-announcement .top-announcement-mobile {gap:8px;}
+  html body > a.top-announcement strong {padding-inline:11px;}
+  html body > a.top-announcement strong .sponti-banner-arrow {display:none;}
 }
 @media(prefers-reduced-motion:reduce) {
- html body > a.top-announcement,
- html body > a.top-announcement strong{transition:none!important;}
-}
-
-/* Refined WhatsApp announcement: strong contrast without orange background. */
-html body > a.top-announcement {
-  min-height:44px!important;
-  padding:7px 18px!important;
-  background:#18483e!important;
-  color:#faf5e9!important;
-  border-bottom:1px solid rgba(255,255,255,.13)!important;
-  box-shadow:0 3px 12px rgba(22,61,51,.09)!important;
-  font-size:12.5px!important;
-  font-weight:600!important;
-}
-html body > a.top-announcement::before {
-  background:#d9e8bd!important;
-  box-shadow:0 0 0 4px rgba(217,232,189,.15)!important;
-}
-html body > a.top-announcement strong {
-  background:#f9f3e9!important;
-  color:#18483e!important;
-  border:1px solid rgba(255,255,255,.5)!important;
-  box-shadow:none!important;
-}
-html body > a.top-announcement:hover {background:#205b4c!important;}
-html body > a.top-announcement:hover strong,
-html body > a.top-announcement:focus-visible strong {background:#e9efdc!important;color:#123f34!important;}
-@media(max-width:620px) {
-  html body > a.top-announcement {min-height:42px!important;padding:7px 10px!important;font-size:11px!important;}
+  html body > a.top-announcement,
+  html body > a.top-announcement :is(strong,.sponti-banner-arrow) {transition:none;}
 }
 
 /* Consistent outline SVG symbols instead of font-dependent pictograms. */
@@ -860,20 +821,6 @@ html body .booking-fact-icon{
  flex-shrink:0;
  margin-right:7px;
  vertical-align:middle;
-}
-
-/* WhatsApp CTA arrow is a consistent SVG, not a font symbol. */
-html body > a.top-announcement .sponti-banner-arrow{
-  display:inline-block;
-  width:15px;
-  height:15px;
-  vertical-align:-3px;
-  margin-left:7px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:2;
-  stroke-linecap:round;
-  stroke-linejoin:round;
 }
 
 /* Footer brand legibility: keep Sponti wordmark readable on dark green. */
