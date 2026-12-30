@@ -60,6 +60,7 @@ for (const [name, row, state, text, status, notice] of cases) {
     if (name === 'gratis') {
       // Auszahlungen: eigener Bereich, öffnet das Auszahlungskonto bei Stripe in einem neuen Tab und führt zum Abo.
       await page.context().route('https://connect.stripe.com/**', (route) => route.fulfill({contentType: 'text/html', body: 'Auszahlungskonto'}));
+      await page.locator('[data-board-group="money"]').click();
       await page.locator('[data-board-tab="stripe"]').click();
       const payouts = page.locator('[data-stripe-view]');
       await expect(payouts.locator('[data-stripe-state]')).toHaveText('Bereit');

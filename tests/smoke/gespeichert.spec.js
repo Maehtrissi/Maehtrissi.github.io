@@ -34,6 +34,7 @@ async function provider(page, backend) {
 test('Anbieterkonto: Profil speichern', async ({page, backend}) => {
   await provider(page, backend);
   await page.goto('/anbieter.html');
+  await page.locator('[data-board-group="profile"]').click();
   await page.locator('[data-board-tab="profile"]').click();
   await page.locator('[data-profile-tab="details"]').click();
   await expect(toast(page)).toHaveCount(0);
@@ -70,7 +71,8 @@ test('Anbieterkonto: Kurs deaktivieren und Zustimmung ändern', async ({page, ba
   await page.goto('/anbieter.html');
   await page.locator('#sponti-media-banner').getByRole('button', {name: 'Nein, danke'}).click();
   await expectToast(page, 'Gespeichert: Sponti verwendet deine Inhalte nicht für Werbung.');
-  await page.locator('[data-board-tab="courses"]').first().click();
+  await page.locator('[data-board-group="courses"]').click();
+  await page.locator('[data-board-tab="courses"]').click();
   await page.getByRole('button', {name: 'Deaktivieren', exact: true}).click();
   await expectToast(page, 'Kurs wurde deaktiviert.', 'anbieter-kurs');
 });

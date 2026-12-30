@@ -81,6 +81,7 @@ test('Anbieterkonto: neue Angaben werden geladen, gespeichert und in der Vorscha
   backend.handle('POST', '/rest/v1/provider_profiles', () => ({status: 201, json: null}));
 
   await page.goto('/anbieter.html');
+  await page.locator('[data-board-group="profile"]').click();
   await page.locator('[data-board-tab="profile"]').click();
   await page.locator('[data-profile-tab="details"]').click();
   await expect(page.locator('[data-profile-view="details"] input[value="Englisch"]')).toBeChecked();
@@ -91,6 +92,7 @@ test('Anbieterkonto: neue Angaben werden geladen, gespeichert und in der Vorscha
   const [save] = backend.callsTo('/rest/v1/provider_profiles').filter((call) => call.method === 'POST');
   expect(save.body).toMatchObject({languages: ['Deutsch', 'Englisch'], audiences: ['Ohne Vorkenntnisse', 'Kinder'], good_to_know: 'Matten sind vorhanden.'});
 
+  await page.locator('[data-board-group="profile"]').click();
   await page.locator('[data-board-tab="preview"]').click();
   await expect(page.locator('[data-provider-page-preview] .pp-details')).toContainText('Ohne Vorkenntnisse, Kinder');
   await expect(page.locator('[data-provider-page-preview] .pp-course:visible')).toHaveCount(4);

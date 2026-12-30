@@ -33,7 +33,8 @@ test.describe('Kursleitung', () => {
     backend.handle('PATCH', '/rest/v1/provider_courses', () => ({status: 200, json: null}));
 
     await page.goto('/anbieter.html');
-    await page.locator('[data-board-tab="courses"]').first().click();
+    await page.locator('[data-board-group="courses"]').click();
+    await page.locator('[data-board-tab="courses"]').click();
     await page.getByRole('button', {name: 'Bearbeiten'}).first().click();
     await page.getByRole('button', {name: /Weiter zu den Kursdetails/}).click();
     const field = page.getByRole('textbox', {name: /Kursleitung/});

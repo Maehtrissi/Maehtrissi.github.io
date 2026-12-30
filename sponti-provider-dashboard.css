@@ -65,3 +65,19 @@ body:has(.sponti-provider-dashboard) .provider-account-shell{max-width:1440px;wi
 @media(min-width:901px){.sponti-provider-overview .sponti-overview-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:900px){.sponti-provider-overview .sponti-overview-shortcuts [data-portal-shortcut]{grid-column:1/-1}}
 @media(max-width:720px){.sponti-status-group{justify-content:flex-start}.sponti-abo-status{margin-top:0}}
+
+/* Reiter innerhalb eines Bereichs (Meine Kurse, Finanzen, Profil) */
+.sponti-provider-dashboard>.board-area-tabs{grid-column:2;min-width:0;align-self:start;margin:42px 0 18px}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs[hidden]{display:none!important}
+@media(max-width:900px){.sponti-provider-dashboard>.board-area-tabs{grid-column:1;margin:6px 0 16px}}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs{gap:26px!important;padding:0!important;border:0!important;border-bottom:1px solid #dbe6db!important;border-radius:0;background:none}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button{flex:0 0 auto!important;width:auto!important;min-height:44px!important;padding:8px 1px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;color:#56665e!important;font-size:15px!important;font-weight:600!important;white-space:nowrap!important}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button:hover{color:#103e31!important}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button[aria-pressed="true"]{color:#103e31!important;border-bottom-color:#e8692c!important}
+html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button:focus-visible{outline:3px solid #f98b4a;outline-offset:-3px}
+@media(max-width:600px){
+  html body.account-page .sponti-provider-dashboard>nav.board-area-tabs{gap:20px!important;margin:0}
+  html body.account-page .sponti-provider-dashboard>nav.board-nav{gap:6px!important}
+  html body.account-page .sponti-provider-dashboard>nav.board-nav button{flex:1 0 auto!important;justify-content:center;padding:10px 7px!important}
+  html body.account-page .sponti-provider-dashboard>nav.board-nav button svg{display:none}
+}
