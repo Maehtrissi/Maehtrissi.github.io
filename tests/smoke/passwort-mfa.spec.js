@@ -18,6 +18,7 @@ async function openPasswordForm(page, backend, user) {
   backend.handle('GET', '/rest/v1/provider_profiles', {user_id: ID, company: 'Studio Test', contact_name: 'Test Person', phone: '', location: 'Zug', category: 'Tanz'});
   backend.handle('PUT', '/auth/v1/user', user);
   await page.goto('/anbieter.html');
+  await page.locator('[data-board-group="profile"]').click();
   await page.locator('[data-board-tab="security"]').click();
   const form = page.locator('[data-provider-password-form]');
   await form.locator('[name=password]').fill('ein-sicheres-passwort-1');

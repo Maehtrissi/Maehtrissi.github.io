@@ -5,7 +5,7 @@ const user = {id: ID, aud: 'authenticated', role: 'authenticated', email: 'smoke
 const token = ['{"alg":"HS256"}', JSON.stringify({sub: ID, exp: 4102444800, aal: 'aal1', amr: []}), 'x'].map(part => Buffer.from(part).toString('base64url')).join('.');
 
 for (const [name, url, key, tab, subnav, last] of [
-  ['Anbieterkonto', '/anbieter.html', 'sponti-provider-auth', '[data-board-tab="profile"]', 'nav.board-subnav', '[data-profile-tab="internal"]'],
+  ['Anbieterkonto', '/anbieter.html', 'sponti-provider-auth', '[data-board-group="profile"]', 'form nav.board-subnav', '[data-profile-tab="internal"]'],
   ['Kundenkonto', '/profil.html', 'sponti-customer-auth', '[data-cboard-tab="preferences"]', 'nav.customer-board-subnav', '[data-cfilter-tab="times"]'],
 ]) {
   test(`${name} auf dem Handy: Reiter stehen in einer wischbaren Zeile, der aktive ist ganz sichtbar`, async ({page, backend}) => {

@@ -16,7 +16,8 @@ test('Anbieterkonto: Anteilsrechner mit Reglern', async ({page, backend}) => {
   backend.handle('GET', '/rest/v1/provider_profiles', {user_id: ID, company: 'Studio Beispiel', contact_name: 'Test Person', category: 'Yoga & Meditation', location: 'Teststrasse 1', postal_code: '6300', city: 'Zug', phone: ''});
 
   await page.goto('/anbieter.html');
-  await page.locator('[data-board-tab="commission"]').first().click();
+  await page.locator('[data-board-group="money"]').click();
+  await page.locator('[data-board-tab="commission"]').click();
   const calc = page.locator('[data-calc]');
   await expect(calc.locator('[data-out="share"]')).toHaveText('CHF 165.75');
   await calc.locator('#ka-seats').fill('1');

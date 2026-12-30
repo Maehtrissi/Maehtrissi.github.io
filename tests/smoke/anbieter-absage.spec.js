@@ -27,7 +27,8 @@ async function open(page, backend, {ready = true, course = {}, booked = 2} = {})
   let answer = true;
   page.on('dialog', (d) => { dialogs.push(d.message()); return answer ? d.accept() : d.dismiss(); });
   await page.goto('/anbieter.html');
-  await page.locator('[data-board-tab="courses"]').first().click();
+  await page.locator('[data-board-group="courses"]').click();
+  await page.locator('[data-board-tab="courses"]').click();
   await expect(page.locator('.sponti-participants-count').first()).toBeVisible();
   return {dialogs, answer: (v) => { answer = v; }, writes: () => backend.calls.filter((c) => ['PATCH', 'DELETE'].includes(c.method) && c.path?.includes('provider_courses') !== false), status: page.locator('[data-provider-status]')};
 }

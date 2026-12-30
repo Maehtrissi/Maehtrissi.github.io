@@ -19,6 +19,7 @@ async function openStatistics(page, backend, statistics) {
   backend.handle('GET', '/auth/v1/user', user);
   backend.handle('GET', '/rest/v1/provider_profiles', {user_id: ID, company: 'Studio Test', contact_name: 'Test Person', phone: '', location: 'Zug', category: 'Tanz'});
   await page.goto('/anbieter.html');
+  await page.locator('[data-board-group="courses"]').click();
   await page.locator('[data-board-tab="statistics"]').click();
   return page.locator('[data-provider-statistics]');
 }
