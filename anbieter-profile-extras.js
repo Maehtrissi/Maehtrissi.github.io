@@ -38,7 +38,42 @@ function row(target,fields,values={}){
  remove.type='button';remove.addEventListener('click',()=>{wrap.remove();renderPreviewExtras();});
  wrap.append(remove);target.append(wrap);
 }
-function addSpecialty(value={}){if(specialties.children.length>=30){notify('Maximal 30 Angebote.');return;}row(specialties,[['name','Name der Kursart',false]],value);}
+// Kursarten: gleiche Kategorien wie im Kursformular als Buttons, dazu eigene Angaben.
+const SPECIALTY_OPTIONS=['Yoga & Meditation','Pilates & Barre','Fitness & Spinning','Tanz','Töpfern & Kreatives'];
+const MAX_SPECIALTIES=30;
+const customToggle=root?.querySelector('[data-add-specialty]');
+const customBox=root?.querySelector('[data-specialty-custom]');
+const customInput=customBox?.querySelector('input');
+const sameName=(a,b)=>a.toLocaleLowerCase('de-CH')===b.toLocaleLowerCase('de-CH');
+const readSpecialties=()=>[...specialties.querySelectorAll('button[aria-pressed="true"]')].map(b=>({name:b.dataset.name,description:b.dataset.description||''}));
+const canAddSpecialty=()=>{if(readSpecialties().length<MAX_SPECIALTIES)return true;notify('Maximal '+MAX_SPECIALTIES+' Kursarten.');return false;};
+function addSpecialty({name='',description=''}={},selected=true){
+ name=String(name||'').trim();if(!name)return;
+ let button=[...specialties.children].find(b=>sameName(b.dataset.name,name));
+ if(!button){
+  button=text('button',name,'provider-kind');button.type='button';button.dataset.name=name;
+  button.addEventListener('click',()=>{
+   const on=button.getAttribute('aria-pressed')!=='true';
+   if(on&&!canAddSpecialty())return;
+   button.setAttribute('aria-pressed',String(on));renderPreviewExtras();
+  });
+  specialties.append(button);
+ }
+ if(description)button.dataset.description=description;
+ button.setAttribute('aria-pressed',String(selected));
+}
+function showSpecialties(saved=[]){
+ specialties.replaceChildren();
+ for(const name of SPECIALTY_OPTIONS)addSpecialty({name},false);
+ for(const item of saved)addSpecialty(item);
+}
+function toggleCustom(open){customBox.hidden=!open;customToggle.setAttribute('aria-expanded',String(open));}
+// Auch beim Speichern aufgerufen, damit eine getippte Kursart nicht verloren geht.
+function commitCustom(){
+ const name=customInput?.value.trim();
+ if(!name||!canAddSpecialty())return;
+ addSpecialty({name});customInput.value='';toggleCustom(false);renderPreviewExtras();
+}
 const LINK_TYPES=[['Website',[],'https://www.deine-seite.ch'],['Instagram',['instagram.com'],'https://www.instagram.com/deinname'],['Facebook',['facebook.com','fb.com'],'https://www.facebook.com/deineseite'],['TikTok',['tiktok.com'],'https://www.tiktok.com/@deinname'],['YouTube',['youtube.com','youtu.be'],'https://www.youtube.com/@deinkanal'],['LinkedIn',['linkedin.com'],'https://www.linkedin.com/company/deinname'],['WhatsApp',['wa.me','whatsapp.com'],'https://wa.me/41790000000'],['X',['x.com','twitter.com'],'https://x.com/deinname']];
 const linkType=label=>LINK_TYPES.find(t=>t[0]===label);
 const linkHostOk=(label,url)=>{const t=linkType(label);if(!t||!t[1].length)return true;try{const h=new URL(url).hostname.toLowerCase().replace(/^www\./,'');return t[1].some(d=>h===d||h.endsWith('.'+d));}catch{return false;}};
@@ -56,7 +91,9 @@ function addLink(value={}){
  const hint=()=>{const t=linkType(select.value);url.placeholder=t?t[2]:'https://...';};hint();
  select.addEventListener('change',()=>{hint();for(const r of links.children){const sel=r.querySelector('select[data-provider-extra="label"]');if(!sel)continue;for(const o of sel.options){if(!o.value)continue;o.disabled=o.value!==sel.value&&[...links.children].some(x=>x!==r&&x.querySelector('[data-provider-extra="label"]')?.value===o.value);}}renderPreviewExtras();});
 }
-root?.querySelector('[data-add-specialty]')?.addEventListener('click',()=>addSpecialty());
+customToggle?.addEventListener('click',()=>{toggleCustom(customBox.hidden);if(!customBox.hidden)customInput.focus();});
+root?.querySelector('[data-specialty-custom-add]')?.addEventListener('click',()=>{if(customInput.value.trim())commitCustom();else customInput.focus();});
+customInput?.addEventListener('keydown',event=>{if(event.key!=='Enter'||event.isComposing)return;event.preventDefault();commitCustom();});
 root?.querySelector('[data-add-link]')?.addEventListener('click',()=>addLink());
 function readRows(parent,keys){
  return [...parent.children].map(row=>{
@@ -71,7 +108,8 @@ function readDetails(){
  return details;
 }
 function readFields(){
- const specialtiesValue=readRows(specialties,['name','description']).filter(s=>s.name);
+ commitCustom();
+ const specialtiesValue=readSpecialties();
  const linkValues=readRows(links,['label','url']).filter(x=>linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)).map(x=>({label:x.label,url:safeLink(x.url)}));
  const badLinks=readRows(links,['label','url']).filter(x=>!(linkType(x.label)&&safeLink(x.url)&&linkHostOk(x.label,x.url)));
  notify(badLinks.length?'Mindestens ein Link wurde nicht gespeichert: Wähle eine Plattform und gib die passende vollständige Adresse (https://...) ein.':'');
@@ -102,7 +140,7 @@ function renderPreviewExtras(){
  const value=name=>form.elements[name]?.value?.trim()||'';
  const fields={};for(const name of ['company','category','location','postal_code','city','website','public_email','public_phone','about_text'])fields[name]=value(name);
  renderProviderProfile(pagePreview,{...fields,...readDetails(),logo_path:logoPath,banner_path:bannerPath,
-  specialties:readRows(specialties,['name']),social_links:readRows(links,['label','url']).filter(x=>x.label&&safeLink(x.url)),
+  specialties:readSpecialties(),social_links:readRows(links,['label','url']).filter(x=>x.label&&safeLink(x.url)),
   photos:previewPhotos,courses:previewCourses,reviews:previewReviews},{preview:true});
 }
 // Kurse und Bewertungen wie auf der öffentlichen Seite; vor der Freigabe die eigenen aktiven Kurse.
@@ -137,8 +175,7 @@ async function refresh(){
   for(const name of detailTexts)form.elements[name].value=data?.[name]||'';
   logoPath=data?.logo_path||null;
   bannerPath=data?.banner_path||null;
-  specialties.replaceChildren();links.replaceChildren();
-  for(const item of Array.isArray(data?.specialties)?data.specialties:[])addSpecialty(item);
+  showSpecialties(Array.isArray(data?.specialties)?data.specialties:[]);links.replaceChildren();
   for(const item of Array.isArray(data?.social_links)?data.social_links:[])addLink(item);
   renderLogo();renderBanner();renderPreviewExtras();await loadPreviewData();
  }catch(error){notify(error.message||'Profil konnte nicht geladen werden.');}

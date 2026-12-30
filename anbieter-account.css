@@ -123,10 +123,17 @@
  .provider-account-shell .provider-course-actions-footer .button { flex:1 1 130px; min-width:0; white-space:normal; }
 }
 
-/* Kursarten: Eingabefeld und Entfernen-Button in einer Zeile ausrichten */
-.provider-account-shell .provider-extra-row:has(> label:only-of-type){grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
-.provider-account-shell .provider-extra-row:has(> label:only-of-type) button{justify-self:end;align-self:end;width:auto;min-width:120px;white-space:nowrap}
-@media (max-width:760px){.provider-account-shell .provider-extra-row:has(> label:only-of-type){grid-template-columns:minmax(0,1fr)}.provider-account-shell .provider-extra-row:has(> label:only-of-type) button{justify-self:start}}
+/* Kursarten als Buttons zum Antippen, eigene Kursart über «Etwas anderes» */
+body.account-page .provider-kinds{display:flex;flex-wrap:wrap;gap:10px}
+body.account-page :is(.provider-kind,.provider-kind-other){min-height:46px;max-width:100%;padding:10px 18px;border:1px solid #c9d9cc;border-radius:999px;background:#fffefa;color:#19342d;font:600 15px/1.35 "DM Sans",sans-serif;overflow-wrap:anywhere;cursor:pointer;transition:background-color .15s,border-color .15s}
+body.account-page :is(.provider-kind,.provider-kind-other):hover{border-color:#15574e}
+body.account-page .provider-kind[aria-pressed="true"]{border-color:#15574e;background:#15574e;color:#fff}
+body.account-page .provider-kind[aria-pressed="true"]::before{content:"✓";content:"✓" / "";margin-right:8px}
+body.account-page .provider-kind-other{justify-self:start;margin-top:10px;border-style:dashed}
+body.account-page :is(.provider-kind,.provider-kind-other):focus-visible{outline:2px solid #15574e;outline-offset:2px}
+body.account-page .provider-kind-custom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:14px}
+body.account-page .provider-kind-custom[hidden]{display:none}
+@media (max-width:600px){body.account-page .provider-kind-custom{grid-template-columns:minmax(0,1fr)}}
 
 /* Mehrfachauswahl «Für wen» und «Sprachen» in Registrierung und Profil. */
 body.account-page .provider-choice{min-width:0;margin:22px 0;padding:0;border:0}
