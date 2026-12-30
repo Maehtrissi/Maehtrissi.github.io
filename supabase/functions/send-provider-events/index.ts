@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout as frame,p,hello,button,buttons,details,callout,list,small,heading,esc,toText,courseCard,type MailOptions} from "./sponti-mail.ts";
 // Version 3: alle Anbietermails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
+// Version 5: course_check, 4 Tage vor dem Kurs «Stimmen alle Angaben?».
 // Version 4: free_phase_ended, die Gratisphase endet automatisch.
 // Version 2: zusätzlich account_live, free_phase_ending, course_online, course_changed, waitlist_joined (eigenes HTML).
 
@@ -58,6 +59,29 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
    small("Die Liste kannst du jederzeit auch im Anbieterboard als PDF oder Excel herunterladen. Bitte behandle die Kontaktdaten vertraulich und nutze sie nur für diesen Kurs.")+
    board("Im Anbieterboard öffnen"),
    {eyebrow:h24?"Morgen":"In 3 Stunden",title:"Deine Teilnehmerliste",intro:esc(title)+" · "+esc(v.COURSE_DATETIME),preheader:String(v.PARTICIPANT_COUNT||"0")+" Teilnehmende · "+String(v.COURSE_DATETIME||"")})};
+ }
+ if(kind==="course_check"){
+  // Alle Kurse eines Anbieters am gleichen Tag kommen zusammen in eine Mail.
+  const items:Array<any>=Array.isArray(v.COURSES)?v.COURSES:[];
+  if(!items.length)return null;
+  const one=items.length===1,first=String(items[0].title||"Kurs"),day=String(items[0].start||"").slice(0,10);
+  const block=(c:any)=>{
+   const missing:string[]=[];
+   if(!c.meeting_point)missing.push("Treffpunkt");
+   if(!c.has_description)missing.push("Beschreibung");
+   if(!c.has_image)missing.push("Kursbild");
+   return details([["Kurs",String(c.title||"Kurs")],["Beginn",String(c.start||"")],["Ende",String(c.end||"")],["Ort",String(c.venue||"")],["Treffpunkt",String(c.meeting_point||"")],["Preis",String(c.price||"")],["Gebucht",seats(c.booked)],["Noch frei",seats(c.free)]])+
+    (missing.length?callout(`Bei diesem Kurs fehlt noch: <strong>${esc(missing.join(", "))}</strong>. Mit vollständigen Angaben wissen die Teilnehmenden, was sie erwartet.`,{tone:"warn",title:"Noch nicht ausgefüllt"}):"")+
+    p(`<a href="${SITE}/kurs.html?id=${encodeURIComponent(String(c.id||""))}" style="color:#155047;font-weight:bold">Kursseite ansehen</a>`);
+  };
+  return {subject:one?"In 4 Tagen: Stimmt alles bei «"+first.slice(0,80)+"»?":"In 4 Tagen: Stimmt alles bei deinen "+items.length+" Kursen?",html:layout(
+   hi+p(one?"In 4 Tagen findet dein Kurs statt. Schau kurz, ob alle Angaben noch stimmen:":`Am ${esc(day)} finden ${items.length} Kurse von dir statt. Schau kurz, ob alle Angaben noch stimmen:`)+
+   items.map(block).join("")+
+   p("<strong>Alles richtig?</strong> Dann musst du nichts tun.")+
+   p("<strong>Etwas stimmt nicht?</strong> Passe den Kurs im Anbieterboard unter «Meine Kurse» an."+(items.some(c=>Number(c.booked)>0)?" Änderst du Datum, Beginn oder Ort, informieren wir alle, die schon gebucht haben, automatisch per E-Mail.":""))+
+   board("Kurs anpassen")+
+   small("Sobald jemand gebucht hat, bekommst du die Teilnehmerliste 24 Stunden und nochmals 3 Stunden vor dem Kurs."),
+   {eyebrow:"In 4 Tagen",title:one?"Stimmt bei deinem Kurs alles?":"Stimmt bei deinen Kursen alles?",intro:one?esc(first)+" · "+esc(items[0].start):esc(day)+" · "+items.length+" Kurse",preheader:"Kurz prüfen: Datum, Ort, Preis und freie Plätze."})};
  }
  if(kind==="course_cancelled"){
   const n=Number(v.BOOKING_COUNT||0);
