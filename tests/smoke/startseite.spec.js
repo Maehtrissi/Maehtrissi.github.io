@@ -27,7 +27,7 @@ test.describe('Startseite: Beliebte Kurse', () => {
     const section = page.locator('#sponti-popular');
     await expect(section).toBeVisible();
     await expect(section.locator('.sponti-popular-filters')).toBeVisible();
-    await expect(section.locator('[data-popular-empty]')).toContainText('Gerade sind keine Kurse aufgeschaltet');
+    await expect(section.locator('[data-popular-empty]')).toContainText('Gerade sind keine Kurse oder Workshops aufgeschaltet');
     await expect(section.locator('[data-popular-empty-whatsapp]')).toBeVisible();
     await expect(section.locator('.sponti-popular-card')).toHaveCount(0);
   });

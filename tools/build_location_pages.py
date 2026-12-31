@@ -13,9 +13,9 @@ TEMPLATE = (ROOT / "kurse.html").read_text(encoding="utf-8")
 
 # slug, Vorgaben für die Kursliste, Region für Anbieter, Titel, Beschreibung, Überschrift, Unterzeile, Label, Anbieter-Titel
 PAGES = [
-  ("zug", "ort=zug", "zug", "Kurse in Zug – freie Plätze spontan buchen | Sponti",
-   "Kurse in Zug spontan buchen: Yoga, Pilates, Tanz, Töpfern und mehr in Zug, Baar, Cham und Umgebung. Freie Plätze für heute und diese Woche.",
-   "Kurse in Zug.", "Freie Plätze in Zug, Baar, Cham und Umgebung.", "Kurse in Zug", "Kursanbieter in Zug."),
+  ("zug", "ort=zug", "zug", "Kurse und Workshops in Zug – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops in Zug spontan buchen: Yoga, Pilates, Tanz, Töpfern und mehr in Zug, Baar, Cham und Umgebung. Freie Plätze für heute und diese Woche.",
+   "Kurse und Workshops in Zug.", "Freie Plätze in Zug, Baar, Cham und Umgebung.", "Kurse in Zug", "Kursanbieter in Zug."),
   ("yoga-zug", "ort=zug&filter=yoga-wellness", "zug", "Yoga in Zug – Yogakurs spontan buchen | Sponti",
    "Yoga in Zug: freie Plätze in Yogakursen in Zug, Baar und Cham spontan buchen – einzeln, ohne Abo.",
    "Yoga in Zug.", "Freie Plätze in Yogakursen in Zug und Umgebung.", "Yoga in Zug", "Kursanbieter in Zug."),
@@ -28,15 +28,15 @@ PAGES = [
   ("toepferkurs-zug", "ort=zug&filter=kunst-handwerk", "zug", "Töpferkurs in Zug – spontan buchen | Sponti",
    "Töpferkurs in Zug: freie Plätze in Töpfer- und Keramikkursen in Zug und Umgebung spontan buchen.",
    "Töpfern in Zug.", "Freie Plätze in Töpfer- und Kreativkursen in Zug und Umgebung.", "Töpferkurs in Zug", "Kursanbieter in Zug."),
-  ("kurse-luzern", "ort=luzern", "luzern", "Kurse in Luzern – freie Plätze spontan buchen | Sponti",
-   "Kurse in Luzern spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Luzern und Umgebung.",
-   "Kurse in Luzern.", "Freie Plätze in Luzern und Umgebung.", "Kurse in Luzern", "Kursanbieter in Luzern."),
-  ("kurse-zuerich", "ort=zuerich", "zuerich", "Kurse in Zürich – freie Plätze spontan buchen | Sponti",
-   "Kurse in Zürich spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Zürich.",
-   "Kurse in Zürich.", "Freie Plätze in Zürich und Umgebung.", "Kurse in Zürich", "Kursanbieter in Zürich."),
-  ("kurse-aargau", "ort=aargau", "aargau", "Kurse im Aargau – freie Plätze spontan buchen | Sponti",
-   "Kurse im Aargau spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr im Kanton Aargau.",
-   "Kurse im Aargau.", "Freie Plätze im Kanton Aargau.", "Kurse im Aargau", "Kursanbieter im Aargau."),
+  ("kurse-luzern", "ort=luzern", "luzern", "Kurse und Workshops in Luzern – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops in Luzern spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Luzern und Umgebung.",
+   "Kurse und Workshops in Luzern.", "Freie Plätze in Luzern und Umgebung.", "Kurse in Luzern", "Kursanbieter in Luzern."),
+  ("kurse-zuerich", "ort=zuerich", "zuerich", "Kurse und Workshops in Zürich – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops in Zürich spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Zürich.",
+   "Kurse und Workshops in Zürich.", "Freie Plätze in Zürich und Umgebung.", "Kurse in Zürich", "Kursanbieter in Zürich."),
+  ("kurse-aargau", "ort=aargau", "aargau", "Kurse und Workshops im Aargau – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops im Aargau spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr im Kanton Aargau.",
+   "Kurse und Workshops im Aargau.", "Freie Plätze im Kanton Aargau.", "Kurse im Aargau", "Kursanbieter im Aargau."),
 ]
 e = lambda s: html.escape(s, quote=True)
 

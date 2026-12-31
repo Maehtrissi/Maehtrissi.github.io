@@ -62,7 +62,7 @@
   const quickOk=(card,start)=>(!weekend||weekend.includes(zurichDay(start)))&&(!quick.includes('kinder')||card.dataset.forKids==='true')&&(!quick.includes('zuzweit')||(card.dataset.forTwo==='true'&&Number(card.dataset.seats)>=2));
   let shown=0;
   for(const card of cards){const start=new Date(card.dataset.startsAt);const todayOk=!todayToggle?.checked||(zurichDay(start)===zurichDay(new Date())&&start.getTime()>Date.now()&&Number(card.dataset.seats)>0);const priceOk=!priceSlider||Number(card.dataset.price)<=Number(priceSlider.value)||priceSlider.value===priceSlider.max;const bookable=Number.isFinite(start.getTime())&&start.getTime()>Date.now()+SALE_LEAD_MS&&Number(card.dataset.seats)>0;const searchOk=!searchTerm||(card.dataset.searchText||'').includes(searchTerm);const placeOk=!customPlace||(card.dataset.placeText||'').includes(customPlace);const dateOk=!selectedDates.length||selectedDates.includes(zurichDay(start));const visible=bookable&&searchOk&&placeOk&&dateOk&&filters.every(f=>!f.values.length||f.values.includes(card.dataset[f.card]))&&todayOk&&priceOk&&quickOk(card,start);card.hidden=!visible;card.style.display=visible?'':'none';if(visible)shown++;}
-  const empty=cards.length===0?['Aktuell sind keine Kurse veröffentlicht.','Schau bald wieder vorbei oder tritt Sponti bei, um Kursinfos zu erhalten.']:shown===0?(searchTerm?['Keine Kurse für diese Suche.','Versuche einen anderen Begriff.']:['Keine Kurse für diese Auswahl.','Für diese Filter gibt es aktuell keine Kurse. Ändere die Auswahl oder zeige alle Kurse an.']):null;
+  const empty=cards.length===0?['Aktuell sind keine Kurse oder Workshops veröffentlicht.','Schau bald wieder vorbei oder tritt Sponti bei, um Kursinfos zu erhalten.']:shown===0?(searchTerm?['Keine Kurse für diese Suche.','Versuche einen anderen Begriff.']:['Keine Kurse für diese Auswahl.','Für diese Filter gibt es aktuell keine Kurse. Ändere die Auswahl oder zeige alle Kurse an.']):null;
   message.classList.toggle('is-empty',!!empty);
   if(empty){const title=element('strong','course-status-title',empty[0]);const text=element('span','course-status-text',empty[1]);message.replaceChildren(title,text);}else message.textContent=`${shown} ${shown===1?'Kurs':'Kurse'} verfügbar`;
  }
@@ -137,7 +137,7 @@
    return Number.isFinite(starts)&&starts>bookingCutoff&&Number(course.seats)>0
     &&course.status==='published'&&!course.archived_at&&course.id&&course.title;
   }).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,4);
-  showUpcoming(upcoming,upcoming.length?'':'Gerade sind keine Plätze frei. Neue Kurse erscheinen hier, sobald sie online sind.');
+  showUpcoming(upcoming,upcoming.length?'':'Gerade sind keine Plätze frei. Neue Kurse und Workshops erscheinen hier, sobald sie online sind.');
  }
 
  const countdownText=(start)=>{const ms=start-Date.now();if(ms<=0)return 'Startet jetzt';const mins=Math.floor(ms/60000);if(mins<60)return `Startet in ${Math.max(1,mins)} Min.`;const hours=Math.floor(mins/60);if(hours<24)return `Startet in ${hours} Std. ${mins%60} Min.`;const days=Math.floor(hours/24);return `Startet in ${days} ${days===1?'Tag':'Tagen'}`;};
