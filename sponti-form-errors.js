@@ -218,7 +218,9 @@ function polish(el){
   if(better){applying=true;el.textContent=better;applying=false;}
  }
  const isError=el.classList.contains('is-error')||el.getAttribute('role')==='alert'||el.hasAttribute('data-partner-error');
- if(isError&&!el.hidden&&el.textContent.trim()){
+ // Hinter einem offenen Fenster nicht scrollen, sonst steht die Seite nach dem Schliessen woanders.
+ const dialog=document.querySelector('dialog[open]');
+ if(isError&&!el.hidden&&el.textContent.trim()&&(!dialog||dialog.contains(el))){
   requestAnimationFrame(()=>{
    const r=el.getBoundingClientRect();
    if(r.height&&(r.bottom<0||r.top>window.innerHeight))el.scrollIntoView({behavior:'smooth',block:'center'});

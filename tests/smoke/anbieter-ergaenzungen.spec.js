@@ -112,6 +112,49 @@ test('Kurs kopieren legt einen neuen Kurs mit vollen Plätzen an', async ({page,
   await expect(t.form.getByText('Alle Angaben sind übernommen')).toBeHidden();
 });
 
+test('Kursformular öffnet sich als Fenster, die Liste bleibt an ihrem Platz', async ({page, backend}) => {
+  const t = await open(page, backend);
+  const dialog = page.locator('[data-course-dialog]'), title = t.form.locator('[name="title"]');
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const edit = () => item(page, 2).getByRole('button', {name: 'Bearbeiten'}).click();
+  await edit();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((d) => d.matches(':modal'))).toBe(true);
+  expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  await shot(page, 'fenster');
+  const opened = await height();
+  // Ohne Änderung schliesst es ohne Rückfrage, mit Änderung erst nach Bestätigung.
+  await dialog.getByRole('button', {name: 'Schliessen'}).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(height).toBe(opened);
+  expect(t.dialogs).toHaveLength(0);
+  await edit();
+  await title.fill('Yoga am Morgen');
+  t.answer(false);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => t.dialogs.length).toBe(1);
+  await expect(dialog).toBeVisible();
+  await expect(title).toHaveValue('Yoga am Morgen');
+  await page.waitForTimeout(900); // laufendes Scrollen abwarten
+  const place = (await item(page, 2).boundingBox()).y;
+  // Fehler beim Speichern stehen im Fenster, nach dem Speichern schliesst es.
+  backend.handle('PATCH', '/rest/v1/provider_courses', () => ({status: 400, json: {message: 'Testfehler'}}));
+  await t.save();
+  await expect(dialog.getByRole('alert').filter({hasText: 'Testfehler'})).toBeInViewport();
+  await page.waitForTimeout(400);
+  expect(Math.abs((await item(page, 2).boundingBox()).y - place)).toBeLessThan(3);
+  await shot(page, 'fenster-fehler');
+  backend.handle('PATCH', '/rest/v1/provider_courses', [{id: '11111111-2222-4333-8444-000000000003'}]);
+  await t.save(1);
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.sponti-gespeichert')).toContainText('Kurs aktualisiert.');
+  // Neu erstellen nutzt dasselbe Fenster.
+  await page.locator('[data-new-course]').click();
+  await expect(dialog.getByRole('heading', {name: 'Neuen Kurs erstellen.'})).toBeVisible();
+  await expect(title).toHaveValue('');
+  if (test.info().project.name === 'desktop') { await page.mouse.click(5, 300); await expect(dialog).toBeHidden(); }
+});
+
 test('Verdienst: Anteil pro Kurs, Zeitraum und Abrechnung', async ({page, backend}) => {
   const booking = (id, n, booked, quantity, paid, fee, late = false) => ({booking_id: id, course_id: 'k' + n, title: ['Yoga am Abend', 'Töpfern: deine eigene Tasse gestalten'][n], starts_at: ['2026-12-10T18:00:00Z', '2026-11-20T18:00:00Z'][n], booked_at: booked, quantity, paid_chf: paid, commission_chf: fee, share_chf: paid - fee, late_cancelled: late});
   await open(page, backend, {rpc: {provider_course_earnings: [

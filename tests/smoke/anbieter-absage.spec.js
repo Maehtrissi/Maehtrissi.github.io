@@ -89,6 +89,7 @@ test('Stripe nicht bereit: Bearbeiten sagt den Kurs nicht ab, Absagen geht trotz
   await expect(t.status).toContainText('An deinem Kurs wurde nichts geändert');
   expect(t.dialogs).toHaveLength(0);
   expect(t.writes().every((c) => !('active' in c.body))).toBe(true);
+  await form.getByRole('button', {name: 'Abbrechen'}).click();
   await button(page, 'Termin absagen').click();
   await expect(t.status).toContainText('Termin abgesagt.');
 });
