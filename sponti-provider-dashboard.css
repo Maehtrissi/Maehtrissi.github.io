@@ -81,3 +81,10 @@ html body.account-page .sponti-provider-dashboard>nav.board-area-tabs button:foc
   html body.account-page .sponti-provider-dashboard[data-provider-member]>nav.board-nav button{flex:1 0 auto!important;justify-content:center;padding:10px 7px!important}
   html body.account-page .sponti-provider-dashboard[data-provider-member]>nav.board-nav button svg{display:none}
 }
+
+/* Hilfe-Hinweis unter jedem Bereich. */
+.sponti-provider-dashboard>.sponti-provider-help{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:24px 0 0;padding:18px 22px;border:1px solid #dbe6db;border-radius:18px;background:#f6f8f2;color:#173e30}
+.sponti-provider-help p{margin:0;font-size:15px;line-height:1.5}
+.sponti-provider-help div{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:900px){.sponti-provider-dashboard>.sponti-provider-help{grid-column:1}}
+@media(max-width:600px){.sponti-provider-help div,.sponti-provider-help .button{flex:1 1 100%}}

@@ -25,7 +25,7 @@ test('Anbieterkonto: vier Bereiche, jeder Reiter öffnet genau seine Seite', asy
   await expect(page.locator('.board-area-tabs:visible')).toHaveCount(0);
   const shot = async name => { if (process.env.SHOT_MENU) { await page.waitForTimeout(500); await page.screenshot({path: `${process.env.SHOT_MENU}/${name}-${info.project.name}.png`}); } };
   await shot('uebersicht');
-  for (const [group, tabs] of [['courses', ['courses', 'statistics', 'reviews']], ['money', ['stripe', 'tariff', 'commission']], ['profile', ['profile', 'preview', 'security']]]) {
+  for (const [group, tabs] of [['courses', ['courses', 'statistics', 'reviews']], ['money', ['earnings', 'stripe', 'tariff', 'commission']], ['profile', ['profile', 'preview', 'security']]]) {
     await page.locator(`[data-board-group="${group}"]`).click();
     await expect(page.locator('.board-area-tabs:visible')).toHaveCount(1);
     for (const tab of tabs) {

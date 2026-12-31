@@ -49,3 +49,14 @@
   .sponti-stat-table{font-size:13px}
   .sponti-stat-table th,.sponti-stat-table td{padding:11px 5px}
 }
+
+/* Anbieterkonto «Verdienst» (sponti-provider-verdienst.js), nutzt Kacheln und Tabelle der Statistik. */
+.sponti-earn-tools{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 18px}
+.sponti-earn-tools[hidden]{display:none}
+.sponti-earn-tools label{flex:0 1 240px;margin:0}
+.sponti-earn-tools>div{display:flex;flex-wrap:wrap;gap:8px}
+[data-earn-content] h3{margin:28px 0 6px;color:#19342d;font:700 18px/1.3 "DM Sans",sans-serif}
+[data-earn-content] .account-help{margin:16px 0 0}
+.sponti-earn-table .is-share{font-weight:700}
+@media(max-width:600px){.sponti-earn-tools label,.sponti-earn-tools>div,.sponti-earn-tools .button{flex:1 1 100%;width:100%}}
+@media(max-width:600px){[data-earn-content] .sponti-stat-tiles{grid-template-columns:1fr}}
