@@ -1,5 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-import {renderProviderProfile} from '/sponti-provider-profile.js?v=antwort-20261231';
+import {renderProviderProfile} from '/sponti-provider-profile.js?v=abos-20261231';
 
 const root=document.querySelector('[data-provider-account]');
 const form=root?.querySelector('[data-provider-form="profile"]');
@@ -18,7 +18,7 @@ const client=createClient('https://ehifskiigrfpxeiruyxr.supabase.co','sb_publish
  auth:{storageKey:'sponti-provider-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 const bucket='provider-gallery';
-let currentUser=null,logoPath=null,bannerPath=null,loading=false,uploading=false,previewCourses=[],previewReviews=[],previewPhotos=[];
+let currentUser=null,logoPath=null,bannerPath=null,loading=false,uploading=false,previewCourses=[],previewReviews=[],previewPhotos=[],previewPasses=[];
 const text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=value||'';if(className)e.className=className;return e;};
 const notify=value=>{if(message)message.textContent=value;};
 const safeLink=value=>{try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}};
@@ -141,15 +141,16 @@ function renderPreviewExtras(){
  const fields={};for(const name of ['company','category','location','postal_code','city','website','public_email','public_phone','about_text'])fields[name]=value(name);
  renderProviderProfile(pagePreview,{...fields,...readDetails(),logo_path:logoPath,banner_path:bannerPath,
   specialties:readSpecialties(),social_links:readRows(links,['label','url']).filter(x=>x.label&&safeLink(x.url)),
-  photos:previewPhotos,courses:previewCourses,reviews:previewReviews},{preview:true});
+  photos:previewPhotos,courses:previewCourses,passes:previewPasses,reviews:previewReviews},{preview:true});
 }
 // Kurse und Bewertungen wie auf der öffentlichen Seite; vor der Freigabe die eigenen aktiven Kurse.
 async function loadPreviewData(){
  if(!currentUser||!pagePreview)return;
  const user=currentUser;
- const [page,photos]=await Promise.all([
+ const [page,photos,passes]=await Promise.all([
   client.rpc('public_provider_page',{p_id:user.id}),
-  client.from('provider_photos').select('storage_path').eq('provider_id',user.id).order('created_at',{ascending:true})
+  client.from('provider_photos').select('storage_path').eq('provider_id',user.id).order('created_at',{ascending:true}),
+  client.from('provider_passes').select('id,name,price,billing,entries,validity,description,buy_url,on_site').eq('active',true).order('price').order('created_at').limit(20)
  ]);
  const isPublic=!page.error&&!!page.data;
  let courses=page.data?.courses||[];
@@ -158,16 +159,17 @@ async function loadPreviewData(){
   courses=own.data||[];
  }
  if(currentUser?.id!==user.id)return;
- previewCourses=courses;previewReviews=page.data?.reviews||[];previewPhotos=(photos.data||[]).map(row=>row.storage_path);
+ previewCourses=courses;previewPasses=passes.data||[];previewReviews=page.data?.reviews||[];previewPhotos=(photos.data||[]).map(row=>row.storage_path);
  if(pageLink){pageLink.hidden=!isPublic;pageLink.href='/anbieterprofil?id='+encodeURIComponent(user.id);}
  if(pageState&&!page.error)pageState.textContent=isPublic?'So sehen Interessierte deine Seite. Angaben und Bilder änderst du unter «Kontodaten».':'So wird deine Seite aussehen. Öffentlich sichtbar ist sie, sobald Sponti dein Konto freigegeben hat. Angaben und Bilder änderst du unter «Kontodaten».';
  renderPreviewExtras();
 }
+document.addEventListener('sponti-abos-geaendert',loadPreviewData);
 async function refresh(){
  if(loading)return;loading=true;
  try{
   const {data:{user}}=await client.auth.getUser();currentUser=user;
-  if(!user){logoPath=null;bannerPath=null;specialties?.replaceChildren();links?.replaceChildren();logoPreview?.replaceChildren();bannerPreview?.replaceChildren();pagePreview?.replaceChildren();previewCourses=[];previewReviews=[];previewPhotos=[];return;}
+  if(!user){logoPath=null;bannerPath=null;specialties?.replaceChildren();links?.replaceChildren();logoPreview?.replaceChildren();bannerPreview?.replaceChildren();pagePreview?.replaceChildren();previewCourses=[];previewReviews=[];previewPhotos=[];previewPasses=[];return;}
   const {data,error}=await client.from('provider_profiles').select('about_text,specialties,social_links,logo_path,banner_path,audiences,languages,good_to_know,arrival_info').eq('user_id',user.id).maybeSingle();
   if(error){notify('Weitere Profildaten konnten nicht geladen werden: '+error.message);return;}
   form.elements.about_text.value=data?.about_text||'';
