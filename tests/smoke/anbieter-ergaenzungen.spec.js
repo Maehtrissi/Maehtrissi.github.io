@@ -215,3 +215,24 @@ test('Hilfe für Kursanbieter ist im Konto verlinkt und vollständig', async ({p
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await shot(page, 'hilfe');
 });
+
+test('Freie Plätze: per WhatsApp melden mit vorbereitetem Text, nur bei kommenden Kursen online', async ({page, backend}) => {
+  const rows = [course(1, 7), course(2, 14, {active: false}), course(3, -2)];
+  const {form} = await open(page, backend, {rows});
+  const link = item(page, 0).getByRole('link', {name: /Plätze per WhatsApp melden/});
+  await expect(link).toBeVisible();
+  await expect(page.locator('.provider-seat-report')).toHaveCount(1);
+  const url = new URL(await link.getAttribute('href'));
+  expect(url.origin + url.pathname).toBe('https://wa.me/41794561683');
+  const text = url.searchParams.get('text');
+  for (const part of ['Anbieter: Studio Blume', 'Kurs: Yoga', 'Frei auf Sponti: 5 Plätze', 'Ausserhalb von Sponti vergeben (Anzahl Plätze): ']) expect(text).toContain(part);
+  expect(text).not.toContain('Mia');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await shot(page.locator('.provider-courses-card'), 'plaetze-melden');
+  await item(page, 0).getByRole('button', {name: 'Bearbeiten'}).click();
+  await expect(form.getByText('Behalte am besten einen als Reserve zurück.')).toBeVisible();
+  await page.goto('/hilfe-kursanbieter.html#plaetze');
+  await expect(page.locator('#plaetze')).toHaveAttribute('open', '');
+  await expect(page.locator('#plaetze')).toContainText('«Plätze per WhatsApp melden»');
+  await shot(page.locator('#kurse'), 'plaetze-hilfe');
+});
