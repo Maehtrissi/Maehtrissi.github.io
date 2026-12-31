@@ -14,7 +14,7 @@ export function welcomeMail(kind:'customer'|'provider',name=''){
    heading('So geht es weiter')+
    list([
     '<strong>Profil vorbereiten:</strong> Melde dich im Anbieterkonto an und ergänze Beschreibung, Bilder und Standort.',
-    '<strong>Kurse als Entwurf anlegen:</strong> Du kannst schon jetzt Termine erfassen – sie bleiben unsichtbar, bis du live bist.',
+    '<strong>Kurse und Workshops als Entwurf anlegen:</strong> Du kannst schon jetzt Termine erfassen – sie bleiben unsichtbar, bis du live bist.',
     '<strong>Wir prüfen deine Angaben</strong> und melden uns persönlich bei dir, um die Zusammenarbeit zu besprechen.',
     '<strong>Stripe einrichten:</strong> Danach erhältst du von uns den Link, damit Zahlungen direkt auf dein Konto fliessen.'
    ])+
@@ -27,7 +27,7 @@ export function welcomeMail(kind:'customer'|'provider',name=''){
  const subject='Willkommen bei Sponti!';
  const html=layout(
   hello(first)+
-  p('Dein Sponti-Konto ist bereit. Schau gleich, welche Kurse heute noch frei sind.')+
+  p('Dein Sponti-Konto ist bereit. Schau gleich, welche Kurse und Workshops heute noch frei sind.')+
   buttons(button('https://www.sponti-switzerland.ch/kurse','Kurse entdecken')),
   {preheader:'Dein Sponti-Konto ist bereit.'});
  return {subject,html,text:toText(html)};

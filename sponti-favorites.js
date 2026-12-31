@@ -28,7 +28,7 @@
     const holder=document.createElement('div');
     holder.className='sponti-favorites-empty';
     holder.append(textNode('p',EMPTY_TEXT,'sponti-favorites-empty-title'));
-    holder.append(textNode('p','Entdecke Kurse und speichere sie mit dem Herz-Symbol.'));
+    holder.append(textNode('p','Entdecke Kurse und Workshops und speichere sie mit dem Herz-Symbol.'));
     container.replaceChildren(holder);
   };
   const status=(container,message)=>{

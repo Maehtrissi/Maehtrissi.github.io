@@ -96,7 +96,7 @@
     if (map) map[animate ? 'flyTo' : 'jumpTo']({center: r.center, zoom: zoomFor(r), duration: 700});
     if (listLink) {
       listLink.href = current === 'alle' ? '/kurse' : '/kurse?ort=' + current;
-      listLink.firstChild.textContent = current === 'alle' ? 'Alle Kurse als Liste ansehen ' : 'Kurse in ' + r.label + ' als Liste ansehen ';
+      listLink.firstChild.textContent = current === 'alle' ? 'Alle Kurse und Workshops als Liste ansehen ' : 'Kurse in ' + r.label + ' als Liste ansehen ';
     }
   }
   buttons.forEach((b) => b.addEventListener('click', () => setRegion(b.dataset.mapRegion)));
@@ -147,7 +147,7 @@
     const courses = await coursesPromise;
     if (!courses) { status.textContent = 'Die Kurse konnten gerade nicht geladen werden.'; return; }
     if (!courses.length) {
-      status.textContent = 'Gerade sind keine Kurse aufgeschaltet. Sobald es freie Plätze gibt, erscheinen sie hier auf der Karte.';
+      status.textContent = 'Gerade sind keine Kurse oder Workshops aufgeschaltet. Sobald es freie Plätze gibt, erscheinen sie hier auf der Karte.';
       root.classList.add('is-empty');
       return;
     }
