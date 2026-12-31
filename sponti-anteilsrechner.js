@@ -7,8 +7,8 @@
   const out=name=>calc.querySelector(`[data-out="${name}"]`);
   const chf=rappen=>`CHF ${(rappen/100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g,'’')}`;
   const update=()=>{
-   // Provision gemäss AGB 7.1: 20 % unter CHF 20 pro Platz, sonst 15 %.
-   const rate=Number(price.value)<20?20:15;
+   // Provision gemäss AGB 7.1: 20 % bis und mit CHF 20 pro Platz, sonst 15 %.
+   const rate=Number(price.value)<=20?20:15;
    const total=Number(price.value)*Number(seats.value)*100;
    const fee=Math.round(total*rate/100);
    out('price').textContent=`CHF ${price.value}`;

@@ -7,7 +7,7 @@ test.describe('Seite Für Kursanbieter', () => {
     await page.locator('#ka-price').fill('15');
     await expect(page.locator('[data-out="share"]')).toHaveText('CHF 12.00');
     await page.locator('#ka-price').fill('20');
-    await expect(page.locator('[data-out="share"]')).toHaveText('CHF 17.00');
+    await expect(page.locator('[data-out="share"]')).toHaveText('CHF 16.00');
   });
 
   test('Anfrage wird gesendet und bestätigt', async ({page}) => {
