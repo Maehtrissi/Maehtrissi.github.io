@@ -95,4 +95,7 @@ html body.account-page [data-pass-editor] form label{margin:0;font-size:14px;fon
 html body.account-page [data-pass-editor] form :is(input:not([type="checkbox"]),select,textarea){font-size:16px;font-weight:400}
 html body.account-page [data-pass-editor] .account-form-grid{margin:0;gap:16px}
 html body.account-page [data-pass-editor] .provider-pass-active{display:flex;flex-direction:row;align-items:center;gap:10px}
+[data-pass-editor] label small{display:block;margin-top:6px;color:#4d5f58;font-size:13px;font-weight:400;line-height:1.5}
+.provider-pass-sponti{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+body.account-page .provider-pass-sponti a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .provider-pass-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}

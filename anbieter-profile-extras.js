@@ -150,7 +150,7 @@ async function loadPreviewData(){
  const [page,photos,passes]=await Promise.all([
   client.rpc('public_provider_page',{p_id:user.id}),
   client.from('provider_photos').select('storage_path').eq('provider_id',user.id).order('created_at',{ascending:true}),
-  client.from('provider_passes').select('id,name,price,billing,entries,validity,description').eq('active',true).order('price').order('created_at').limit(20)
+  client.from('provider_passes').select('id,name,price,billing,entries,validity,description,buy_url,on_site').eq('active',true).order('price').order('created_at').limit(20)
  ]);
  const isPublic=!page.error&&!!page.data;
  let courses=page.data?.courses||[];

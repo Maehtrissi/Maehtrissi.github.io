@@ -2,7 +2,7 @@
  * Sponti – Bereich «Abos» im Anbieterkonto (Meine Kurse > Abos)
  * Abos, die der Anbieter seinen eigenen Kunden verkauft, z. B. ein 10er-Abo. Nicht zu verwechseln
  * mit «Abo & Rechnungen» (Tarif von Sponti). Sichtbare Abos stehen auf /anbieterprofil; gekauft
- * wird direkt beim Anbieter. Daten: Tabelle public.provider_passes (docs/migration-anbieter-abos.sql).
+ * wird direkt beim Anbieter (Link, vor Ort oder auf Anfrage). Daten: Tabelle public.provider_passes (docs/migration-anbieter-abos.sql).
  */
 (() => {
   'use strict';
@@ -44,7 +44,7 @@
     list.replaceChildren(...rows.map((row) => {
       const item = el('article', 'provider-course-item'), info = el('div'), actions = el('div', 'provider-course-actions');
       info.append(el('span', 'provider-course-state' + (row.active ? ' is-active' : ''), row.active ? 'Öffentlich' : 'Ausgeblendet'), el('h3', '', row.name));
-      const facts = [amount(row.price) + UNIT[row.billing], row.entries ? (row.entries === 1 ? '1 Eintritt' : row.entries + ' Eintritte') : '', row.validity && 'Gültigkeit: ' + row.validity];
+      const facts = [amount(row.price) + UNIT[row.billing], row.entries ? (row.entries === 1 ? '1 Eintritt' : row.entries + ' Eintritte') : '', row.validity && 'Gültigkeit: ' + row.validity, row.buy_url && 'mit Link zum Kaufen', row.on_site && 'vor Ort erhältlich'];
       info.append(el('p', '', facts.filter(Boolean).join(' · ')));
       actions.append(
         button('Bearbeiten', 'button account-secondary', row.name, () => open(row)),
@@ -58,13 +58,13 @@
       : rows.length ? '' : 'Noch keine Abos erfasst. Sobald du eines veröffentlichst, erscheint in deinem öffentlichen Profil der Reiter «Abos».';
     const profile = document.querySelector('[data-provider-form="profile"]');
     const reachable = ['public_email', 'public_phone', 'website'].some((name) => profile?.elements[name]?.value.trim());
-    contactHint.hidden = reachable || !rows.some((row) => row.active);
+    contactHint.hidden = reachable || !rows.some((row) => row.active && !row.buy_url && !row.on_site);
   }
 
   async function load() {
     if (!window.SpontiProviderDb) { setTimeout(load, 400); return; }
     if (!rows.length) status.textContent = 'Deine Abos werden geladen …';
-    const {data, error} = await table().select('id,name,price,billing,entries,validity,description,active').order('price').order('created_at');
+    const {data, error} = await table().select('id,name,price,billing,entries,validity,description,buy_url,on_site,active').order('price').order('created_at');
     if (error || !Array.isArray(data)) { status.textContent = 'Deine Abos konnten gerade nicht geladen werden. Bitte lade die Seite neu.'; return; }
     rows = data;
     render();
@@ -96,8 +96,9 @@
     editing = row;
     form.reset();
     if (row) {
-      for (const name of ['name', 'price', 'billing', 'entries', 'validity', 'description']) form.elements[name].value = row[name] ?? '';
+      for (const name of ['name', 'price', 'billing', 'entries', 'validity', 'description', 'buy_url']) form.elements[name].value = row[name] ?? '';
       form.elements.active.checked = row.active;
+      form.elements.on_site.checked = row.on_site;
     }
     title.textContent = row ? 'Abo bearbeiten.' : 'Neues Abo erfassen.';
     errorBox.hidden = true;
@@ -133,7 +134,7 @@
     if (send.disabled) return;
     const text = (name) => form.elements[name].value.trim();
     const values = {name: text('name'), price: Number(text('price')), billing: text('billing'), entries: text('entries') ? Number(text('entries')) : null,
-      validity: text('validity'), description: text('description'), active: form.elements.active.checked};
+      validity: text('validity'), description: text('description'), buy_url: text('buy_url'), on_site: form.elements.on_site.checked, active: form.elements.active.checked};
     if (!values.name) { fail('Bitte gib dem Abo einen Namen.'); return; }
     errorBox.hidden = true;
     send.disabled = true;
@@ -150,6 +151,10 @@
     await changed(values.active ? 'Abo gespeichert.' : 'Abo gespeichert. Es ist noch nicht öffentlich.');
   });
 
+  box.querySelector('[data-pass-whatsapp]').addEventListener('click', (event) => {
+    const company = document.querySelector('[data-provider-form="profile"] [name="company"]')?.value.trim();
+    event.currentTarget.href = 'https://wa.me/41794561683?text=' + encodeURIComponent('Hallo Sponti, ich möchte den Verkauf meiner Abos mit euch klären.' + (company ? '\nAnbieter: ' + company : '') + (rows.length ? '\nAbos: ' + rows.map((row) => row.name).join(', ') : ''));
+  });
   box.querySelector('[data-pass-profile]').addEventListener('click', (event) => {
     event.preventDefault();
     document.querySelector('[data-board-tab="profile"]')?.click();
