@@ -106,7 +106,7 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
  if(kind==="account_live"){
   return {subject:"Du bist live auf Sponti",html:layout(
    hi+p(`Super Neuigkeiten: <strong>${esc(v.COMPANY)}</strong> ist ab sofort auf Sponti sichtbar. Dein Profil ist öffentlich, und deine Kurse können jetzt gebucht werden.`)+
-   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Die Gratisphase endet automatisch, wir erinnern dich 14 Tage vorher. Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % unter CHF 20 pro Platz, 15 % ab CHF 20"]],"Deine Konditionen")+
+   details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Die Gratisphase endet automatisch, wir erinnern dich 14 Tage vorher. Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % bis und mit CHF 20 pro Platz, 15 % über CHF 20"]],"Deine Konditionen")+
    heading("So holst du das Meiste heraus")+
    list(["Veröffentliche Kurse mit freien Plätzen – gerne auch kurzfristig.","Lade schöne Bilder hoch und beschreibe, was die Teilnehmenden erwartet.","Halte Datum, Ort und freie Plätze immer aktuell.","Plätze ausserhalb von Sponti vergeben? Ändere sie selbst oder melde sie uns unter «Meine Kurse» per WhatsApp."])+
    board(),

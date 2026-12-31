@@ -25,6 +25,8 @@ test('Anbieterkonto: Anteilsrechner mit Reglern', async ({page, backend}) => {
   await expect(calc.locator('[data-out="rate"]')).toHaveText('20 %');
   await expect(calc.locator('[data-out="share"]')).toHaveText('CHF 12.00');
   await calc.locator('#ka-price').fill('20');
-  await expect(calc.locator('[data-out="share"]')).toHaveText('CHF 17.00');
+  await expect(calc.locator('[data-out="share"]')).toHaveText('CHF 16.00');
+  await calc.locator('#ka-price').fill('25');
+  await expect(calc.locator('[data-out="rate"]')).toHaveText('15 %');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
