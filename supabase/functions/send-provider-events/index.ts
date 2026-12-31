@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout as frame,p,hello,button,buttons,details,callout,list,small,heading,esc,toText,courseCard,type MailOptions} from "./sponti-mail.ts";
 // Version 3: alle Anbietermails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
+// Version 6: Hinweis, freie Plätze selbst zu ändern oder per WhatsApp zu melden (course_check, account_live).
 // Version 5: course_check, 4 Tage vor dem Kurs «Stimmen alle Angaben?».
 // Version 4: free_phase_ended, die Gratisphase endet automatisch.
 // Version 2: zusätzlich account_live, free_phase_ending, course_online, course_changed, waitlist_joined (eigenes HTML).
@@ -79,6 +80,7 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
    items.map(block).join("")+
    p("<strong>Alles richtig?</strong> Dann musst du nichts tun.")+
    p("<strong>Etwas stimmt nicht?</strong> Passe den Kurs im Anbieterboard unter «Meine Kurse» an."+(items.some(c=>Number(c.booked)>0)?" Änderst du Datum, Beginn oder Ort, informieren wir alle, die schon gebucht haben, automatisch per E-Mail.":""))+
+   p("<strong>Plätze ausserhalb von Sponti vergeben?</strong> Ändere die freien Plätze selbst oder klick beim Kurs auf «Plätze per WhatsApp melden». Wir passen sie so schnell wie möglich an, aber nicht rund um die Uhr. Wenn es eilt, ändere sie bitte selbst.")+
    board("Kurs anpassen")+
    small("Sobald jemand gebucht hat, bekommst du die Teilnehmerliste 24 Stunden und nochmals 3 Stunden vor dem Kurs."),
    {eyebrow:"In 4 Tagen",title:one?"Stimmt bei deinem Kurs alles?":"Stimmt bei deinen Kursen alles?",intro:one?esc(first)+" · "+esc(items[0].start):esc(day)+" · "+items.length+" Kurse",preheader:"Kurz prüfen: Datum, Ort, Preis und freie Plätze."})};
@@ -106,7 +108,7 @@ export function providerHtmlMail(kind:string,v:any):{subject:string,html:string}
    hi+p(`Super Neuigkeiten: <strong>${esc(v.COMPANY)}</strong> ist ab sofort auf Sponti sichtbar. Dein Profil ist öffentlich, und deine Kurse können jetzt gebucht werden.`)+
    details([["Gratisphase bis",String(v.FREE_UNTIL||"")],["Danach","Die Gratisphase endet automatisch, wir erinnern dich 14 Tage vorher. Freiwillig: Standard-Tarif mit zusätzlicher Werbung für CHF 15 pro Monat. Ohne ihn bleiben deine Kurse buchbar."],["Provision","20 % bis und mit CHF 20 pro Platz, 15 % über CHF 20"]],"Deine Konditionen")+
    heading("So holst du das Meiste heraus")+
-   list(["Veröffentliche Kurse mit freien Plätzen – gerne auch kurzfristig.","Lade schöne Bilder hoch und beschreibe, was die Teilnehmenden erwartet.","Halte Datum, Ort und freie Plätze immer aktuell."])+
+   list(["Veröffentliche Kurse mit freien Plätzen – gerne auch kurzfristig.","Lade schöne Bilder hoch und beschreibe, was die Teilnehmenden erwartet.","Halte Datum, Ort und freie Plätze immer aktuell.","Plätze ausserhalb von Sponti vergeben? Ändere sie selbst oder melde sie uns unter «Meine Kurse» per WhatsApp."])+
    board(),
    {eyebrow:"Willkommen",title:"Du bist live auf Sponti",intro:"Dein Profil ist öffentlich und deine Kurse sind buchbar.",preheader:String(v.COMPANY||"Dein Unternehmen")+" ist jetzt auf Sponti sichtbar."})};
  }
