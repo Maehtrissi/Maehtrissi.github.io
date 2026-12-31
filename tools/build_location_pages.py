@@ -19,7 +19,7 @@ PAGES = [
   ("yoga-zug", "ort=zug&filter=yoga-wellness", "zug", "Yoga in Zug – Yogakurs spontan buchen | Sponti",
    "Yoga in Zug: freie Plätze in Yogakursen in Zug, Baar und Cham spontan buchen – einzeln, ohne Abo.",
    "Yoga in Zug.", "Freie Plätze in Yogakursen in Zug und Umgebung.", "Yoga in Zug", "Kursanbieter in Zug."),
-  ("pilates-zug", "ort=zug&suche=pilates", "zug", "Pilates in Zug – freie Plätze spontan buchen | Sponti",
+  ("pilates-zug", "ort=zug&filter=pilates-barre", "zug", "Pilates in Zug – freie Plätze spontan buchen | Sponti",
    "Pilates in Zug: freie Plätze in Pilates- und Reformer-Pilates-Kursen in Zug und Umgebung spontan buchen.",
    "Pilates in Zug.", "Freie Plätze in Pilateskursen in Zug und Umgebung.", "Pilates in Zug", "Kursanbieter in Zug."),
   ("tanzkurs-zug", "ort=zug&filter=tanz-bewegung", "zug", "Tanzkurs in Zug – spontan buchen | Sponti",
@@ -37,6 +37,12 @@ PAGES = [
   ("kurse-aargau", "ort=aargau", "aargau", "Kurse und Workshops im Aargau – freie Plätze spontan buchen | Sponti",
    "Kurse und Workshops im Aargau spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr im Kanton Aargau.",
    "Kurse und Workshops im Aargau.", "Freie Plätze im Kanton Aargau.", "Kurse im Aargau", "Kursanbieter im Aargau."),
+  ("kurse-schwyz", "ort=schwyz", "schwyz", "Kurse und Workshops in Schwyz – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops im Kanton Schwyz spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Schwyz, Einsiedeln, Küssnacht und Umgebung.",
+   "Kurse und Workshops in Schwyz.", "Freie Plätze in Schwyz, Einsiedeln, Küssnacht und Umgebung.", "Kurse in Schwyz", "Kursanbieter in Schwyz."),
+  ("kurse-solothurn", "ort=solothurn", "solothurn", "Kurse und Workshops in Solothurn – freie Plätze spontan buchen | Sponti",
+   "Kurse und Workshops im Kanton Solothurn spontan buchen: freie Plätze für Yoga, Pilates, Tanz, Töpfern und mehr in Solothurn, Olten, Grenchen und Umgebung.",
+   "Kurse und Workshops in Solothurn.", "Freie Plätze in Solothurn, Olten, Grenchen und Umgebung.", "Kurse in Solothurn", "Kursanbieter in Solothurn."),
 ]
 e = lambda s: html.escape(s, quote=True)
 
@@ -54,6 +60,9 @@ def build(slug, preset, region, title, desc, h1, lead, label, providers_title):
                      (r'<meta name="twitter:description" content="[^"]*"', f'<meta name="twitter:description" content="{e(desc)}"')]:
         head = re.sub(pat, val, head)
     head = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', "", head, flags=re.S)
+    # Nur für /kurse nötig (Hero und Infoteil)
+    head = re.sub(r'[ \t]*<link rel="stylesheet" href="/sponti-kurse-(?:guide|hero)\.css[^"]*" />\n', "", head)
+    head = re.sub(r'<script src="/sponti-form-errors\.js[^"]*" defer></script>\n', "", head)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
          "inLanguage": "de-CH", "isPartOf": {"@id": BASE + "/#website"}},
@@ -73,7 +82,6 @@ def build(slug, preset, region, title, desc, h1, lead, label, providers_title):
 
     main = f"""<main class="sponti-location-page">
       <section class="courses-heading">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> Sponti</div>
         <h1>{e(h1)}</h1>
         <p>{e(lead)}</p>
         {filters}

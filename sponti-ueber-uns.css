@@ -12,9 +12,9 @@ html body.ueber-body{background:#fdf4e7!important}
 .ueber-button-light{background:#fffdfa;color:#15473d}
 
 .ueber-page>.ueber-hero{padding-block:0}
-.ueber-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}
+.ueber-hero{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
 .ueber-hero-text p{max-width:520px;margin:26px 0 32px}
-.ueber-maps nav{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ueber-maps nav{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .ueber-maps a{display:block;overflow:hidden;border-radius:24px;background:#cfe3d3}
 .ueber-maps img{display:block;width:100%;height:auto;transition:transform .4s ease}
 .ueber-maps a:hover img{transform:scale(1.04)}
@@ -60,7 +60,7 @@ html body.ueber-body{background:#fdf4e7!important}
   .ueber-page{width:calc(100% - 40px);padding:8px 0 64px}
   .ueber-page>section+section{margin-top:68px}
   .ueber-page p,.ueber-page dd{font-size:17px}
-  .ueber-maps nav{gap:12px}
+  .ueber-maps nav{grid-template-columns:1fr 1fr;gap:12px}
   .ueber-maps a{border-radius:18px}
   .ueber-claim dl div{padding:26px 24px}
   .ueber-who,.ueber-closing{padding:44px 24px;border-radius:24px}
