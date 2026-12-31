@@ -192,7 +192,7 @@
       const none = allCourses.length === 0;
       const filtered = Boolean(orte.length || daten.length || category);
       if (emptyTitle) emptyTitle.textContent = none
-        ? 'Gerade sind keine Kurse aufgeschaltet.'
+        ? 'Gerade sind keine Kurse oder Workshops aufgeschaltet.'
         : 'Für diese Auswahl gibt es gerade keine freien Plätze.';
       if (emptyText) emptyText.textContent = none
         ? 'Schau bald wieder vorbei. Neue freie Plätze erfährst du am schnellsten in unserer WhatsApp Community.'
