@@ -155,7 +155,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
 
   // ---------- Kurse ----------
   const courses = list(p.courses).filter((c) => c && c.title && Number.isFinite(new Date(c.starts_at).getTime()));
-  const courseBox = section('kurse', 'Kurse');
+  const courseBox = section('kurse', 'Kurse/Workshops');
   if (courses.length) {
     appendLimited(courseBox, courses.map((c) => {
       const start = new Date(c.starts_at), end = c.ends_at ? new Date(c.ends_at) : null, seats = Math.floor(Number(c.seats) || 0);
@@ -176,11 +176,11 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
       const cta = el('span', 'pp-course-cta', 'Platz sichern');
       card.append(media, date, info, deal, cta);
       return card;
-    }), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
+    }), VISIBLE_COURSES, 'Alle ' + courses.length + ' Termine anzeigen');
   } else {
     courseBox.append(el('p', 'pp-text', 'Im Moment sind keine freien Plätze ausgeschrieben.'));
     if (!preview) {
-      const all = el('a', 'pp-link', 'Andere Kurse entdecken');
+      const all = el('a', 'pp-link', 'Andere Kurse und Workshops entdecken');
       all.href = '/kurse';
       courseBox.append(all);
     }

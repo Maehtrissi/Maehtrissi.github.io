@@ -105,7 +105,7 @@
   .pp-names{padding-top:14px}
   .pp-tabs{padding:0}
   .pp-layout{gap:14px;margin-top:14px}
-  .pp button.pp-tab{padding:12px 14px}
+  .pp button.pp-tab{padding:12px 8px;font-size:14px}
   .pp-main .pp-card{margin-top:14px}
   .pp-card,.pp-side{padding:22px 18px}
   .pp-details{grid-template-columns:minmax(0,1fr);gap:18px}
