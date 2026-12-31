@@ -106,7 +106,7 @@ test('Öffentliches Profil zeigt Abos mit Anfrage beim Anbieter', async ({page, 
   backend.handle('POST', '/rest/v1/rpc/public_provider_page', profile({passes: [pass(1), pass(2, {name: 'Monatsabo <b>x</b>', price: 89.5, billing: 'month', entries: null, validity: '', description: ''}), pass(3, {name: 'Jahresabo', buy_url: 'https://www.studio-blume.ch/abos', on_site: true})]}));
   await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
   await page.goto('/anbieterprofil.html?id=' + ID + '#abos');
-  await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Kalender', 'Abos']);
+  await expect(page.getByRole('tab')).toHaveText(['Kurse/Workshops', 'Kalender', 'Abos']);
   const rows = page.locator('.pp-pass');
   await expect(rows.first()).toContainText('10 Eintritte · Gültigkeit: 6 Monate ab Kauf');
   await expect(rows.nth(1)).toContainText('Monatsabo <b>x</b>');
