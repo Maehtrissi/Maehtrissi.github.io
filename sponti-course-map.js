@@ -20,7 +20,9 @@
     zuerich: {label: 'Zürich', center: [8.54, 47.377], zoom: 11.8},
     luzern: {label: 'Luzern', center: [8.31, 47.05], zoom: 11.8},
     aargau: {label: 'Aargau', center: [8.10, 47.40], zoom: 9.8},
-    alle: {label: 'Alle Orte', center: [8.40, 47.25], zoom: 8.6}
+    schwyz: {label: 'Schwyz', center: [8.72, 47.08], zoom: 10.2},
+    solothurn: {label: 'Solothurn', center: [7.66, 47.28], zoom: 10},
+    alle: {label: 'Alle Orte', center: [8.20, 47.25], zoom: 8.2}
   };
   const canvas = root.querySelector('[data-course-map-canvas]');
   const status = root.querySelector('[data-course-map-status]');

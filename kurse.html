@@ -73,7 +73,7 @@
               <button type="button" data-quick-filter="zuzweit" aria-pressed="false">Zu zweit</button>
             </div>
             <div class="kurse-filter">
-              <label class="kurse-filter-field"><span class="kurse-filter-label">Wo?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="sponti-quick-location" aria-label="Standort wählen"><option value="all">Alle Orte</option><option value="zug">Zug</option><option value="zuerich">Zürich</option><option value="luzern">Luzern</option><option value="aargau">Aargau</option><option value="andere">Weitere Orte</option></select></label>
+              <label class="kurse-filter-field"><span class="kurse-filter-label">Wo?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="sponti-quick-location" aria-label="Standort wählen"><option value="all">Alle Orte</option><option value="zug">Zug</option><option value="zuerich">Zürich</option><option value="luzern">Luzern</option><option value="aargau">Aargau</option><option value="schwyz">Schwyz</option><option value="solothurn">Solothurn</option><option value="andere">Weitere Orte</option></select></label>
               <label class="kurse-filter-field"><span class="kurse-filter-label">Wann?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><select id="sponti-quick-day" aria-label="Wochentag wählen"><option value="all">Alle Tage</option><option value="mo">Montag</option><option value="th">Dienstag</option><option value="mi">Mittwoch</option><option value="do">Donnerstag</option><option value="fr">Freitag</option><option value="sa">Samstag</option><option value="so">Sonntag</option></select></label>
               <label class="kurse-filter-field"><span class="kurse-filter-label">Was?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l6.4 6.4a2 2 0 0 0 2.8 0l7.6-7.6a2 2 0 0 0 0-2.8L14 3.6a2 2 0 0 0-1.4-.6Z"/><circle cx="8" cy="8" r="1.2"/></svg><select id="sponti-quick-category" aria-label="Kategorie wählen"><option value="alle">Alle Kategorien</option><option value="yoga-wellness">Yoga &amp; Meditation</option><option value="pilates-barre">Pilates &amp; Barre</option><option value="fitness-spinning">Fitness &amp; Spinning</option><option value="tanz-bewegung">Tanz</option><option value="kunst-handwerk">Töpfern &amp; Kreatives</option></select></label>
               <label class="kurse-filter-field"><span class="kurse-filter-label">Uhrzeit</span><select id="sponti-quick-time" aria-label="Uhrzeit wählen"><option value="all">Alle Uhrzeiten</option><option value="vormittag">Vormittag</option><option value="nachmittag">Nachmittag</option><option value="abend">Abend</option></select></label>
@@ -111,6 +111,8 @@
           <button class="filter location-filter" data-location="zuerich">Zürich</button>
           <button class="filter location-filter" data-location="luzern">Luzern</button>
           <button class="filter location-filter" data-location="aargau">Aargau</button>
+          <button class="filter location-filter" data-location="schwyz">Schwyz</button>
+          <button class="filter location-filter" data-location="solothurn">Solothurn</button>
           <button class="filter location-filter" data-location="andere">Weitere Orte</button>
         </div>
         <div class="filter-group-label">Tag</div>
@@ -166,6 +168,8 @@
               <a href="/kurse-zuerich">Zürich</a>
               <a href="/kurse-luzern">Luzern</a>
               <a href="/kurse-aargau">Aargau</a>
+              <a href="/kurse-schwyz">Schwyz</a>
+              <a href="/kurse-solothurn">Solothurn</a>
             </div>
           </nav>
         </div>
@@ -222,6 +226,8 @@
         <a href="/kurse-luzern">Kurse in Luzern</a>
         <a href="/kurse-zuerich">Kurse in Zürich</a>
         <a href="/kurse-aargau">Kurse im Aargau</a>
+        <a href="/kurse-schwyz">Kurse in Schwyz</a>
+        <a href="/kurse-solothurn">Kurse in Solothurn</a>
       </nav>
       <nav class="footer-column" aria-label="Rechtliches">
         <strong>Rechtliches</strong>
@@ -244,9 +250,9 @@
     
     <script src="script.js?v=anbieterkonto-20261228"></script>
     <script src="/sponti-course-sharing.js?v=20261117"></script>
-    <script src="courses.js?v=workshops-20261231"></script>
+    <script src="courses.js?v=kantone-20261231"></script>
       <script type="module" src="customer-account.js?v=signoff-20261209"></script>
-<script type="module" src="provider-directory.js?v=versteckt-20261229"></script>  <script src="/sponti-course-discovery.js?v=schnellfilter-20261229" defer></script>
+<script type="module" src="provider-directory.js?v=kantone-20261231"></script>  <script src="/sponti-course-discovery.js?v=schnellfilter-20261229" defer></script>
 <script defer src="/sponti-gespeichert.js?v=20261228"></script>
 <script src="/sponti-favorites.js?v=workshops-20261231" defer></script><script src="/sponti-keyboard-safe.js?v=20261202" defer></script></body>
 </html>

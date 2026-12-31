@@ -41,6 +41,21 @@ test.describe('Kurse entdecken: Mehrfachauswahl', () => {
     await expect(page.locator('.course-grid > :visible')).toHaveCount(2);
     await expect(page.getByRole('button', {name: 'Standort wählen'})).toContainText('Zug, Luzern');
   });
+
+  test('Schwyz und Solothurn sind eigene Orte im Filter und auf ihren Seiten', async ({page, backend}) => {
+    backend.handle('GET', '/rest/v1/courses', [course(1, {region: 'schwyz'}), course(2, {region: 'solothurn'}), course(3, {region: 'andere'})]);
+    await page.goto('/kurse.html');
+    const cards = page.locator('.course-grid > :visible');
+    await expect(cards).toHaveCount(3);
+    await page.getByRole('button', {name: 'Standort wählen'}).click();
+    await expect(page.getByRole('option')).toHaveText(['Alle Orte', 'Zug', 'Zürich', 'Luzern', 'Aargau', 'Schwyz', 'Solothurn', 'Weitere Orte']);
+    await page.getByRole('option', {name: 'Schwyz'}).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('Kurs 1');
+    await page.goto('/kurse-solothurn.html');
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('Kurs 2');
+  });
 });
 
 test.describe('Kurse entdecken: Die nächsten Kurse', () => {

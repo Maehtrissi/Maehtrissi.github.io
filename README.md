@@ -1,6 +1,6 @@
 # Sponti Website
 
-Code der Website [sponti-switzerland.ch](https://sponti-switzerland.ch): ein Marktplatz, auf dem man Kurse in Zug, Luzern, Zürich, Aargau und Schwyz spontan buchen kann. Kursanbieter stellen ihre Kurse ein, Kundinnen und Kunden buchen sie.
+Code der Website [sponti-switzerland.ch](https://sponti-switzerland.ch): ein Marktplatz, auf dem man Kurse in Zug, Zürich, Luzern, Aargau, Schwyz und Solothurn spontan buchen kann. Kursanbieter stellen ihre Kurse ein, Kundinnen und Kunden buchen sie.
 
 Die Mitarbeiter-App (CRM) liegt in einem eigenen Repo: `Maehtrissi/Sponti-Mitarbeiter`.
 
