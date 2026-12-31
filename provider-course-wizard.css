@@ -93,6 +93,6 @@ html body.account-page .provider-course-dialog .provider-course-dialog-error[hid
 [data-pass-editor] form{display:grid;gap:16px}
 html body.account-page [data-pass-editor] form label{margin:0;font-size:14px;font-weight:600}
 html body.account-page [data-pass-editor] form :is(input:not([type="checkbox"]),select,textarea){font-size:16px;font-weight:400}
-html body.account-page [data-pass-editor] .account-form-grid{margin:0}
+html body.account-page [data-pass-editor] .account-form-grid{margin:0;gap:16px}
 html body.account-page [data-pass-editor] .provider-pass-active{display:flex;flex-direction:row;align-items:center;gap:10px}
 .provider-pass-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
