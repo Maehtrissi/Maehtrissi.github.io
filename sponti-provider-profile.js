@@ -4,7 +4,7 @@
  * «Profilvorschau» im Anbieterkonto. Stile: anbieter-oeffentlich.css.
  * Angaben von Anbietern werden nur als Text eingesetzt, nie als HTML.
  */
-import {createProviderCalendar, createViewSwitch, timeRange} from '/sponti-provider-calendar.js?v=20261231';
+import {createProviderCalendar, timeRange} from '/sponti-provider-calendar.js?v=20261231';
 
 const API = 'https://ehifskiigrfpxeiruyxr.supabase.co';
 const COURSE_IMAGES = API + '/storage/v1/object/public/course-images/';
@@ -177,16 +177,7 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
     return card;
   }
   if (courses.length) {
-    // Liste oder Monatskalender; die Wahl bleibt, wenn die Vorschau neu gezeichnet wird.
-    const listView = el('div'), calendar = createProviderCalendar({futureOnly: true, renderItem: (event) => courseCard(event.course)});
-    appendLimited(listView, courses.map(courseCard), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
-    calendar.update(courses.map((course) => ({course, title: course.title, start: new Date(course.starts_at)})));
-    const view = createViewSwitch(target.dataset.courseView, (key) => {
-      target.dataset.courseView = key;
-      listView.hidden = key !== 'list';
-      calendar.root.hidden = key !== 'calendar';
-    });
-    courseBox.append(view.box, listView, calendar.root);
+    appendLimited(courseBox, courses.map(courseCard), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
   } else {
     courseBox.append(el('p', 'pp-text', 'Im Moment sind keine freien Plätze ausgeschrieben.'));
     if (!preview) {
@@ -195,6 +186,11 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
       courseBox.append(all);
     }
   }
+
+  // ---------- Kalender (gleiche Termine wie unter «Kurse», immer sichtbar) ----------
+  const calendar = createProviderCalendar({futureOnly: true, renderItem: (event) => courseCard(event.course)});
+  calendar.update(courses.map((course) => ({course, title: course.title, start: new Date(course.starts_at)})));
+  section('kalender', 'Kalender').append(calendar.root);
 
   // ---------- Über uns ----------
   const about = clean(p.about_text) || clean(p.description);

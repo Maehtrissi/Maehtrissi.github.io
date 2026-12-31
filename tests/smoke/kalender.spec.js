@@ -9,14 +9,15 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 
 test.beforeEach(async ({page}) => { await page.clock.setFixedTime(new Date('2027-01-15T09:00:00Z')); });
 
-test('Anbieterseite: Besucher wechseln von der Liste in den Kalender', async ({page, backend}) => {
+test('Anbieterseite: Reiter «Kalender» zeigt die Termine pro Monat', async ({page, backend}) => {
   const dates = ['2027-01-20T17:00:00Z', '2027-01-20T19:00:00Z', '2027-01-31T23:30:00Z', '2027-03-02T17:00:00Z'];
   backend.handle('POST', '/rest/v1/rpc/public_provider_page', {provider_id: ID, company: 'Studio Beispiel', courses: dates.map((starts_at, n) =>
     makeCourse({id: id(n), title: ['Yoga am Abend', 'Pilates', 'Nachtkurs', 'Frühlingsyoga'][n], starts_at, ends_at: n ? null : '2027-01-20T18:15:00Z'}))});
   await page.addInitScript(() => localStorage.setItem('sponti_cookie_notice_v2', 'x'));
   await page.goto('/anbieterprofil.html?id=' + ID);
   await expect(page.locator('.spc')).toBeHidden();
-  await page.getByRole('button', {name: 'Kalender', exact: true}).click();
+  await page.getByRole('tab', {name: 'Kalender'}).click();
+  await expect(page).toHaveURL(/#kalender$/);
   await expect(page.locator('.spc-title')).toHaveText('Januar 2027');
   const cards = page.locator('.spc-agenda .pp-course');
   await expect(cards).toHaveCount(2);
@@ -38,6 +39,13 @@ test('Anbieterseite: Besucher wechseln von der Liste in den Kalender', async ({p
   await expect(page.locator('.spc-agenda')).toContainText('In diesem Monat gibt es keine Termine.');
   await page.getByRole('button', {name: 'Zum nächsten Termin am 20. Januar'}).click();
   await expect(cards).toHaveCount(2);
+});
+
+test('Anbieterseite: Kalender ist auch ohne Termine da', async ({page, backend}) => {
+  backend.handle('POST', '/rest/v1/rpc/public_provider_page', {provider_id: ID, company: 'Studio Beispiel', courses: []});
+  await page.goto('/anbieterprofil.html?id=' + ID + '#kalender');
+  await expect(page.locator('.spc-title')).toHaveText('Januar 2027');
+  await expect(page.locator('.spc-agenda')).toHaveText('In diesem Monat gibt es keine Termine.');
 });
 
 test('Anbieterkonto: Kalender zeigt alle Termine und öffnet sie zum Bearbeiten', async ({page, backend}) => {
