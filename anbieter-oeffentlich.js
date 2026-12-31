@@ -1,5 +1,5 @@
 // Öffentliche Anbieterseite: lädt alle Angaben mit einem Aufruf (docs/migration-anbieterseite.sql).
-import {renderProviderProfile} from '/sponti-provider-profile.js?v=antwort-20261231';
+import {renderProviderProfile} from '/sponti-provider-profile.js?v=kalender-20261231';
 
 const API = 'https://ehifskiigrfpxeiruyxr.supabase.co';
 const KEY = 'sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy';
