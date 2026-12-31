@@ -1,0 +1,69 @@
+/* Monatskalender (sponti-provider-calendar.js): Anbieterseite und «Meine Kurse» im Anbieterkonto.
+   Richtet sich nach der eigenen Breite. Schmal: Punkte statt Titel im Tag. */
+.spc-switch{display:inline-flex;gap:4px;max-width:100%;margin:0 0 20px;padding:4px;border:1px solid #dce5da;border-radius:14px;background:#eef2e9}
+.spc-switch[hidden]{display:none}
+.provider-seat-note+.spc-switch{margin-top:20px}
+.spc-switch button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:9px 18px;border:1px solid transparent;border-radius:10px;background:none;color:#4d6257;font:600 14px/1.25 "DM Sans",sans-serif;cursor:pointer}
+.spc-switch button:hover{background:#e2eadd}
+.spc-switch button[aria-pressed="true"]{border-color:#cddbc9;background:#fffdf7;color:#193e34;font-weight:700}
+.spc-switch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.spc{container-type:inline-size;color:#19342d;font-family:"DM Sans",sans-serif;text-align:left}
+.spc *{box-sizing:border-box}
+.spc button:focus-visible,.spc-switch button:focus-visible{outline:2px solid #155047;outline-offset:2px}
+.spc-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.spc-title{flex:1;min-width:0;color:#19342d;font:700 19px/1.3 "DM Sans",sans-serif}
+.spc .spc-arrow,.spc .spc-now{flex:none;min-width:44px;height:44px;margin:0;padding:0;border:1px solid #cadbc9;border-radius:999px;background:#fffefa;color:#155047;font:600 24px/1 "DM Sans",sans-serif;cursor:pointer}
+.spc .spc-now{padding:0 16px;font-size:14px}
+.spc .spc-arrow:hover,.spc .spc-now:hover{background:#edf4e9}
+.spc .spc-arrow:disabled,.spc .spc-now:disabled{opacity:.4;background:transparent;cursor:default}
+
+.spc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;border:1px solid #e2ddd0;border-radius:16px;background:#e2ddd0;gap:1px}
+.spc-weekday{padding:9px 4px;background:#f3f5ee;color:#4d5f58;font-size:13px;font-weight:600;text-align:center}
+.spc .spc-day{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;min-height:98px;margin:0;padding:7px 6px;border:0;border-radius:0;background:#fffefa;color:#19342d;font:400 13px/1.3 "DM Sans",sans-serif;text-align:left}
+.spc button.spc-day{cursor:pointer}
+.spc button.spc-day:hover{background:#f4f8f0}
+.spc button.spc-day[aria-pressed="true"]{background:#eaf2e5;box-shadow:inset 0 0 0 2px #155047}
+.spc button.spc-day:focus-visible{outline-offset:-4px}
+.spc-number{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:600}
+.spc .is-other{background:#faf8f2}
+.spc .is-other .spc-number{color:#aeb4ab}
+.spc .is-past .spc-number{color:#66756e}
+.spc .is-today .spc-number{background:#155047;color:#fff}
+.spc-chips{display:flex;flex-direction:column;gap:3px;min-width:0}
+.spc-chip{display:flex;gap:5px;min-width:0;padding:3px 6px;border:1px solid transparent;border-radius:6px;background:#dcebd6;color:#17483a;font-size:12px;line-height:1.35}
+.spc-chip b{flex:none;font-weight:700}
+.spc-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spc-chip.is-full{background:#fbdcc8;color:#7c3712}
+.spc-chip.is-draft{border:1px dashed #8d9a92;background:#fffefa;color:#4d5f58}
+.spc-chip.is-past{background:#eeeee8;color:#5f6b64}
+.spc-rest{padding-left:6px;color:#4d5f58;font-size:12px;font-weight:600}
+
+.spc-agenda{margin-top:22px}
+.spc .spc-agenda-title{margin:0 0 14px;color:#19342d;font:700 17px/1.35 "DM Sans",sans-serif}
+.spc .spc-empty{margin:0;color:#4d5f58;font-size:15px}
+.spc .spc-jump{min-height:44px;margin:12px 0 0;padding:10px 18px;border:1px solid #cadbc9;border-radius:999px;background:#fffefa;color:#155047;font:700 14px/1.3 "DM Sans",sans-serif;cursor:pointer}
+.spc .spc-jump:hover{background:#edf4e9}
+
+/* Termin im Anbieterkonto */
+.spc-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 0;border-top:1px solid #e7e5df}
+.spc-item-info{flex:1 1 260px;min-width:0}
+.spc .spc-item h3{margin:5px 0 3px;color:#19342d;font:700 17px/1.35 "DM Sans",sans-serif;overflow-wrap:anywhere}
+.spc .spc-item p{margin:0;color:#4d5f58;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.spc-item-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.spc-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding:0;list-style:none;color:#4d5f58;font-size:13px}
+.spc-legend li{display:flex;align-items:center;gap:7px;margin:0}
+.spc-legend i{width:16px;height:12px;padding:0}
+
+@container (max-width:620px){
+  .spc-title{font-size:17px}
+  .spc-weekday{padding:7px 0;font-size:12px}
+  .spc .spc-day{align-items:center;gap:3px;min-height:52px;padding:5px 1px}
+  .spc-chips{flex-direction:row;justify-content:center;gap:3px}
+  .spc-chip{width:8px;height:8px;padding:0;border-radius:50%;background:#2c7a5f}
+  .spc-legend i{width:8px;height:8px}
+  .spc-chip>*,.spc-rest{display:none}
+  .spc-chip.is-full{background:#d9652b}
+  .spc-chip.is-draft{border:1.5px solid #75837b;background:#fffefa}
+  .spc-chip.is-past{background:#aeb4ab}
+}
