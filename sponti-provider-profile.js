@@ -186,6 +186,37 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
     }
   }
 
+  // ---------- Abos (Verkauf direkt beim Anbieter, nicht über Sponti) ----------
+  const passes = list(p.passes).filter((item) => clean(item?.name) && Number(item.price) > 0);
+  if (passes.length) {
+    const box = section('abos', 'Abos');
+    const mail = clean(p.public_email), tel = clean(p.public_phone).replace(/[^+0-9]/g, ''), web = safeUrl(clean(p.website));
+    box.append(el('p', 'pp-text pp-pass-note', 'Abos kaufst du direkt bei ' + company + ', nicht über Sponti.'));
+    passes.forEach((item) => {
+      const row = el('article', 'pp-pass'), info = el('div', 'pp-pass-info'), deal = el('div', 'pp-pass-deal');
+      const name = clean(item.name), entries = Number(item.entries) || 0;
+      info.append(el(H2, 'pp-course-title', name));
+      const meta = [entries && (entries === 1 ? '1 Eintritt' : entries + ' Eintritte'), clean(item.validity) && 'Gültigkeit: ' + clean(item.validity), item.on_site && 'Vor Ort erhältlich'].filter(Boolean).join(' · ');
+      if (meta) info.append(el('p', 'pp-course-meta', meta));
+      if (clean(item.description)) info.append(el('p', 'pp-text', clean(item.description)));
+      deal.append(el('strong', '', priceText(item.price)));
+      const unit = {month: 'pro Monat', year: 'pro Jahr'}[item.billing];
+      if (unit) deal.append(el('span', '', unit));
+      row.append(info, deal);
+      const buy = safeUrl(clean(item.buy_url));
+      if (buy || mail || tel || web) {
+        const ask = el('a', 'pp-pass-cta', buy ? 'Abo kaufen' : mail ? 'Abo anfragen' : tel ? 'Anrufen' : 'Zur Website');
+        ask.setAttribute('aria-label', ask.textContent + ': ' + name + (buy ? ' (Website des Anbieters)' : ''));
+        if (buy) external(ask, buy);
+        else if (mail) ask.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Anfrage: ' + name) + '&body=' + encodeURIComponent('Hallo\n\nIch habe euer Profil auf Sponti gesehen und interessiere mich für das Abo «' + name + '». Wie kann ich es kaufen?\n\nFreundliche Grüsse');
+        else if (tel) ask.href = 'tel:' + tel;
+        else external(ask, web);
+        row.append(ask);
+      }
+      box.append(row);
+    });
+  }
+
   // ---------- Über uns ----------
   const about = clean(p.about_text) || clean(p.description);
   const offers = list(p.specialties).map((item) => clean(item?.name)).filter(Boolean).slice(0, 30);

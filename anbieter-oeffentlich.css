@@ -54,6 +54,18 @@
 .pp-course:hover .pp-course-cta{background:#0f3d36}
 .pp-course:hover .pp-course-title{text-decoration:underline;text-underline-offset:3px}
 
+.pp .pp-pass-note{margin-bottom:18px;font-size:15px}
+.pp-pass{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:18px 0;border-top:1px solid #ece4da}
+.pp-pass:last-child{padding-bottom:0}
+.pp-pass-info{min-width:0}
+.pp-pass-info .pp-course-meta{margin:4px 0 0}
+.pp-pass-info .pp-text{margin-top:6px;font-size:15px;line-height:1.55}
+.pp-pass-deal{display:flex;flex-direction:column;text-align:right;white-space:nowrap}
+.pp-pass-deal strong{color:#155047;font-size:17px}
+.pp-pass-deal span{color:#4d5f58;font-size:14px}
+.pp a.pp-pass-cta{padding:11px 18px;border-radius:999px;background:#155047;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;transition:background .2s ease}
+.pp a.pp-pass-cta:hover{background:#0f3d36}
+
 .pp button.pp-more{display:block;width:100%;margin-top:14px;padding:12px;border:1px solid #cadbc9;border-radius:999px;background:transparent;color:#155047;font:700 15px/1.3 "DM Sans",sans-serif;cursor:pointer}
 .pp button.pp-more:hover{background:#edf4e9}
 .pp ul.pp-pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
@@ -115,6 +127,9 @@
   .pp-course-info{grid-area:1/2;align-self:start}
   .pp-course-deal{grid-area:2/1/3/3;gap:2px;text-align:left}
   .pp-course-cta{grid-area:2/2/3/4;justify-self:end}
+  .pp-pass{grid-template-columns:minmax(0,1fr) auto;gap:14px}
+  .pp-pass-info{grid-column:1/-1}
+  .pp-pass-deal{text-align:left}
   .pp-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pp-gallery img{height:120px}
 }
