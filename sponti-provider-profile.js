@@ -239,9 +239,10 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
       item.append(el('p', 'pp-text', clean(r.review)));
       const when = new Date(r.created_at);
       item.append(el('p', 'pp-review-meta', [clean(r.name), clean(r.course), Number.isFinite(when.getTime()) ? formats.full.format(when) : ''].filter(Boolean).join(' · ')));
-      if (clean(r.reply)) {
+      for (const [author, text] of [[company, clean(r.provider_reply)], ['Sponti', clean(r.reply)]]) {
+        if (!text) continue;
         const reply = el('div', 'pp-reply');
-        reply.append(el('strong', '', 'Antwort von Sponti'), el('p', 'pp-text', clean(r.reply)));
+        reply.append(el('strong', '', 'Antwort von ' + author), el('p', 'pp-text', text));
         item.append(reply);
       }
       return item;
