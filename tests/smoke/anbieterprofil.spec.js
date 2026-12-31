@@ -25,7 +25,7 @@ test.describe('Öffentliche Anbieterseite', () => {
     await page.getByRole('button', {name: 'Alle 5 Kurse anzeigen'}).click();
     await expect(page.locator('.pp-course:visible')).toHaveCount(5);
     const tab = (name) => page.getByRole('tab', {name});
-    await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Über uns', 'Gut zu wissen', 'Bewertungen']);
+    await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Kalender', 'Über uns', 'Gut zu wissen', 'Bewertungen']);
     await expect(page.locator('.pp-details')).toBeHidden();
     await expect(page.getByRole('link', {name: 'Teststrasse 1, 6300 Zug'})).toHaveAttribute('href', /google\.com\/maps/);
     await expect(page.getByRole('link', {name: 'studio-beispiel.ch'})).toBeVisible();
@@ -34,7 +34,7 @@ test.describe('Öffentliche Anbieterseite', () => {
     await expect(page.locator('.pp-contact')).toContainText('+41 79 123 45 67');
     await tab('Kurse').press('ArrowLeft');
     await expect(page).toHaveURL(/#bewertungen$/);
-    await expect(page.locator('.pp-course').first()).toBeHidden();
+    await expect(page.locator('#bereich-kurse .pp-course').first()).toBeHidden();
     await expect(page.locator('.pp-contact')).toBeVisible();
     await expect(tab('Bewertungen')).toBeFocused();
     await expect(page.locator('.pp-review').first()).toBeVisible();
@@ -52,7 +52,7 @@ test.describe('Öffentliche Anbieterseite', () => {
     backend.handle('POST', '/rest/v1/rpc/public_provider_page', provider({about_text: '', description: '', specialties: [], social_links: [], languages: [], audiences: [],
       arrival_info: '', good_to_know: '', courses: [], reviews: [], website: '', public_email: null, public_phone: null}));
     await page.goto('/anbieterprofil.html?id=' + ID);
-    await expect(page.getByRole('tab')).toHaveText(['Kurse']);
+    await expect(page.getByRole('tab')).toHaveText(['Kurse', 'Kalender']);
     await expect(page.locator('.pp-contact li')).toHaveText(['AdresseTeststrasse 1, 6300 Zug', 'WebsiteNicht angegeben', 'E-MailNicht angegeben', 'TelefonNicht angegeben']);
     await expect(page.getByRole('link', {name: 'Andere Kurse entdecken'})).toBeVisible();
   });

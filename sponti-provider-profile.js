@@ -4,6 +4,8 @@
  * «Profilvorschau» im Anbieterkonto. Stile: anbieter-oeffentlich.css.
  * Angaben von Anbietern werden nur als Text eingesetzt, nie als HTML.
  */
+import {createProviderCalendar, timeRange} from '/sponti-provider-calendar.js?v=20261231';
+
 const API = 'https://ehifskiigrfpxeiruyxr.supabase.co';
 const COURSE_IMAGES = API + '/storage/v1/object/public/course-images/';
 const VISIBLE_COURSES = 4;
@@ -38,7 +40,6 @@ const formats = {
   month: new Intl.DateTimeFormat('de-CH', {...zone, month: 'short'}),
   day: new Intl.DateTimeFormat('de-CH', {...zone, day: 'numeric'}),
   weekday: new Intl.DateTimeFormat('de-CH', {...zone, weekday: 'short'}),
-  time: new Intl.DateTimeFormat('de-CH', {...zone, hour: '2-digit', minute: '2-digit'}),
   full: new Intl.DateTimeFormat('de-CH', {...zone, month: 'long', year: 'numeric'})
 };
 const noDot = (value) => value.replace(/\.$/, '');
@@ -156,27 +157,27 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
   // ---------- Kurse ----------
   const courses = list(p.courses).filter((c) => c && c.title && Number.isFinite(new Date(c.starts_at).getTime()));
   const courseBox = section('kurse', 'Kurse');
+  function courseCard(c) {
+    const start = new Date(c.starts_at), end = c.ends_at ? new Date(c.ends_at) : null, seats = Math.floor(Number(c.seats) || 0);
+    const card = el('a', 'pp-course');
+    card.href = '/kurs.html?id=' + encodeURIComponent(String(c.id));
+    if (preview) { card.target = '_blank'; card.rel = 'noopener'; }
+    const own = typeof c.image_url === 'string' && c.image_url.startsWith(COURSE_IMAGES) ? c.image_url : '';
+    const src = own || CATEGORY_IMAGES[CATEGORY_KEYS[c.category] || c.category];
+    const media = el('span', 'pp-course-media');
+    if (src) { const img = image(src, ''); img.addEventListener('error', () => img.remove()); media.append(img); }
+    const date = el('span', 'pp-course-date');
+    date.append(el('span', '', noDot(formats.weekday.format(start))), el('strong', '', noDot(formats.day.format(start))), el('span', '', noDot(formats.month.format(start))));
+    const info = el('span', 'pp-course-info');
+    info.append(el(H2, 'pp-course-title', c.title), el('span', 'pp-course-meta', [timeRange(start, end), place(clean(c.venue))].filter(Boolean).join(' · ')));
+    const deal = el('span', 'pp-course-deal');
+    deal.append(el('strong', '', priceText(c.price)), el('span', '', seats === 1 ? 'Noch 1 Platz' : 'Noch ' + seats + ' Plätze'));
+    const cta = el('span', 'pp-course-cta', 'Platz sichern');
+    card.append(media, date, info, deal, cta);
+    return card;
+  }
   if (courses.length) {
-    appendLimited(courseBox, courses.map((c) => {
-      const start = new Date(c.starts_at), end = c.ends_at ? new Date(c.ends_at) : null, seats = Math.floor(Number(c.seats) || 0);
-      const card = el('a', 'pp-course');
-      card.href = '/kurs.html?id=' + encodeURIComponent(String(c.id));
-      if (preview) { card.target = '_blank'; card.rel = 'noopener'; }
-      const own = typeof c.image_url === 'string' && c.image_url.startsWith(COURSE_IMAGES) ? c.image_url : '';
-      const src = own || CATEGORY_IMAGES[CATEGORY_KEYS[c.category] || c.category];
-      const media = el('span', 'pp-course-media');
-      if (src) { const img = image(src, ''); img.addEventListener('error', () => img.remove()); media.append(img); }
-      const date = el('span', 'pp-course-date');
-      date.append(el('span', '', noDot(formats.weekday.format(start))), el('strong', '', noDot(formats.day.format(start))), el('span', '', noDot(formats.month.format(start))));
-      const info = el('span', 'pp-course-info');
-      const until = end && end > start ? ' – ' + formats.time.format(end) : ' Uhr';
-      info.append(el(H2, 'pp-course-title', c.title), el('span', 'pp-course-meta', [formats.time.format(start) + until, place(clean(c.venue))].filter(Boolean).join(' · ')));
-      const deal = el('span', 'pp-course-deal');
-      deal.append(el('strong', '', priceText(c.price)), el('span', '', seats === 1 ? 'Noch 1 Platz' : 'Noch ' + seats + ' Plätze'));
-      const cta = el('span', 'pp-course-cta', 'Platz sichern');
-      card.append(media, date, info, deal, cta);
-      return card;
-    }), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
+    appendLimited(courseBox, courses.map(courseCard), VISIBLE_COURSES, 'Alle ' + courses.length + ' Kurse anzeigen');
   } else {
     courseBox.append(el('p', 'pp-text', 'Im Moment sind keine freien Plätze ausgeschrieben.'));
     if (!preview) {
@@ -185,6 +186,11 @@ export function renderProviderProfile(target, p, {preview = false} = {}) {
       courseBox.append(all);
     }
   }
+
+  // ---------- Kalender (gleiche Termine wie unter «Kurse», immer sichtbar) ----------
+  const calendar = createProviderCalendar({futureOnly: true, renderItem: (event) => courseCard(event.course)});
+  calendar.update(courses.map((course) => ({course, title: course.title, start: new Date(course.starts_at)})));
+  section('kalender', 'Kalender').append(calendar.root);
 
   // ---------- Abos (Verkauf direkt beim Anbieter, nicht über Sponti) ----------
   const passes = list(p.passes).filter((item) => clean(item?.name) && Number(item.price) > 0);

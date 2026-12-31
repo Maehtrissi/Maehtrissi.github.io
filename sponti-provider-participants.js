@@ -58,6 +58,8 @@ async function load(){
   if(!byCourse.has(key))byCourse.set(key,[]);
   byCourse.get(key).push(row);
  }
+ // Für den Kalender (sponti-provider-termine.js): gebuchte Plätze pro Termin.
+ document.dispatchEvent(new CustomEvent('sponti:provider-participants',{detail:new Map([...byCourse].map(([id,rows])=>[id,rows.reduce((sum,row)=>sum+(row.quantity||0),0)]))}));
 }
 
 function seatsText(n){return n===1?'1 Platz':n+' Plätze';}
