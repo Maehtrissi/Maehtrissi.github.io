@@ -68,3 +68,23 @@ body.account-page [data-course-editor] .provider-course-review dd{margin:5px 0 0
 .provider-course-image-pick:focus-within{outline:2px solid #b56f46;outline-offset:3px}
 .provider-course-image-message{margin:0;font-size:13px;color:#62736a;min-height:1em}
 .provider-course-image-message.is-error{color:#b3261e}
+
+/* Kursformular als Fenster (sponti-course-dialog.js), Masse wie im CRM */
+.provider-course-dialog{box-sizing:border-box;width:min(820px,calc(100vw - 48px));max-width:none;height:fit-content;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:0;border-radius:20px;background:#fffefa;color:inherit;box-shadow:0 24px 70px rgba(18,44,35,.35);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.provider-course-dialog::backdrop{background:rgba(18,44,35,.5)}
+html.sponti-course-dialog-open{overflow:hidden}
+html.sponti-course-dialog-open body{padding-right:var(--sponti-scrollbar,0px)}
+html body.account-page .provider-course-dialog>[data-course-editor]{margin:0!important;padding:0 30px 30px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;overflow:visible!important}
+html body.account-page .provider-course-dialog>[data-course-editor]>.account-card-heading{position:sticky;top:0;z-index:5;display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:16px;max-width:none;margin:0 -30px 18px;padding:18px 20px 16px 30px;border-bottom:1px solid #e4ebe1;background:#fffefa}
+html body.account-page .provider-course-dialog>[data-course-editor]>.account-card-heading h2{margin:0;font-size:clamp(24px,3vw,32px)}
+html body.account-page .provider-course-dialog-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#eef3ea;color:#19342d;cursor:pointer}
+html body.account-page .provider-course-dialog-close:hover{background:#dfe9da}
+html body.account-page .provider-course-dialog-close:focus-visible{outline:3px solid #e7875b;outline-offset:2px}
+body.account-page .provider-course-dialog .provider-course-wizard-step{scroll-margin-top:92px}
+html body.account-page .provider-course-dialog .provider-course-dialog-error{margin:0;padding:14px 18px;border:1px solid #f0c4bd;border-radius:14px;background:#fdf1ef;color:#9c2a1c;font-weight:600;line-height:1.5}
+html body.account-page .provider-course-dialog .provider-course-dialog-error[hidden]{display:none}
+@media(max-width:600px){
+ .provider-course-dialog{width:100vw;height:100dvh;max-height:none;border-radius:0}
+ html body.account-page .provider-course-dialog>[data-course-editor]{padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important}
+ html body.account-page .provider-course-dialog>[data-course-editor]>.account-card-heading{margin:0 -16px 14px;padding:12px 12px 12px 16px}
+}

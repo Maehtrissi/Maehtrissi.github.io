@@ -61,8 +61,6 @@
   html body.account-page form[data-provider-form="profile"] .provider-extra-fields{padding:0;border:0;background:none;box-shadow:none}
   html body.account-page .account-shell form :is(button[type="submit"],.button-primary,.button:not([type])){width:100%}
   html body.account-page .account-shell form[data-account-form] .account-text-button{min-height:44px}
-  html body.account-page [data-course-editor]>.account-card-heading{flex-wrap:nowrap;align-items:center;justify-content:space-between}
-  html body.account-page [data-course-editor]>.account-card-heading .account-text-button{flex:0 0 auto;min-height:44px;padding:0}
   html body .account-bookings li .booking-state{display:table;margin:8px 0 0}
   html body .provider-account-shell .provider-course-actions{align-items:center}
 }
