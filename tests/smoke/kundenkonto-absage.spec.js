@@ -23,6 +23,12 @@ test('Kundenkonto: abgesagter Kurs zeigt die laufende Rückerstattung', async ({
   await login.locator('[name=email]').fill(user.email);
   await login.locator('[name=password]').fill('sehr-sicheres-passwort-1');
   await login.locator('button[type=submit]').click();
+  // Startseite des Kontos: nur die laufende Buchung, nicht die abgesagte.
+  const next = page.locator('#sponti-overview-bookings');
+  await expect(next.locator('li')).toHaveCount(1);
+  await expect(next).toContainText('Laufender Kurs');
+  await expect(next).toContainText('Zug · 1 Platz');
+  if (process.env.SHOT) await next.locator('xpath=..').screenshot({path: `${process.env.SHOT}-start-${test.info().project.name}.png`});
   await page.locator('[data-cboard-tab="bookings"]').first().click();
   const items = page.locator('.account-bookings li');
   await expect(items).toHaveCount(2);
