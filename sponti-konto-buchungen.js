@@ -1,6 +1,6 @@
 /*
  * Kundenkonto: Zusätze zu den Buchungen und Favoriten.
- * - Pro Buchung: Kurs ansehen, Route, Kalender, nochmals buchen, Beleg als PDF (window.SpontiBookingExtras)
+ * - Pro Buchung: Ticket, Kurs ansehen, Route, Kalender, nochmals buchen, Beleg als PDF (window.SpontiBookingExtras)
  * - Meine Platzanfragen ansehen und abmelden, E-Mails zu Favoriten ein- und ausschalten (window.SpontiKundenExtras)
  * customer-account.js ruft beides auf, sobald die Buchungen geladen sind.
  */
@@ -37,6 +37,12 @@ window.SpontiBookingExtras=(b,item,group)=>{
  if(!b.course_id)return;
  const row=el('div','booking-extras'),coming=group==='upcoming'&&b.status==='confirmed';
  if(coming){
+  if(window.SpontiTicket){
+   const t=button('Ticket'),problem=el('p','booking-confirm');t.classList.add('is-main');problem.hidden=true;
+   window.SpontiTicket.bind(t,{booking_number:b.id,guest_name:b.guest_name,quantity:b.quantity,total_chf:b.total,course_title:b.course_title,
+    starts_at:b.starts_at,ends_at:b.ends_at,venue:b.venue,meeting_point:b.meeting_point,provider_name:b.provider_name},problem);
+   row.append(problem,t);
+  }
   if(b.course_open)row.append(link(coursePage(b.course_id),'Kurs ansehen'));
   if(b.venue&&!/^online/i.test(b.venue.trim()))row.append(link('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.venue),'Route',true));
   const c=calendar(b);if(c)row.append(c);

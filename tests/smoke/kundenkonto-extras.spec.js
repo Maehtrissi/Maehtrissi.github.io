@@ -73,6 +73,9 @@ test('Kundenkonto: Knöpfe pro Buchung und Beleg als PDF', async ({page, backend
   await shot(page, 'kalender', info);
   const [ics] = await Promise.all([page.waitForEvent('download'), coming.getByRole('button', {name: /Apple/}).click()]);
   expect(readFileSync(await ics.path(), 'utf8')).toContain('BEGIN:VEVENT');
+  const [ticket] = await Promise.all([page.waitForEvent('download'), coming.getByRole('button', {name: 'Ticket'}).click()]);
+  expect(readFileSync(await ticket.path(), 'latin1').startsWith('%PDF')).toBe(true);
+  await expect(past.getByRole('button', {name: 'Ticket'})).toHaveCount(0);
   await expect(past.getByRole('link', {name: 'Nochmals buchen'})).toHaveAttribute('href', '/kurs.html?id=' + NEXT);
   await expect(past.getByRole('link', {name: 'Route'})).toHaveCount(0);
   await expect(free.getByRole('link', {name: 'Weitere Kurse von Studio Blume'})).toBeVisible();
