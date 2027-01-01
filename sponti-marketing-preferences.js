@@ -1,6 +1,9 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+// Werbemails sind vorerst ausgeschaltet (Luca, 01.01.2027): Der Bereich bleibt im Kundenkonto verborgen.
+// Wieder einschalten: auf false setzen und die Cron-Jobs sponti-marketing-weekly-* in Supabase aktivieren.
+const MARKETING_PAUSED=true;
 const section=document.querySelector('[data-sponti-marketing-settings]');
-if(section){
+if(section&&!MARKETING_PAUSED){
  const status=section.querySelector('[data-marketing-status]');
  const weekly=section.querySelector('[data-marketing-weekly]');
  const newsletter=section.querySelector('[data-marketing-newsletter]');
