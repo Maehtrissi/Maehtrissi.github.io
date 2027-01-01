@@ -28,4 +28,13 @@ test.describe('Seite Für Kursanbieter', () => {
     await expect(form.locator('[name=company]')).toBeHidden();
     expect(sent).toMatchObject({company: 'Smoke-Test Studio', offer_type: 'Beides'});
   });
+
+  test('Erklärt, dass ganze Kurse und einzelne Plätze möglich sind', async ({page}) => {
+    await page.goto('/kursanbieter.html');
+    await expect(page.locator('.ka-hero-copy')).toContainText('Ob ganzer Kurs oder nur ein paar freie Plätze');
+    await page.getByText('Kann ich auch ganze Kurse anbieten?').click();
+    await expect(page.getByText('wie viele Personen insgesamt mitmachen können')).toBeVisible();
+    await page.goto('/hilfe-kursanbieter.html#ganzer-kurs');
+    await expect(page.getByText('Trag 8 ein.')).toBeVisible();
+  });
 });
