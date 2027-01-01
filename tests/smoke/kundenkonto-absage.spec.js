@@ -30,11 +30,12 @@ test('Kundenkonto: abgesagter Kurs zeigt die laufende Rückerstattung', async ({
   await expect(next).toContainText('Zug · 1 Platz');
   if (process.env.SHOT) await next.locator('xpath=..').screenshot({path: `${process.env.SHOT}-start-${test.info().project.name}.png`});
   await page.locator('[data-cboard-group="courses"]').click();
+  await page.locator('.booking-archive > summary').click();
   const items = page.locator('.account-bookings li');
   await expect(items).toHaveCount(2);
   const item = items.filter({hasText: 'Abgesagter Kurs'});
   await expect(item).toContainText('Kurs abgesagt, Rückerstattung läuft');
   await expect(item.getByRole('button')).toHaveCount(0);
   await expect(items.filter({hasText: 'Laufender Kurs'}).getByRole('button', {name: /Stornieren/})).toHaveCount(1);
-  if (process.env.SHOT) await page.locator('.account-bookings').first().screenshot({path: `${process.env.SHOT}-${test.info().project.name}.png`});
+  if (process.env.SHOT) await page.locator('[data-bookings-list]').screenshot({path: `${process.env.SHOT}-${test.info().project.name}.png`});
 });
