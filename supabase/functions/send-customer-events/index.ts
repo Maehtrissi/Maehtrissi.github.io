@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
-import {layout,p,hello,button,buttons,details,callout,list,small,link,heading,esc,toText,MAIL} from "./sponti-mail.ts";
+import {layout,p,hello,courseCard,button,buttons,details,callout,list,small,link,heading,esc,toText,MAIL} from "./sponti-mail.ts";
+// Version 14: Mails zu Favoriten (fast voll, neuer Termin, verschoben); Inhalt kommt geprüft aus sponti_favorite_mail_payload.
 // Version 12: Verschiebungsmail nennt altes und neues Datum (und den alten Ort), danach kostenlos stornierbar bis Kursbeginn; Absagemail auch bei wieder veröffentlichtem Kurs, wenn die Buchung schon storniert ist.
 // Version 10: Erinnerungen und Kursänderung mit persönlichem Link zur Online-Storno-Seite statt «gib uns Bescheid».
 // Version 6: alle Kundenmails im einheitlichen Sponti-Design (keine Resend-Vorlagen mehr), mit Klartext-Version.
@@ -136,6 +137,31 @@ function newsletterMail(m:any){
   {preheader:"Du hast "+what+" abonniert.",footerExtra:links.join(" · ")})};
 }
 
+function favoriteMail(f:any){
+ const title=String(f.title||"Kurs");
+ const short="«"+title.slice(0,80)+"»";
+ const off=SITE+"/profil?favoriten_abmelden="+encodeURIComponent(f.token);
+ const footerExtra=`Du erhältst diese E-Mail, weil du Nachrichten zu deinen Favoriten eingeschaltet hast. <a href="${esc(off)}" style="color:#5d6f68">Abschalten</a>`;
+ const rows:Array<[string,string]>=[["Kurs",title],["Datum",dateTime(f.starts_at)],["Ort",String(f.venue||"Wird bekanntgegeben")],["Preis",Number(f.price)>0?money(f.price)+" pro Platz":"Kostenlos"]];
+ if(f.kind==="favorite_low"){
+  const left=Number(f.seats)===1?"nur noch 1 Platz":"nur noch "+Number(f.seats)+" Plätze";
+  return {off,subject:"Fast voll: "+short,html:layout(
+   hello(first(f.first_name))+p(`Bei deinem gemerkten Kurs ${Number(f.seats)===1?"ist":"sind"} <strong>${left}</strong> frei.`)+details(rows)+buttons(button(courseUrl(f.id),"Platz sichern")),
+   {eyebrow:"Dein Favorit",title:"Fast voll",intro:esc(title),preheader:left+" frei, "+dateTime(f.starts_at),footerExtra})};
+ }
+ if(f.kind==="favorite_moved"){
+  return {off,subject:"Neues Datum: "+short,html:layout(
+   hello(first(f.first_name))+p("Dein gemerkter Kurs findet an einem anderen Datum statt.")+
+   details([["Kurs",title],["Bisheriges Datum",dateTime(f.previous_starts_at)],["Neues Datum",dateTime(f.starts_at)],["Ort",String(f.venue||"Wird bekanntgegeben")]])+buttons(button(courseUrl(f.id),"Kurs ansehen")),
+   {eyebrow:"Dein Favorit",title:"Neues Datum",intro:esc(title),preheader:"Neu: "+dateTime(f.starts_at),footerExtra})};
+ }
+ const dates:Array<any>=Array.isArray(f.dates)?f.dates:[];
+ return {off,subject:"Neuer Termin: "+short,html:layout(
+  hello(first(f.first_name))+p("Für einen Kurs aus deinen Favoriten gibt es einen neuen Termin. Das sind die nächsten Daten mit freien Plätzen:")+
+  dates.map(d=>courseCard({title:dateTime(d.starts_at),meta:[String(d.venue||""),places(Number(d.seats))+" frei"].filter(Boolean).join(" · "),href:courseUrl(d.id),cta:"Termin ansehen"})).join(""),
+  {eyebrow:"Dein Favorit",title:"Neuer Termin",intro:esc(title),preheader:dates[0]?"Nächster Termin: "+dateTime(dates[0].starts_at):"",footerExtra})};
+}
+
 // Früher Resend-Vorlagen – jetzt im einheitlichen Sponti-Design.
 function bookingEventMail(kind:string,b:any,c:any,v:Record<string,string>){
  const title=String(c.title||"Kurs");
@@ -205,6 +231,11 @@ Deno.serve(async(req:Request)=>{
     if(job.kind==="account_deleted"){
      if(!validEmail(job.recipient_email)){state="cancelled";reason="Invalid recipient";skipped++;}
      else{const res=await sendHtml(key,job.id,job.recipient_email,accountDeletedMail(String(job.event_key||"").startsWith("provider:")));state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;}
+    }else if(String(job.kind).startsWith("favorite_")){
+     const {data:f,error:fErr}=await db.rpc("sponti_favorite_mail_payload",{p_id:job.id});
+     if(fErr)throw Error("Favorite payload failed");
+     if(!f||!validEmail(f.email)){state="cancelled";reason="Favorite alert no longer eligible";skipped++;}
+     else{const mail=favoriteMail(f);const res=await sendHtml(key,job.id,f.email,mail,{"List-Unsubscribe":"<"+mail.off+">"});state=res.state;mailId=res.id;reason=res.reason;res.state==="sent"?sent++:failed++;}
     }else if(job.kind==="newsletter_subscribed"){
      const {data:m,error:mErr}=await db.schema("private").from("sponti_customer_marketing_preferences")
       .select("email,newsletter,weekly_courses,unsubscribe_token").eq("user_id",job.user_id).maybeSingle();

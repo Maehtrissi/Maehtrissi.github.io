@@ -85,7 +85,7 @@ test('Kundenkonto: Angaben, Benachrichtigungen und Passwort speichern', async ({
   backend.handle('POST', '/rest/v1/rpc/sponti_marketing_preferences', {weekly_courses: false, newsletter: true});
   backend.handle('PUT', '/auth/v1/user', user);
   await page.goto('/profil.html');
-  await page.locator('[data-cboard-tab="profile"]').click();
+  await page.locator('[data-cboard-group="profile"]').click();
   await expect(page.locator('[data-account-form="profile"] [name=first_name]')).toHaveValue('Mia');
   await expect(toast(page)).toHaveCount(0);
   await page.getByRole('button', {name: 'Einstellungen speichern', exact: true}).click();

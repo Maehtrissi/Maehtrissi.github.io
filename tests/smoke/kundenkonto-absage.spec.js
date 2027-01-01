@@ -29,7 +29,7 @@ test('Kundenkonto: abgesagter Kurs zeigt die laufende Rückerstattung', async ({
   await expect(next).toContainText('Laufender Kurs');
   await expect(next).toContainText('Zug · 1 Platz');
   if (process.env.SHOT) await next.locator('xpath=..').screenshot({path: `${process.env.SHOT}-start-${test.info().project.name}.png`});
-  await page.locator('[data-cboard-tab="bookings"]').first().click();
+  await page.locator('[data-cboard-group="courses"]').click();
   const items = page.locator('.account-bookings li');
   await expect(items).toHaveCount(2);
   const item = items.filter({hasText: 'Abgesagter Kurs'});

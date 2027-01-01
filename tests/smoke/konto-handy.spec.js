@@ -6,7 +6,7 @@ const token = ['{"alg":"HS256"}', JSON.stringify({sub: ID, exp: 4102444800, aal:
 
 for (const [name, url, key, tab, subnav, last] of [
   ['Anbieterkonto', '/anbieter.html', 'sponti-provider-auth', '[data-board-group="profile"]', 'form nav.board-subnav', '[data-profile-tab="internal"]'],
-  ['Kundenkonto', '/profil.html', 'sponti-customer-auth', '[data-cboard-tab="preferences"]', 'nav.customer-board-subnav', '[data-cfilter-tab="times"]'],
+  ['Kundenkonto', '/profil.html', 'sponti-customer-auth', '[data-overview-go="preferences"]', 'nav.customer-board-subnav', '[data-cfilter-tab="times"]'],
 ]) {
   test(`${name} auf dem Handy: Reiter stehen in einer wischbaren Zeile, der aktive ist ganz sichtbar`, async ({page, backend}) => {
     await page.setViewportSize({width: 375, height: 800});
@@ -24,6 +24,7 @@ for (const [name, url, key, tab, subnav, last] of [
     const bar = page.locator(subnav);
     expect(await bar.evaluate(el => new Set([...el.children].map(b => b.offsetTop)).size)).toBe(1);
     await expect(bar).toHaveClass(/has-more/);
+    await bar.evaluate(el => scrollTo(0, el.getBoundingClientRect().top + scrollY - 200));
     // Klick ohne Playwright-Scrollen: Die Seite selbst muss den Reiter hereinholen.
     await bar.locator(last).evaluate(button => button.click());
     await expect(bar.locator(last)).toBeInViewport({ratio: 1});
