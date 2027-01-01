@@ -88,7 +88,7 @@ test('Kundenkonto: Knöpfe pro Buchung und Beleg als PDF', async ({page, backend
   if (process.env.SHOT) await pdf.saveAs(`${process.env.SHOT}-beleg.pdf`);
 });
 
-test('Kundenkonto: Platzanfragen abmelden und E-Mails zu Favoriten einschalten', async ({page, backend}) => {
+test('Kundenkonto: Platzanfragen abmelden, E-Mails zu Favoriten sind pausiert', async ({page, backend}) => {
   await open(page, backend);
   await page.locator('[data-cboard-group="courses"]').click();
   const box = page.locator('[data-waitlist]');
@@ -104,11 +104,9 @@ test('Kundenkonto: Platzanfragen abmelden und E-Mails zu Favoriten einschalten',
   await expect(box).not.toContainText('Ausgebuchter Kurs');
 
   await page.locator('[data-cboard-tab="favorites"]').click();
-  const toggle = page.getByRole('checkbox', {name: /E-Mails zu meinen Favoriten/});
-  await expect(toggle).not.toBeChecked();
-  await toggle.click();
-  await expect(page.locator('.sponti-gespeichert')).toContainText('Du bekommst E-Mails zu deinen Favoriten');
-  expect(backend.callsTo('/rest/v1/rpc/sponti_favorite_alerts').at(-1).body).toEqual({p_enabled: true});
+  await expect(page.locator('#sponti-favorites-list')).toBeVisible();
+  await expect(page.locator('[data-favorite-alerts]')).toBeHidden();
+  expect(backend.callsTo('/rest/v1/rpc/sponti_favorite_alerts')).toHaveLength(0);
 });
 
 test('Abmeldelink aus einer Favoriten-Mail wirkt ohne Anmeldung', async ({page, backend}) => {
