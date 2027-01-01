@@ -82,7 +82,6 @@ test('Kundenkonto: Angaben, Benachrichtigungen und Passwort speichern', async ({
   const profile = {saved: true, name: 'Mia Muster', phone: '', interest: '', channel: 'E-Mail'};
   backend.handle('POST', '/rest/v1/rpc/customer_profile', profile);
   backend.handle('POST', '/rest/v1/rpc/save_course_preferences', {});
-  backend.handle('POST', '/rest/v1/rpc/sponti_marketing_preferences', {weekly_courses: false, newsletter: true});
   backend.handle('PUT', '/auth/v1/user', user);
   await page.goto('/profil.html');
   await page.locator('[data-cboard-group="profile"]').click();
@@ -96,8 +95,8 @@ test('Kundenkonto: Angaben, Benachrichtigungen und Passwort speichern', async ({
   await page.getByRole('button', {name: 'Kursinteressen & Zustellung speichern'}).click();
   await expectToast(page, /Kursinfos-Einstellungen wurden gespeichert|Auswahl wurde gespeichert/);
   await toast(page).click();
-  await page.locator('[data-marketing-save]').click();
-  await expectToast(page, 'Deine Auswahl wurde gespeichert. Du kannst sie jederzeit ändern.');
+  // Werbemails sind vorerst ausgeschaltet: der Bereich bleibt verborgen.
+  await expect(page.locator('[data-sponti-marketing-settings]')).toBeHidden();
 
   await page.locator('[data-cboard-tab="security"]').click();
   const form = page.locator('[data-account-form="password"]');
