@@ -52,6 +52,11 @@ test.describe('Buchung', () => {
     await page.locator('#free-confirm-button').click();
     await expect(page.locator('#step-payment')).toContainText('Dein Platz ist verbindlich reserviert.');
     await expect(page.locator('#step-payment')).toContainText('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+    // Das Ticket lässt sich direkt herunterladen, danach wird nicht mehr automatisch weitergeleitet.
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', {name: 'Ticket als PDF herunterladen'}).click();
+    expect((await download).suggestedFilename()).toBe('sponti-ticket-smoke-test-yoga-am-abend.pdf');
+    await expect(page.locator('#step-payment')).not.toContainText(/weitergeleitet/, {useInnerText: true});
 
     const [call] = backend.callsTo('/rest/v1/rpc/book_free_course_with_terms');
     expect(call.body).toMatchObject({
