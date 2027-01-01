@@ -66,6 +66,14 @@ test('Kundenkonto: Knöpfe pro Buchung und Beleg als PDF', async ({page, backend
   await page.locator('[data-cboard-group="courses"]').click();
   const item = text => page.locator('[data-bookings-list] li').filter({hasText: text});
   const coming = item('Töpfern'), past = item('Vergangener Kurs'), free = item('Gratis Kurs');
+  // Vergangene und stornierte Buchungen sind zugeklappt, bis man sie öffnet.
+  await expect(coming).toBeVisible();
+  await expect(past).toBeHidden();
+  const archive = page.locator('.booking-archive > summary');
+  await expect(archive).toHaveText(/Vergangene und stornierte Buchungen\s*2/);
+  await shot(page, 'archiv-zu', info);
+  await archive.click();
+  await expect(past).toBeVisible();
   await expect(coming.getByRole('link', {name: 'Kurs ansehen'})).toHaveAttribute('href', '/kurs.html?id=' + COURSE);
   await expect(coming.getByRole('link', {name: 'Route'})).toHaveAttribute('href', /google\.com\/maps\/dir\/.*Bahnhofstrasse/);
   await coming.getByText('In Kalender eintragen').click();

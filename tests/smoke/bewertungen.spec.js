@@ -101,6 +101,7 @@ test('Kundenkonto: nur besuchte Kurse lassen sich bewerten', async ({page, backe
   await login.locator('[name=password]').fill('sehr-sicheres-passwort-1');
   await login.locator('button[type=submit]').click();
   await page.locator('[data-cboard-group="courses"]').click();
+  await page.locator('.booking-archive > summary').click();
   const items = page.locator('.account-bookings li');
   await expect(items).toHaveCount(3);
   await expect(page.getByRole('button', {name: 'Kurs bewerten'})).toHaveCount(1);
