@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 import {layout,p,hello,button,buttons,details,callout,list,small,heading,esc,toText} from "./sponti-mail.ts";
+// Version 20: Ticket als PDF über den persönlichen Link (/ticket.html).
 // Version 18: Stornieren/Abmelden nur noch online über den persönlichen Link (E-Mail/WhatsApp nur noch als Rückfallebene ohne Link).
 // Version 16: Online stornieren über persönlichen Link (/stornieren.html), fristgerecht mit automatischer Vollrückerstattung.
 // Version 15: Buchungsbestätigung im einheitlichen Sponti-Design.
@@ -42,6 +43,7 @@ function buildMail(job:any,bookingNumber:string,cancelToken:string|null){
  if(job.cancellation_policy)hints.push("<strong>Kursbedingungen:</strong> "+esc(String(job.cancellation_policy)).replace(/\n/g,"<br>"));
 
  const cancelUrl=cancelToken?SITE+"/stornieren.html?t="+encodeURIComponent(cancelToken):"";
+ const ticketUrl=cancelToken?SITE+"/ticket.html?t="+encodeURIComponent(cancelToken):"";
  const cancelText=canCancelFree
   ?(cancelUrl
    ?`Bis <strong>${esc(deadline)}</strong> kannst du kostenlos stornieren${free?"":". Der volle Betrag wird dir dann automatisch zurückerstattet"}. Du brauchst dafür <strong>kein Sponti-Konto</strong>: Klick einfach auf «Online stornieren». Massgebend ist der Zeitpunkt, in dem deine Stornierung bei uns eingeht.`
@@ -52,8 +54,9 @@ function buildMail(job:any,bookingNumber:string,cancelToken:string|null){
   hello(firstName)+
   p(`Vielen Dank für deine Buchung über Sponti. Dein Platz ist <strong>verbindlich bestätigt</strong> – du musst nichts weiter tun.`)+
   details(rows,"Deine Buchung")+
+  (ticketUrl?p(`<strong>Dein Ticket:</strong> Zeig es vor Ort auf dem Handy oder ausgedruckt.`)+buttons(button(ticketUrl,"Ticket öffnen")):"")+
   (hints.length?callout(hints.join("<br><br>"),{tone:"neutral",title:"Hinweise zum Kurs"}):"")+
-  buttons(button(SITE+"/kurs.html?id="+encodeURIComponent(String(job.course_id||"")),"Kursdetails ansehen"),button(maps,"Route planen","secondary"))+
+  buttons(button(SITE+"/kurs.html?id="+encodeURIComponent(String(job.course_id||"")),"Kursdetails ansehen","secondary"),button(maps,"Route planen","secondary"))+
   heading("Gut zu wissen")+
   list(["Wir erinnern dich 24 und nochmals 12 Stunden vor Kursbeginn per E-Mail.","Bitte sei rechtzeitig vor Ort. Ob eine verspätete Teilnahme möglich ist, entscheidet die Kursleitung.","Bewahre diese E-Mail auf – deine Buchungsnummer brauchst du bei Fragen."])+
   callout(cancelText+`<div style="margin-top:14px">${cancelUrl?button(cancelUrl,canCancelFree?"Online stornieren":"Online abmelden"):button(mailto,canCancelFree?"Per E-Mail stornieren":"Abmeldung per E-Mail","secondary")+button(wa,"Per WhatsApp","secondary")}</div>`,{tone:"warn",title:canCancelFree?"Stornieren – auch ohne Konto":"Abmelden"})+

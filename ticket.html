@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Dein Ticket | Sponti</title><link rel="icon" href="/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#f8f3ec;color:#164d40;font-family:"DM Sans",Arial,sans-serif}
+[hidden]{display:none!important}
+.wrap{min-height:80vh;display:grid;place-items:center;padding:28px 16px;box-sizing:border-box}
+.box{max-width:560px;width:100%}
+.ticket{background:#fff;border-radius:26px;box-shadow:0 16px 45px #153d3020;overflow:hidden}
+.top{background:#15574e;color:#fff;padding:24px 30px 28px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:20px;margin-bottom:22px}.brand img{width:40px;height:40px;background:#fff;border-radius:50%}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,6vw,34px);line-height:1.2;margin:0 0 10px;overflow-wrap:anywhere}
+.when{margin:0;font-size:17px;line-height:1.5}
+dl{margin:0;padding:24px 30px 8px;display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}
+dl div.wide{grid-column:1/-1}dt{font-size:13px;color:#5e746b;margin-bottom:3px}dd{margin:0;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.number{margin:16px 30px 28px;padding:16px 18px;border-radius:16px;background:#f1f5ef;text-align:center}.number span{display:block;font-size:13px;color:#5e746b}.number strong{display:block;font-size:26px;letter-spacing:.08em;margin-top:2px}
+.actions{margin:20px 0 0;display:grid;gap:12px}
+.btn{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;border:0;border-radius:28px;padding:15px 22px;font:700 16px "DM Sans",Arial,sans-serif;cursor:pointer;background:#15574e;color:#fff}.btn:disabled{opacity:.6;cursor:wait}
+.btn.secondary{background:#fff;color:#15574e;box-shadow:inset 0 0 0 1.5px #15574e}
+.btn:focus-visible{outline:3px solid #df7c49;outline-offset:2px}
+.small{font-size:14px;color:#5e746b;line-height:1.6;text-align:center;margin:18px 0 0}.error{color:#a33b22;font-weight:600;text-align:center;margin:14px 0 0}
+.panel{background:#fff;border-radius:26px;box-shadow:0 16px 45px #153d3020;padding:38px 30px;text-align:center}.panel h1{color:#164d40}.panel p{color:#5e746b;line-height:1.6;margin:0 0 22px}.panel p:last-child{margin:0}
+</style></head><body>
+<main class="wrap"><div class="box" aria-live="polite">
+ <div class="panel" id="loading"><p>Dein Ticket wird geladen …</p></div>
+ <div class="panel" id="message" hidden><h1 id="message-title"></h1><p id="message-text"></p><a class="btn" href="/kurse">Kurse entdecken</a></div>
+ <div id="ticket" hidden>
+  <article class="ticket">
+   <div class="top"><a class="brand" href="/"><img src="/logo.png" alt="">Sponti</a><h1 id="title"></h1><p class="when" id="when"></p></div>
+   <dl id="facts"></dl>
+   <div class="number"><span>Buchungsnummer</span><strong id="number"></strong></div>
+  </article>
+  <div class="actions"><button class="btn" type="button" id="download">Ticket als PDF herunterladen</button><a class="btn secondary" id="route" target="_blank" rel="noopener noreferrer">Route planen</a></div>
+  <p class="error" id="error" role="alert" hidden></p>
+  <p class="small">Zeig das Ticket vor Ort auf dem Handy oder ausgedruckt.</p>
+ </div>
+</div></main>
+<footer class="legal-mini-footer" style="max-width:720px;margin:28px auto 36px;padding:0 20px;text-align:center;font-size:13px;line-height:1.8;color:#5d6f68"><nav aria-label="Rechtliches"><a href="/impressum" style="color:#155047;margin:0 8px">Impressum</a><a href="/datenschutz" style="color:#155047;margin:0 8px">Datenschutz</a><a href="/agb" style="color:#155047;margin:0 8px">AGB</a><a href="/hilfe" style="color:#155047;margin:0 8px">Hilfe</a><a href="/kontakt" style="color:#155047;margin:0 8px">Kontakt</a></nav></footer>
+<script src="/sponti-pdf.js?v=20270101"></script>
+<script src="/sponti-ticket.js?v=20270101"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),T=window.SpontiTicket;
+ const say=(title,text)=>{$('loading').hidden=true;$('message').hidden=false;$('message-title').textContent=title;$('message-text').textContent=text;};
+ const token=new URLSearchParams(location.search).get('t')||'';
+ if(!/^[0-9a-f]{48}$/.test(token))return say('Link ungültig','Dieser Link ist unvollständig. Bitte öffne ihn direkt aus deiner Buchungsbestätigung von Sponti.');
+ let b;
+ try{b=await T.load({p_token:token});}catch{return say('Gerade nicht erreichbar','Dein Ticket konnte nicht geladen werden. Bitte versuche es später erneut.');}
+ if(!b)return say('Link ungültig','Dieser Link funktioniert nicht. Bei Fragen erreichst du uns unter info@sponti-switzerland.ch.');
+ if(b.state==='course_cancelled')return say('Kurs abgesagt','Dieser Kurs findet nicht statt, das Ticket ist deshalb nicht mehr gültig. Bezahlte Beträge erstatten wir automatisch zurück.');
+ if(b.state==='pending')return say('Noch nicht bestätigt','Deine Buchung ist noch nicht bestätigt. Sobald sie es ist, findest du hier dein Ticket.');
+ if(b.state!=='valid')return say('Ticket nicht mehr gültig','Diese Buchung wurde storniert.');
+ $('title').textContent=b.course_title;$('when').textContent=T.when(b);$('number').textContent=T.number(b);
+ for(const [label,value,wide] of T.facts(b)){const d=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');if(wide)d.className='wide';dt.textContent=label;dd.textContent=value;d.append(dt,dd);$('facts').append(d);}
+ if(b.venue)$('route').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.venue);else $('route').hidden=true;
+ T.bind($('download'),b,$('error'));
+ $('loading').hidden=true;$('ticket').hidden=false;
+})();
+</script>
+<script src="/sponti-keyboard-safe.js?v=20261202" defer></script>
+</body></html>
