@@ -141,7 +141,11 @@ async function waitlist(client){
 }
 
 /* ---------- E-Mails zu Favoriten ---------- */
+// Vorerst ausgeschaltet (Luca, 01.01.2027), der Schalter bleibt verborgen. Wieder einschalten: auf false setzen
+// und in Supabase den Trigger sponti_favorite_events auf public.courses aktivieren.
+const FAVORITE_MAILS_PAUSED=true;
 async function alerts(client){
+ if(FAVORITE_MAILS_PAUSED)return;
  const box=document.querySelector('[data-favorite-alerts]');if(!box)return;
  const input=box.querySelector('input'),{data,error}=await client.rpc('sponti_favorite_alerts');
  if(error||typeof data!=='boolean'){box.hidden=true;return;}
@@ -165,7 +169,7 @@ if(/^[0-9a-f-]{36}$/i.test(token||'')){
  const key='sb_publishable_ne8xIO5aoko5eW4ONLfBRQ_uyfBBhYy';
  fetch('https://ehifskiigrfpxeiruyxr.supabase.co/rest/v1/rpc/sponti_favorite_alerts_off',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})})
   .then(async r=>{if(!r.ok)throw 0;const ok=await r.json();
-   note.textContent=ok?'Erledigt. Du bekommst keine E-Mails mehr zu deinen Favoriten. Im Kundenkonto kannst du sie jederzeit wieder einschalten.':'Dieser Abmeldelink ist nicht mehr gültig. Du kannst die E-Mails im Kundenkonto unter «Favoriten» ausschalten.';
+   note.textContent=ok?'Erledigt. Du bekommst keine E-Mails mehr zu deinen Favoriten.':'Dieser Abmeldelink ist nicht mehr gültig. Du kannst die E-Mails im Kundenkonto unter «Favoriten» ausschalten.';
    history.replaceState(null,'',location.pathname);})
   .catch(()=>{note.textContent='Das Abmelden hat gerade nicht geklappt. Bitte öffne den Link nochmals.';});
 }
