@@ -51,7 +51,10 @@ async function getCourse(){
  const r=await fetch(URL_BASE+'/rest/v1/courses?'+params,{headers:{apikey:KEY},signal:AbortSignal.timeout(15000)});
  if(!r.ok)return null;
  const rows=await r.json();
- return rows[0]||null;
+ if(rows[0])return rows[0];
+ // Ausgebuchte Kurse liefert die Tabelle nicht, nur die Funktion für die Kursseite.
+ const full=await rpc('sponti_course_page',{p_course_id:courseId}).catch(()=>null);
+ return full&&full.id===courseId?full:null;
 }
 function ready(){
  return new Promise(resolve=>{

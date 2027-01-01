@@ -1,0 +1,38 @@
+/* Kundenkonto: Reiter innerhalb eines Bereichs (gleich wie im Anbieterkonto) */
+.sponti-dashboard-layout>.board-area-tabs{grid-column:2;min-width:0;align-self:start;margin:42px 0 18px}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs[hidden]{display:none!important}
+@media(max-width:900px){.sponti-dashboard-layout>.board-area-tabs{grid-column:1;margin:6px 0 16px}}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs{display:flex;flex-wrap:nowrap;gap:26px!important;padding:0!important;border:0!important;border-bottom:1px solid #dbe6db!important;border-radius:0;background:none}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs button{flex:0 0 auto!important;width:auto!important;min-height:44px!important;padding:8px 1px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;color:#56665e!important;font-family:inherit;font-size:15px!important;font-weight:600!important;white-space:nowrap!important;cursor:pointer}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs button:hover{color:#103e31!important}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs button[aria-pressed="true"]{color:#103e31!important;border-bottom-color:#e8692c!important}
+html body.account-page .sponti-dashboard-layout>nav.board-area-tabs button:focus-visible{outline:3px solid #f98b4a;outline-offset:-3px}
+@media(max-width:600px){
+  html body.account-page .sponti-dashboard-layout>nav.board-area-tabs{gap:20px!important;margin:0}
+  html body.account-page .sponti-dashboard-layout[data-account-member]>nav.customer-board-nav{gap:6px!important}
+  html body.account-page .sponti-dashboard-layout[data-account-member]>nav.customer-board-nav button{flex:1 0 auto!important;justify-content:center;margin:0!important;padding:10px 7px!important}
+  html body.account-page .sponti-dashboard-layout[data-account-member]>nav.customer-board-nav button svg{display:none}
+}
+
+/* Knöpfe pro Buchung */
+.booking-extras{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.booking-extras small{font-size:13px;color:#5d6f68}
+.booking-extra{display:inline-flex;align-items:center;box-sizing:border-box;min-height:40px;padding:8px 15px;border:1.5px solid #19342d40;border-radius:999px;background:#fff;color:#19342d;font:600 14px/1.3 "DM Sans",sans-serif;text-decoration:none;cursor:pointer;list-style:none}
+.booking-extra::-webkit-details-marker{display:none}
+.booking-extra:hover{background:#eef2e9}
+.booking-extra.is-main{border-color:#07553c;background:#07553c;color:#fff}
+.booking-extra.is-main:hover{background:#0b6a4c}
+.booking-extra:disabled{opacity:.6;cursor:wait}
+.booking-extra:focus-visible,.booking-calendar-menu :focus-visible{outline:3px solid #f98b4a;outline-offset:2px}
+.booking-calendar{position:relative}
+.booking-calendar-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:215px;padding:6px;border:1px solid #dbe6db;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(16,62,49,.16)}
+.booking-calendar-menu>*{display:block;box-sizing:border-box;width:100%;padding:11px 12px;border:0;border-radius:9px;background:none;color:#19342d;font:600 14px/1.3 "DM Sans",sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.booking-calendar-menu>*:hover{background:#eef2e9}
+@media(max-width:600px){.booking-extra,.booking-extras .booking-cancel{min-height:44px}}
+
+/* E-Mails zu Favoriten */
+.favorite-alerts{margin:20px 0;padding:16px 18px;border:1px solid #dbe6db;border-radius:16px;background:#f7f9f3}
+.account-card .favorite-alerts label{display:flex;align-items:flex-start;gap:12px;margin:0;font-weight:600;line-height:1.5;cursor:pointer}
+.favorite-alerts input{width:21px;height:21px;flex:0 0 21px;margin:2px 0 0;accent-color:#193e34}
+.favorite-alerts small{display:block;margin-top:3px;color:#5d6f68;font-size:13.5px;font-weight:400}
+.favorite-alerts [role="status"]{margin:8px 0 0;color:#813b22}.favorite-alerts [role="status"]:empty{display:none}
