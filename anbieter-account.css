@@ -183,3 +183,5 @@ body.account-page #provider-application-form .provider-choice{margin:0}
 .provider-seat-note{margin:14px 0 0;padding:13px 16px;border-radius:14px;background:#f2f7ee;color:#173e30;font-size:14px;line-height:1.55}
 body.account-page .provider-seat-note{color:#173e30}body.account-page .provider-seat-note a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.provider-seat-report{min-height:44px}}
+/* Hinweis beim Feld «Freie Plätze»: gut lesbar, gleich wie beim Datum. */
+.provider-account-shell [data-provider-form="course"] #provider-course-seats-help{font-size:12px;font-weight:400;line-height:1.45;color:#56665e}
