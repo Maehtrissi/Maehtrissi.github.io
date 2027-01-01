@@ -29,3 +29,11 @@ html body .sponti-overview-shortcuts button:focus-visible{
  html body .sponti-overview-shortcuts button{transition:none}
  html body .sponti-overview-shortcuts button:hover{transform:none}
 }
+
+/* Startseite des Kundenkontos: die nächsten Buchungen. */
+#sponti-overview-bookings .overview-booking-empty{margin:0}
+.overview-bookings{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.overview-bookings li{display:flex;flex-direction:column;gap:5px;min-width:0}
+.overview-bookings li+li{padding-top:14px;border-top:1px solid #e7e5df}
+.overview-bookings strong{color:#103e31;overflow-wrap:anywhere}
+.overview-bookings span{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
